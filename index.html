@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Uni Do</title>
+<title>index</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 /* Layout: tab-app shell (header + 4 full-height views + liquid-glass bottom bar).
@@ -278,7 +278,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 /* ---- Add row / detail content inside sheets ---- */
 .field { margin-bottom: 0.9rem; }
 .field label { display: block; font-size: 0.74rem; color: var(--fg-dim); margin-bottom: 0.3rem; font-weight: 500; }
-.field input[type="text"], .field input[type="date"], .field input[type="time"], .field select, .field textarea {
+.field input[type="text"], .field input[type="date"], .field input[type="time"], .field input[type="email"], .field input[type="password"], .field select, .field textarea {
   width: 100%; background: var(--fill); border: 1px solid var(--separator); border-radius: 10px;
   padding: 0.6rem 0.7rem; color: var(--fg);
 }
@@ -694,11 +694,13 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     } else {
       html += '<p style="color:var(--fg-dim); font-size:0.88rem; margin-bottom:0.8rem;">Nicht angemeldet — deine Daten bleiben lokal auf diesem Gerät.</p>' +
         '<button class="sheet-primary" id="appleSignInBtn">Mit Apple anmelden</button>' +
-        '<div class="field" style="margin-top:0.9rem;"><label>Oder per Magic Link</label><input type="text" id="magicEmail" placeholder="deine@email.de"></div>' +
-        '<button class="sheet-secondary" id="magicLinkBtn">Magic Link senden</button>';
+        '<div class="field" style="margin-top:0.9rem;"><label>E-Mail</label><input type="email" id="pwEmail" placeholder="deine@email.de" autocomplete="email"></div>' +
+        '<div class="field" style="margin-top:0.6rem;"><label>Passwort</label><input type="password" id="pwPassword" placeholder="mind. 6 Zeichen" autocomplete="current-password"></div>' +
+        '<button class="sheet-primary" id="pwLoginBtn" style="margin-top:0.7rem;">Anmelden</button>' +
+        '<button class="sheet-secondary" id="pwSignupBtn">Neu hier? Konto erstellen</button>';
     }
-    html += '<div id="accountMsg" style="margin-top:0.8rem; font-size:0.82rem; color:var(--fg-dim);"></div>' +
-      '<p style="margin-top:1rem; font-size:0.74rem; color:var(--fg-faint); line-height:1.5;">Login &amp; Cloud-Sync benötigen ein echtes Supabase-Projekt (SUPABASE_URL/ANON_KEY im Code) und funktionieren nur außerhalb dieser Vorschau, da hier externe Netzwerkaufrufe blockiert sind.</p>';
+    html += '<div id="accountMsg" style="margin-top:0.8rem; font-size:0.82rem; color:var(--fg-dim);"></div>';
+    if (!sb) html += '<p style="margin-top:1rem; font-size:0.74rem; color:var(--fg-faint); line-height:1.5;">Kein Supabase-Projekt konfiguriert — Login &amp; Cloud-Sync sind deaktiviert, Daten bleiben lokal.</p>';
     openSheet(html);
     if (currentUser) {
       document.getElementById("signOutBtn").addEventListener("click", function () {
@@ -714,15 +716,30 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
           if (res && res.error) msg.textContent = "Fehler: " + res.error.message;
         }, function (e) { msg.textContent = "Anmeldung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
       });
-      document.getElementById("magicLinkBtn").addEventListener("click", function () {
+      document.getElementById("pwLoginBtn").addEventListener("click", function () {
         var msg = document.getElementById("accountMsg");
-        var email = document.getElementById("magicEmail").value.trim();
-        if (!email) return;
+        var email = document.getElementById("pwEmail").value.trim();
+        var password = document.getElementById("pwPassword").value;
+        if (!email || !password) { msg.textContent = "Bitte E-Mail und Passwort eingeben."; return; }
         if (!sb) { msg.textContent = "Kein Supabase-Projekt konfiguriert."; return; }
-        msg.textContent = "Sende Magic Link …";
-        sb.auth.signInWithOtp({ email: email }).then(function (res) {
-          msg.textContent = (res && res.error) ? ("Fehler: " + res.error.message) : "Link gesendet — prüfe dein Postfach.";
-        }, function (e) { msg.textContent = "Senden fehlgeschlagen: " + ((e && e.message) || "Netzwerk blockiert."); });
+        msg.textContent = "Melde an …";
+        sb.auth.signInWithPassword({ email: email, password: password }).then(function (res) {
+          msg.textContent = (res && res.error) ? ("Fehler: " + res.error.message) : "Angemeldet.";
+        }, function (e) { msg.textContent = "Anmeldung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
+      });
+      document.getElementById("pwSignupBtn").addEventListener("click", function () {
+        var msg = document.getElementById("accountMsg");
+        var email = document.getElementById("pwEmail").value.trim();
+        var password = document.getElementById("pwPassword").value;
+        if (!email || !password) { msg.textContent = "Bitte E-Mail und Passwort eingeben."; return; }
+        if (password.length < 6) { msg.textContent = "Passwort braucht mindestens 6 Zeichen."; return; }
+        if (!sb) { msg.textContent = "Kein Supabase-Projekt konfiguriert."; return; }
+        msg.textContent = "Erstelle Konto …";
+        sb.auth.signUp({ email: email, password: password }).then(function (res) {
+          if (res && res.error) { msg.textContent = "Fehler: " + res.error.message; return; }
+          var session = res && res.data && res.data.session;
+          msg.textContent = session ? "Konto erstellt und angemeldet." : "Konto erstellt — falls „Confirm email” in Supabase aktiv ist, bitte den Bestätigungslink per Mail abschließen, sonst bist du bereits angemeldet.";
+        }, function (e) { msg.textContent = "Registrierung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
       });
     }
   }
