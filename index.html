@@ -436,15 +436,20 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 
 /* ---- Auth gate (full-screen sign-in/sign-up, shown before any data) ---- */
 .auth-gate {
-  position: fixed; inset: 0; z-index: 50; background: var(--bg);
+  position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: calc(2rem + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) calc(2rem + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
 }
 .auth-gate[hidden] { display: none; }
+.auth-gate-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.auth-gate-logo, .auth-gate-title, .auth-gate-sub, .auth-gate-card { position: relative; z-index: 1; }
 .auth-gate-logo { width: 64px; height: 64px; color: var(--fg); margin-bottom: 0.9rem; }
 .auth-gate-title { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
 .auth-gate-sub { font-size: 0.88rem; color: var(--fg-dim); margin-bottom: 1.6rem; text-align: center; }
-.auth-gate-card { width: 100%; max-width: 340px; }
+.auth-gate-card {
+  width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--separator);
+  border-radius: 20px; padding: 1.3rem 1.2rem; box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+}
 .auth-gate-msg { margin-top: 0.7rem; font-size: 0.82rem; color: var(--fg-dim); text-align: center; min-height: 1.1em; }
 
 @media (max-width: 380px) {
@@ -454,6 +459,20 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 
 <div id="app">
   <div id="authGate" class="auth-gate">
+    <svg class="auth-gate-bg" width="100%" height="100%" aria-hidden="true">
+      <defs>
+        <pattern id="authBgPattern" width="168" height="58" patternUnits="userSpaceOnUse" patternTransform="rotate(-13)">
+          <g opacity="0.065" transform="translate(2,4) scale(0.58)">
+            <path d="M24 6L4 15l20 9 20-9-20-9z" fill="var(--fg)"/>
+            <path d="M12 21v9c0 3 5.4 6 12 6s12-3 12-6v-9" stroke="var(--fg)" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <circle cx="38" cy="32" r="9" fill="var(--bg)" stroke="var(--fg)" stroke-width="2.4"/>
+            <path d="M34.3 32.2l2.6 2.6 5-5.2" stroke="var(--fg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </g>
+          <text x="40" y="33" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="18" font-weight="700" letter-spacing="0.2" fill="var(--fg)" opacity="0.065">Uni Do</text>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#authBgPattern)"/>
+    </svg>
     <svg class="auth-gate-logo" viewBox="0 0 48 48" fill="none">
       <path d="M24 6L4 15l20 9 20-9-20-9z" fill="currentColor"/>
       <path d="M12 21v9c0 3 5.4 6 12 6s12-3 12-6v-9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
@@ -811,14 +830,32 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   }
   function initAuth() {
     if (!sb) { hideAuthGate(); return; }
+    // The Supabase script itself can load (e.g. in the Claude Artifact preview
+    // sandbox, which allows the jsDelivr <script> tag) even where outgoing
+    // fetch/XHR calls are blocked — in that case getSession() never resolves
+    // or rejects, and the gate would otherwise stay up forever with the rest
+    // of the app unreachable. This fallback timer treats "no answer within a
+    // few seconds" the same as "can't reach Supabase": it falls back to
+    // local-only mode instead of trapping the user behind the gate. A real
+    // hosted deployment resolves almost instantly, so this never fires there.
+    var authSettled = false;
+    var authFallbackTimer = setTimeout(function () {
+      if (authSettled) return;
+      authSettled = true;
+      hideAuthGate();
+    }, 3500);
     sb.auth.getSession().then(function (res) {
+      authSettled = true; clearTimeout(authFallbackTimer);
       var session = res && res.data && res.data.session;
       if (session && session.user) {
         currentUser = { id: session.user.id, email: session.user.email };
         renderAccountStatus(); hideAuthGate(); pullFromSupabase();
       }
-      // no session: the gate is already showing by default
-    }, function () { /* couldn't reach Supabase — leave the gate up so the user can retry */ });
+      // no session, but Supabase WAS reachable: keep the gate up so the user can log in
+    }, function () {
+      authSettled = true; clearTimeout(authFallbackTimer);
+      hideAuthGate(); // couldn't reach Supabase at all — fall back to local-only rather than trap the user
+    });
     sb.auth.onAuthStateChange(function (event, session) {
       if (session && session.user) {
         currentUser = { id: session.user.id, email: session.user.email };
