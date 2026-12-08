@@ -381,6 +381,8 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   font-weight: 500; font-size: 0.9rem; cursor: pointer; margin-top: 0.5rem;
 }
 .sheet-danger { color: var(--red); }
+.sheet-primary.sheet-danger { background: var(--red); color: #fff; }
+.field-error { color: var(--red); font-size: 0.82rem; margin-top: 0.5rem; min-height: 1.1em; }
 
 /* ---- Settings sheet ---- */
 .settings-profile-row { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0 1rem; border-bottom: 1px solid var(--separator); margin-bottom: 1rem; }
@@ -1294,7 +1296,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       openSheet(
         '<div class="sheet-title">Alle Daten löschen?</div>' +
         '<p style="color:var(--fg-dim); font-size:0.88rem; margin:0 0 0.4rem;">Alle Kurse, Aufgaben und Prüfungen werden auf diesem Gerät (und, falls angemeldet, auch im Sync) endgültig gelöscht. Danach startet die App komplett leer.</p>' +
-        '<button class="sheet-primary sheet-danger" id="confirmReset" style="background:var(--red)">Endgültig löschen</button>' +
+        '<button class="sheet-primary sheet-danger" id="confirmReset">Endgültig löschen</button>' +
         '<button class="sheet-secondary" id="cancelReset">Abbrechen</button>'
       );
       document.getElementById("cancelReset").addEventListener("click", closeSheet);
@@ -1984,7 +1986,8 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div class="field"><label>Neues Modul</label><input type="text" id="newCourseName" placeholder="z. B. Mikroökonomie"></div>' +
       '<div class="field"><label>Farbe</label><div class="swatches" id="colorSwatches"></div></div>' +
       '<div class="field"><label>Art</label>' + courseTypeSegHtml("newCourseType", "lecture") + "</div>" +
-      '<button class="sheet-primary" id="addCourseBtn">Modul hinzufügen</button>'
+      '<button class="sheet-primary" id="addCourseBtn">Modul hinzufügen</button>' +
+      '<div class="field-error" id="courseSheetMsg"></div>'
     );
     var chosenColor = PALETTE[0], chosenType = "lecture";
     var sw = document.getElementById("colorSwatches");
@@ -1997,7 +2000,11 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     wireCourseTypeSeg("newCourseType", function (t) { chosenType = t; });
     document.getElementById("addCourseBtn").addEventListener("click", function () {
       var name = document.getElementById("newCourseName").value.trim();
-      if (!name) return;
+      if (!name) {
+        document.getElementById("courseSheetMsg").textContent = "Bitte einen Modulnamen eingeben.";
+        document.getElementById("newCourseName").focus();
+        return;
+      }
       state.courses.push(touch({ id: uid(), name: name, color: chosenColor, type: chosenType }));
       saveState(); openCourseSheet(); renderRoute();
     });
@@ -2027,6 +2034,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     html += '<div class="field" style="display:flex; gap:0.6rem;"><div style="flex:1; min-width:0;"><label>Start</label><input type="time" id="lecStart" value="09:00"></div><div style="flex:1; min-width:0;"><label>Ende</label><input type="time" id="lecEnd" value="10:30"></div></div>';
     html += '<div class="field"><label>Raum (optional)</label><input type="text" id="lecRoom" placeholder="z. B. A1.12"></div>';
     html += '<button class="sheet-primary" id="saveLecBtn">Hinzufügen</button>';
+    html += '<div class="field-error" id="lecSheetMsg"></div>';
     openSheet(html);
 
     function renderChips() {
@@ -2106,11 +2114,17 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     });
 
     document.getElementById("saveLecBtn").addEventListener("click", function () {
-      if (!chosenCourseId) return;
+      if (!chosenCourseId) {
+        document.getElementById("lecSheetMsg").textContent = "Bitte zuerst ein Modul anlegen oder auswählen.";
+        return;
+      }
       var day = +document.getElementById("lecDay").value;
       var start = document.getElementById("lecStart").value;
       var end = document.getElementById("lecEnd").value;
-      if (!start || !end) return;
+      if (!start || !end) {
+        document.getElementById("lecSheetMsg").textContent = "Bitte Start- und Endzeit angeben.";
+        return;
+      }
       state.schedule.push(touch({ id: uid(), courseId: chosenCourseId, day: day, start: start, end: end, room: document.getElementById("lecRoom").value.trim(), notes: "" }));
       saveState(); closeSheet(); renderRoute();
     });
@@ -2550,7 +2564,8 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       reminderFieldHtml("taskReminder", "none", "", false) +
       '<div class="field"><label>Priorität</label><div class="seg-field" id="taskPriority">' +
       '<button type="button" data-p="low">Niedrig</button><button type="button" data-p="normal" class="active">Normal</button><button type="button" data-p="high">Hoch</button></div></div>' +
-      '<button class="sheet-primary" id="saveTaskBtn">Hinzufügen</button>'
+      '<button class="sheet-primary" id="saveTaskBtn">Hinzufügen</button>' +
+      '<div class="field-error" id="taskSheetMsg"></div>'
     );
     var priority = "normal";
     var seg = document.getElementById("taskPriority");
@@ -2565,7 +2580,11 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     wireDateField("taskDue", { allowClear: true, placeholder: "Datum wählen", onChange: function (ds) { reminderWrap.hidden = !ds; } });
     document.getElementById("saveTaskBtn").addEventListener("click", function () {
       var text = document.getElementById("taskText").value.trim();
-      if (!text) return;
+      if (!text) {
+        document.getElementById("taskSheetMsg").textContent = "Bitte eingeben, was zu tun ist.";
+        document.getElementById("taskText").focus();
+        return;
+      }
       haptic(10);
       var dueVal = document.getElementById("taskDue").getAttribute("data-date") || null;
       state.tasks.push(touch({
@@ -2705,7 +2724,8 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div class="field"><label>Datum</label>' + dateFieldBtnHtml("examDate", null, "Datum wählen") + "</div>" +
       reminderFieldHtml("examReminder", "none", "", false) +
       '<div class="field"><label>Modul (optional)</label><select id="examCourse">' + courseOptionsHtml(null) + "</select></div>" +
-      '<button class="sheet-primary" id="saveExamBtn">Hinzufügen</button>'
+      '<button class="sheet-primary" id="saveExamBtn">Hinzufügen</button>' +
+      '<div class="field-error" id="examSheetMsg"></div>'
     );
     var type = "exam";
     var seg = document.getElementById("examType");
@@ -2721,7 +2741,15 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     document.getElementById("saveExamBtn").addEventListener("click", function () {
       var title = document.getElementById("examTitle").value.trim();
       var date = document.getElementById("examDate").getAttribute("data-date") || "";
-      if (!title || !date) return;
+      if (!title) {
+        document.getElementById("examSheetMsg").textContent = "Bitte einen Titel eingeben.";
+        document.getElementById("examTitle").focus();
+        return;
+      }
+      if (!date) {
+        document.getElementById("examSheetMsg").textContent = "Bitte ein Datum auswählen.";
+        return;
+      }
       haptic(10);
       state.exams.push(touch({
         id: uid(), title: title, type: type, date: date, courseId: document.getElementById("examCourse").value || null, done: false,
@@ -2744,6 +2772,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       reminderFieldHtml("editExamReminder", ex.reminder ? ex.reminder.type : "none", ex.reminder ? ex.reminder.customAt : "", !!ex.date) +
       '<div class="field"><label>Modul (optional)</label><select id="editExamCourse">' + courseOptionsHtml(ex.courseId) + "</select></div>" +
       '<button class="sheet-primary" id="saveEditExamBtn">Speichern</button>' +
+      '<div class="field-error" id="editExamSheetMsg"></div>' +
       '<button class="sheet-secondary sheet-danger" id="deleteEditExamBtn">Löschen</button>'
     );
     var type = ex.type;
@@ -2760,7 +2789,15 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     document.getElementById("saveEditExamBtn").addEventListener("click", function () {
       var title = document.getElementById("editExamTitle").value.trim();
       var date = document.getElementById("editExamDate").getAttribute("data-date") || "";
-      if (!title || !date) return;
+      if (!title) {
+        document.getElementById("editExamSheetMsg").textContent = "Bitte einen Titel eingeben.";
+        document.getElementById("editExamTitle").focus();
+        return;
+      }
+      if (!date) {
+        document.getElementById("editExamSheetMsg").textContent = "Bitte ein Datum auswählen.";
+        return;
+      }
       haptic(10);
       ex.title = title; ex.type = type; ex.date = date;
       ex.courseId = document.getElementById("editExamCourse").value || null;
