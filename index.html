@@ -102,9 +102,15 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 }
 .seg.small button.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 /* account button in header */
-.account-btn { background: var(--fill); border: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--fg-dim); cursor: pointer; flex: none; }
+.account-btn { background: var(--fill); border: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--fg-dim); cursor: pointer; flex: none; position: relative; }
 .account-btn svg { width: 18px; height: 18px; }
 .account-btn.signed-in { color: var(--green); }
+.account-btn-badge {
+  position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--bg); color: var(--fg-dim); display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.account-btn-badge svg { width: 11px; height: 11px; }
 
 /* highlighted tasks/exams linked to the currently running course */
 .focus-linked { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px dashed var(--separator); }
@@ -163,11 +169,20 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 .reset-link:hover { color: var(--red); }
 
 /* ---- Row / list primitives (tasks, exams) ---- */
+.swipe-wrap { position: relative; overflow: hidden; border-top: 1px solid var(--separator); }
+.swipe-wrap:first-child { border-top: none; }
+.swipe-fg { position: relative; background: var(--card); touch-action: pan-y; will-change: transform; }
+.swipe-bg { position: absolute; inset: 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 600; color: #fff; padding: 0 1.1rem; cursor: pointer; border: none; }
+.swipe-bg svg { width: 17px; height: 17px; flex: none; }
+.swipe-bg-complete { background: var(--green); justify-content: flex-start; }
+.swipe-bg-delete { background: var(--red); justify-content: flex-end; }
+@keyframes rowCompleteOut { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(26px); } }
+.row-completing .swipe-fg { animation: rowCompleteOut .26s ease forwards; }
+
 .row {
   display: flex; align-items: flex-start; gap: 0.65rem;
-  padding: 0.7rem 0.9rem; border-top: 1px solid var(--separator); position: relative;
+  padding: 0.7rem 0.9rem; position: relative;
 }
-.row:first-child { border-top: none; }
 .empty-row { padding: 1rem 0.9rem; color: var(--fg-dim); font-size: 0.88rem; }
 
 .check {
@@ -257,28 +272,54 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--separator); background: var(--fill);
   color: var(--fg); cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center;
 }
-.month-weekday-row { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 0.3rem; }
-.month-weekday-row span { text-align: center; font-size: 0.66rem; color: var(--fg-faint); text-transform: uppercase; }
-.month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.month-weekday-row { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 0.4rem; }
+.month-weekday-row span { text-align: center; font-size: 0.64rem; color: var(--fg-faint); text-transform: uppercase; letter-spacing: 0.02em; font-weight: 600; }
+.month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .month-cell {
-  aspect-ratio: 1; border-radius: 10px; border: none; background: var(--card);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  cursor: pointer; color: var(--fg); padding: 0.2rem;
+  aspect-ratio: 1; border-radius: 12px; border: none; background: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  cursor: pointer; color: var(--fg); padding: 0.15rem;
 }
 .month-cell.empty { background: none; cursor: default; }
-.month-cell .mc-num { font-size: 0.82rem; font-weight: 500; }
-.month-cell.today .mc-num { color: var(--red); font-weight: 700; }
-.month-cell.selected { background: var(--fill); outline: 1.5px solid var(--blue); }
-.mc-dots { display: flex; gap: 2px; min-height: 6px; }
-.mdot { width: 5px; height: 5px; border-radius: 50%; }
+.month-cell .mc-num {
+  font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em;
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: background-color .12s;
+}
+.month-cell.today .mc-num { background: var(--red); color: #fff; font-weight: 700; }
+.month-cell.selected:not(.today) .mc-num { background: var(--fill); outline: 1.5px solid var(--blue); outline-offset: -1.5px; }
+.month-cell.selected.today { background: none; }
+.mc-dots { display: flex; gap: 2.5px; min-height: 5px; }
+.mdot { width: 4.5px; height: 4.5px; border-radius: 50%; }
 
 .sched-links { display: flex; gap: 0.3rem 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
 .course-mgmt-link { background: none; border: none; color: var(--blue); font-size: 0.85rem; font-weight: 500; cursor: pointer; padding: 0.3rem; }
 
+/* ---- module quick-filter pills (tasks / exams) ---- */
+.pill-filter-scroll { display: flex; gap: 0.45rem; overflow-x: auto; padding: 0.1rem 0.1rem 0.8rem; }
+.pill-filter {
+  flex: none; display: flex; align-items: center; gap: 0.35rem; padding: 0.38rem 0.8rem; border-radius: 999px;
+  border: 1px solid var(--separator); background: var(--fill); color: var(--fg-dim); font-size: 0.8rem; font-weight: 500; cursor: pointer;
+}
+.pill-filter .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.pill-filter.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+/* ---- undo toast (delete confirmation) ---- */
+.undo-toast {
+  position: fixed; left: 50%; bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 14px);
+  background: var(--card-2); color: var(--fg); border: 1px solid var(--separator); border-radius: 14px;
+  padding: 0.6rem 0.7rem 0.6rem 1rem; display: flex; align-items: center; gap: 0.9rem; font-size: 0.85rem;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.32); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+  max-width: calc(100vw - 2.4rem);
+}
+.undo-toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.undo-toast button { background: none; border: none; color: var(--blue); font-weight: 600; cursor: pointer; font-size: 0.85rem; flex: none; }
+
 /* ---- Add row / detail content inside sheets ---- */
 .field { margin-bottom: 0.9rem; }
 .field label { display: block; font-size: 0.74rem; color: var(--fg-dim); margin-bottom: 0.3rem; font-weight: 500; }
-.field input[type="text"], .field input[type="date"], .field input[type="time"], .field input[type="email"], .field input[type="password"], .field select, .field textarea {
+.field input[type="text"], .field input[type="date"], .field input[type="time"], .field input[type="datetime-local"], .field input[type="email"], .field input[type="password"], .field select, .field textarea {
   width: 100%; background: var(--fill); border: 1px solid var(--separator); border-radius: 10px;
   padding: 0.6rem 0.7rem; color: var(--fg);
 }
@@ -393,12 +434,42 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 }
 .fab:active { transform: scale(0.94); }
 
+/* ---- Auth gate (full-screen sign-in/sign-up, shown before any data) ---- */
+.auth-gate {
+  position: fixed; inset: 0; z-index: 50; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(2rem + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) calc(2rem + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
+}
+.auth-gate[hidden] { display: none; }
+.auth-gate-logo { width: 64px; height: 64px; color: var(--fg); margin-bottom: 0.9rem; }
+.auth-gate-title { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+.auth-gate-sub { font-size: 0.88rem; color: var(--fg-dim); margin-bottom: 1.6rem; text-align: center; }
+.auth-gate-card { width: 100%; max-width: 340px; }
+.auth-gate-msg { margin-top: 0.7rem; font-size: 0.82rem; color: var(--fg-dim); text-align: center; min-height: 1.1em; }
+
 @media (max-width: 380px) {
   .tab-btn { min-width: 3.3rem; padding: 0.4rem 0.6rem; }
 }
 </style>
 
 <div id="app">
+  <div id="authGate" class="auth-gate">
+    <svg class="auth-gate-logo" viewBox="0 0 48 48" fill="none">
+      <path d="M24 6L4 15l20 9 20-9-20-9z" fill="currentColor"/>
+      <path d="M12 21v9c0 3 5.4 6 12 6s12-3 12-6v-9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="38" cy="32" r="9" fill="var(--bg)" stroke="currentColor" stroke-width="2.4"/>
+      <path d="M34.3 32.2l2.6 2.6 5-5.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <div class="auth-gate-title">Uni Do</div>
+    <div class="auth-gate-sub">Melde dich an, um deinen Stundenplan, Aufgaben und Prüfungen zu sehen und zwischen deinen Geräten zu synchronisieren.</div>
+    <div class="auth-gate-card">
+      <div class="field"><label>E-Mail</label><input type="email" id="authEmail" placeholder="deine@email.de" autocomplete="email"></div>
+      <div class="field" style="margin-top:0.6rem;"><label>Passwort</label><input type="password" id="authPassword" placeholder="mind. 6 Zeichen" autocomplete="current-password"></div>
+      <button class="sheet-primary" id="authLoginBtn" style="margin-top:0.6rem;">Anmelden</button>
+      <button class="sheet-secondary" id="authSignupBtn">Neu hier? Konto erstellen</button>
+      <div class="auth-gate-msg" id="authMsg"></div>
+    </div>
+  </div>
   <header>
     <div class="brand" id="brandBlock">
       <svg viewBox="0 0 48 48" fill="none">
@@ -410,11 +481,11 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       <span>Uni Do</span>
     </div>
     <div class="header-actions">
-      <button class="account-btn" id="settingsBtn" title="Einstellungen" aria-label="Einstellungen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.8 7.8 0 0 0-1.7-1l-.4-2.4H9.9l-.4 2.4a7.8 7.8 0 0 0-1.7 1l-2.3-.9-2 3.4 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.1.8 1.7 1l.4 2.4h4.2l.4-2.4c.6-.2 1.2-.6 1.7-1l2.3.9 2-3.4-2-1.5z"/></svg>
-      </button>
-      <button class="account-btn" id="accountBtn" title="Account &amp; Sync" aria-label="Account">
+      <button class="account-btn" id="settingsBtn" title="Profil &amp; Einstellungen" aria-label="Profil &amp; Einstellungen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.8 4.2-6 7-6s5.8 2.2 7 6"/></svg>
+        <span class="account-btn-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.8 7.8 0 0 0-1.7-1l-.4-2.4H9.9l-.4 2.4a7.8 7.8 0 0 0-1.7 1l-2.3-.9-2 3.4 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.1.8 1.7 1l.4 2.4h4.2l.4-2.4c.6-.2 1.2-.6 1.7-1l2.3.9 2-3.4-2-1.5z"/></svg>
+        </span>
       </button>
     </div>
   </header>
@@ -495,6 +566,11 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       </button>
     </nav>
   </div>
+
+  <div class="undo-toast" id="undoToast" hidden>
+    <span id="undoToastMsg"></span>
+    <button type="button" id="undoToastBtn">Rückgängig</button>
+  </div>
 </div>
 
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
@@ -513,6 +589,20 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   var DAY_NAMES_LONG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
   var DAY_ALIASES = { mo:0, montag:0, di:1, dienstag:1, mi:2, mittwoch:2, do:3, donnerstag:3, fr:4, freitag:4, sa:5, samstag:5, so:6, sonntag:6 };
   var HOUR_START = 7, HOUR_END = 21, HOUR_PX = 58;
+  var COURSE_TYPES = { lecture: "Vorlesung", tutorial: "Übung", seminar: "Seminar", extra: "Extra" };
+  var COURSE_TYPE_KEYS = ["lecture", "tutorial", "seminar", "extra"];
+  var REMINDER_OPTIONS = [
+    { key: "none", label: "Keine" },
+    { key: "onday", label: "Am Tag (9 Uhr)" },
+    { key: "1day", label: "1 Tag vorher" },
+    { key: "2day", label: "2 Tage vorher" },
+    { key: "1week", label: "1 Woche vorher" },
+    { key: "custom", label: "Eigene Zeit" }
+  ];
+
+  // subtle haptic feedback for key interactions (tab switches, selections,
+  // saves, completing/deleting rows) — silently no-ops where unsupported.
+  function haptic(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {} }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function escapeHtml(s) {
@@ -548,7 +638,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   // which also makes it obvious, when testing sync, whether data really
   // came from another device rather than from a shared seed.
   function buildEmptyState() {
-    return { courses: [], schedule: [], tasks: [], exams: [] };
+    return { courses: [], schedule: [], tasks: [], exams: [], _deleted: { courses: {}, schedule: {}, tasks: {}, exams: {} } };
   }
 
   function loadState() {
@@ -591,9 +681,6 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   //   create policy "insert own state" on user_state for insert with check (auth.uid() = user_id);
   //   create policy "update own state" on user_state for update using (auth.uid() = user_id);
   //
-  // Hinweis: Diese Vorschau läuft in einer Sandbox, die Netzwerkaufrufe zu
-  // externen Diensten blockiert — Login/Sync greifen daher erst, wenn die
-  // Seite mit einem echten Supabase-Projekt außerhalb dieser Vorschau gehostet wird.
   var SUPABASE_URL = "https://kmhluhcjekbukymghbsp.supabase.co";
   var SUPABASE_ANON_KEY = "sb_publishable_to-jBESFXLZjEi9bYSuiKQ__6nlzrA8";
 
@@ -625,12 +712,53 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
         saveSyncMeta();
       }, function () { /* offline or sandboxed — stays pending, retried later */ });
   }
-  // Conflict rule: last write wins, by comparing timestamps (never by order
-  // of arrival). If this device has an unsent (pending) change, its
-  // timestamp is compared against the server's; whichever is newer overwrites
-  // the other. This means a change made offline on one device correctly wins
-  // over an older server state once it finally syncs, and loses gracefully to
-  // a genuinely newer change made meanwhile on another device.
+  // Conflict rule: per-item last-write-wins, not whole-device last-write-wins.
+  // Each course/schedule-entry/task/exam carries its own updatedAt, stamped
+  // only at the moment it is actually created, edited, toggled or deleted
+  // (see touch()/markDeleted() below) — never just because the app loaded or
+  // saved unrelated data. On every pull, this device's copy and the server's
+  // copy are merged item by item: for each id, whichever side edited it more
+  // recently wins, and a deletion only sticks if nothing edited that item
+  // afterwards. This means an edit made on device A to task X and an edit
+  // made meanwhile on device B to task Y both survive the next sync, instead
+  // of whichever device happened to sync last overwriting the other whole.
+  function mergeCollection(localArr, remoteArr, localDel, remoteDel) {
+    localArr = localArr || []; remoteArr = remoteArr || [];
+    localDel = localDel || {}; remoteDel = remoteDel || {};
+    var mergedDel = {};
+    Object.keys(localDel).forEach(function (id) { mergedDel[id] = localDel[id]; });
+    Object.keys(remoteDel).forEach(function (id) {
+      if (!mergedDel[id] || remoteDel[id] > mergedDel[id]) mergedDel[id] = remoteDel[id];
+    });
+    var byId = {}, order = [];
+    function consider(item) {
+      if (!item || !item.id) return;
+      if (!(item.id in byId)) { order.push(item.id); byId[item.id] = item; return; }
+      var exTs = byId[item.id].updatedAt || 0, itTs = item.updatedAt || 0;
+      if (itTs > exTs) byId[item.id] = item;
+    }
+    localArr.forEach(consider);
+    remoteArr.forEach(consider);
+    var items = order.filter(function (id) {
+      var delTs = mergedDel[id];
+      if (!delTs) return true;
+      var itTs = (byId[id] && byId[id].updatedAt) || 0;
+      return itTs > delTs; // an edit/recreate after the deletion resurrects it
+    }).map(function (id) { return byId[id]; });
+    return { items: items, deleted: mergedDel };
+  }
+  function mergeState(local, remote) {
+    local = local || {}; remote = remote || {};
+    var localDel = local._deleted || {}, remoteDel = remote._deleted || {};
+    var mc = mergeCollection(local.courses, remote.courses, localDel.courses, remoteDel.courses);
+    var ms = mergeCollection(local.schedule, remote.schedule, localDel.schedule, remoteDel.schedule);
+    var mt = mergeCollection(local.tasks, remote.tasks, localDel.tasks, remoteDel.tasks);
+    var me = mergeCollection(local.exams, remote.exams, localDel.exams, remoteDel.exams);
+    return {
+      courses: mc.items, schedule: ms.items, tasks: mt.items, exams: me.items,
+      _deleted: { courses: mc.deleted, schedule: ms.deleted, tasks: mt.deleted, exams: me.deleted }
+    };
+  }
   function pullFromSupabase() {
     if (!sb || !currentUser) return;
     sb.from("user_state").select("payload, updated_at").eq("user_id", currentUser.id).maybeSingle()
@@ -638,112 +766,121 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
         var data = res && res.data;
         if (!data || !data.payload) {
           // no server row yet for this account — this device's copy becomes the seed
-          if (!syncMeta.pending) { syncMeta.pending = true; saveSyncMeta(); }
+          syncMeta.pending = true; saveSyncMeta();
           attemptPush();
           return;
         }
-        var remoteTs = data.updated_at ? new Date(data.updated_at).getTime() : 0;
-        if (syncMeta.pending && syncMeta.updatedAt >= remoteTs) {
-          // this device's unsent change is the same age or newer — it wins
+        var remoteJson = JSON.stringify(data.payload);
+        var merged = mergeState(state, data.payload);
+        state = merged;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (JSON.stringify(merged) !== remoteJson) {
+          // this device contributed something the server doesn't have yet
+          syncMeta.updatedAt = Date.now();
+          syncMeta.pending = true;
+          saveSyncMeta();
           attemptPush();
-          return;
-        }
-        if (remoteTs > syncMeta.updatedAt) {
-          // server has a newer change (from this or another device) — it wins
-          state = data.payload;
-          if (!state.courses) state.courses = [];
-          if (!state.schedule) state.schedule = [];
-          if (!state.tasks) state.tasks = [];
-          if (!state.exams) state.exams = [];
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-          syncMeta.updatedAt = remoteTs;
+        } else {
           syncMeta.pending = false;
           saveSyncMeta();
-          renderRoute();
         }
+        renderRoute();
       }, function () { /* offline or sandboxed — keep working from local cache */ });
   }
   window.addEventListener("online", function () { if (currentUser) attemptPush(); });
   function renderAccountStatus() {
-    var btn = document.getElementById("accountBtn");
+    var btn = document.getElementById("settingsBtn");
     if (btn) btn.classList.toggle("signed-in", !!currentUser);
   }
+  // ======================================================================
+  // AUTH GATE: a full-screen sign-in/sign-up screen shown before any app
+  // data is revealed. It starts visible in the HTML (so there's no flash of
+  // unauthenticated content before this script runs) and is hidden only once
+  // a session is confirmed. If no Supabase project is configured at all,
+  // there is no way to authenticate, so the gate steps aside and the app
+  // runs local-only — this is a deliberate fallback, not the normal path.
+  function showAuthGate() {
+    var g = document.getElementById("authGate");
+    if (g) g.hidden = false;
+    var msg = document.getElementById("authMsg");
+    if (msg) msg.textContent = "";
+  }
+  function hideAuthGate() {
+    var g = document.getElementById("authGate");
+    if (g) g.hidden = true;
+  }
   function initAuth() {
-    if (!sb) return;
+    if (!sb) { hideAuthGate(); return; }
     sb.auth.getSession().then(function (res) {
       var session = res && res.data && res.data.session;
       if (session && session.user) {
         currentUser = { id: session.user.id, email: session.user.email };
-        renderAccountStatus(); pullFromSupabase();
+        renderAccountStatus(); hideAuthGate(); pullFromSupabase();
       }
-    }, function () {});
+      // no session: the gate is already showing by default
+    }, function () { /* couldn't reach Supabase — leave the gate up so the user can retry */ });
     sb.auth.onAuthStateChange(function (event, session) {
       if (session && session.user) {
         currentUser = { id: session.user.id, email: session.user.email };
-        renderAccountStatus(); pullFromSupabase();
+        renderAccountStatus(); hideAuthGate(); pullFromSupabase();
       } else {
         currentUser = null; renderAccountStatus();
       }
     });
+    document.getElementById("authLoginBtn").addEventListener("click", function () {
+      var msg = document.getElementById("authMsg");
+      var email = document.getElementById("authEmail").value.trim();
+      var password = document.getElementById("authPassword").value;
+      if (!email || !password) { msg.textContent = "Bitte E-Mail und Passwort eingeben."; return; }
+      msg.textContent = "Melde an …";
+      sb.auth.signInWithPassword({ email: email, password: password }).then(function (res) {
+        if (res && res.error) msg.textContent = "Fehler: " + res.error.message;
+        // success is picked up by onAuthStateChange above, which hides the gate
+      }, function (e) { msg.textContent = "Anmeldung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
+    });
+    document.getElementById("authSignupBtn").addEventListener("click", function () {
+      var msg = document.getElementById("authMsg");
+      var email = document.getElementById("authEmail").value.trim();
+      var password = document.getElementById("authPassword").value;
+      if (!email || !password) { msg.textContent = "Bitte E-Mail und Passwort eingeben."; return; }
+      if (password.length < 6) { msg.textContent = "Passwort braucht mindestens 6 Zeichen."; return; }
+      msg.textContent = "Erstelle Konto …";
+      sb.auth.signUp({ email: email, password: password }).then(function (res) {
+        if (res && res.error) { msg.textContent = "Fehler: " + res.error.message; return; }
+        var session = res && res.data && res.data.session;
+        if (!session) msg.textContent = "Konto erstellt — falls „Confirm email” in Supabase aktiv ist, bitte den Bestätigungslink per Mail abschließen.";
+        // if a session came back immediately, onAuthStateChange hides the gate
+      }, function (e) { msg.textContent = "Registrierung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
+    });
   }
+  // Account management lives in the Settings sheet once signed in — the
+  // sign-in/sign-up form itself lives on the full-screen auth gate the app
+  // shows before any data is revealed (see AUTH GATE below), so this sheet
+  // only ever needs to show "signed in" + sign-out. The else-branch is a
+  // defensive fallback in case it's ever reached while signed out.
   function openAccountSheet() {
     var html = '<div class="sheet-title">Account &amp; Sync</div>';
     if (currentUser) {
       html += '<p style="color:var(--fg-dim); font-size:0.88rem;">Angemeldet als <strong style="color:var(--fg)">' + escapeHtml(currentUser.email || currentUser.id) + "</strong></p>" +
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>';
     } else {
-      html += '<p style="color:var(--fg-dim); font-size:0.88rem; margin-bottom:0.8rem;">Nicht angemeldet — deine Daten bleiben lokal auf diesem Gerät.</p>' +
-        '<button class="sheet-primary" id="appleSignInBtn">Mit Apple anmelden</button>' +
-        '<div class="field" style="margin-top:0.9rem;"><label>E-Mail</label><input type="email" id="pwEmail" placeholder="deine@email.de" autocomplete="email"></div>' +
-        '<div class="field" style="margin-top:0.6rem;"><label>Passwort</label><input type="password" id="pwPassword" placeholder="mind. 6 Zeichen" autocomplete="current-password"></div>' +
-        '<button class="sheet-primary" id="pwLoginBtn" style="margin-top:0.7rem;">Anmelden</button>' +
-        '<button class="sheet-secondary" id="pwSignupBtn">Neu hier? Konto erstellen</button>';
+      html += '<p style="color:var(--fg-dim); font-size:0.88rem;">Nicht angemeldet.</p>';
     }
-    html += '<div id="accountMsg" style="margin-top:0.8rem; font-size:0.82rem; color:var(--fg-dim);"></div>';
-    if (!sb) html += '<p style="margin-top:1rem; font-size:0.74rem; color:var(--fg-faint); line-height:1.5;">Kein Supabase-Projekt konfiguriert — Login &amp; Cloud-Sync sind deaktiviert, Daten bleiben lokal.</p>';
     openSheet(html);
     if (currentUser) {
       document.getElementById("signOutBtn").addEventListener("click", function () {
         if (sb) sb.auth.signOut().then(function () {}, function () {});
         currentUser = null; renderAccountStatus(); closeSheet();
-      });
-    } else {
-      document.getElementById("appleSignInBtn").addEventListener("click", function () {
-        var msg = document.getElementById("accountMsg");
-        if (!sb) { msg.textContent = "Kein Supabase-Projekt konfiguriert."; return; }
-        msg.textContent = "Öffne Apple-Anmeldung …";
-        sb.auth.signInWithOAuth({ provider: "apple" }).then(function (res) {
-          if (res && res.error) msg.textContent = "Fehler: " + res.error.message;
-        }, function (e) { msg.textContent = "Anmeldung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
-      });
-      document.getElementById("pwLoginBtn").addEventListener("click", function () {
-        var msg = document.getElementById("accountMsg");
-        var email = document.getElementById("pwEmail").value.trim();
-        var password = document.getElementById("pwPassword").value;
-        if (!email || !password) { msg.textContent = "Bitte E-Mail und Passwort eingeben."; return; }
-        if (!sb) { msg.textContent = "Kein Supabase-Projekt konfiguriert."; return; }
-        msg.textContent = "Melde an …";
-        sb.auth.signInWithPassword({ email: email, password: password }).then(function (res) {
-          msg.textContent = (res && res.error) ? ("Fehler: " + res.error.message) : "Angemeldet.";
-        }, function (e) { msg.textContent = "Anmeldung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
-      });
-      document.getElementById("pwSignupBtn").addEventListener("click", function () {
-        var msg = document.getElementById("accountMsg");
-        var email = document.getElementById("pwEmail").value.trim();
-        var password = document.getElementById("pwPassword").value;
-        if (!email || !password) { msg.textContent = "Bitte E-Mail und Passwort eingeben."; return; }
-        if (password.length < 6) { msg.textContent = "Passwort braucht mindestens 6 Zeichen."; return; }
-        if (!sb) { msg.textContent = "Kein Supabase-Projekt konfiguriert."; return; }
-        msg.textContent = "Erstelle Konto …";
-        sb.auth.signUp({ email: email, password: password }).then(function (res) {
-          if (res && res.error) { msg.textContent = "Fehler: " + res.error.message; return; }
-          var session = res && res.data && res.data.session;
-          msg.textContent = session ? "Konto erstellt und angemeldet." : "Konto erstellt — falls „Confirm email” in Supabase aktiv ist, bitte den Bestätigungslink per Mail abschließen, sonst bist du bereits angemeldet.";
-        }, function (e) { msg.textContent = "Registrierung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
+        // clear the on-screen data too, so a shared device doesn't keep
+        // showing the previous account's courses/tasks behind the gate
+        state = buildEmptyState();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        syncMeta = { updatedAt: 0, pending: false }; saveSyncMeta();
+        renderRoute();
+        showAuthGate();
       });
     }
   }
-  document.getElementById("accountBtn").addEventListener("click", openAccountSheet);
   window.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && currentUser) pullFromSupabase(); });
   window.addEventListener("focus", function () { if (currentUser) pullFromSupabase(); });
 
@@ -762,6 +899,25 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   var currentTheme = loadTheme();
   applyTheme(currentTheme);
 
+  // ---------- notifications: permission status + iOS "add to home screen" hint ----------
+  function isIosNotStandalone() {
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
+    var standalone = window.navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    return ios && !standalone;
+  }
+  function renderNotifStatus() {
+    var line = document.getElementById("notifStatusLine");
+    if (!line) return;
+    if (isIosNotStandalone()) {
+      line.textContent = "Auf dem iPhone/iPad erst „Zum Home-Bildschirm hinzufügen“, dann können Benachrichtigungen aktiviert werden.";
+      return;
+    }
+    if (!("Notification" in window)) { line.textContent = "Status: in diesem Browser nicht verfügbar."; return; }
+    if (Notification.permission === "granted") line.textContent = "Status: aktiv.";
+    else if (Notification.permission === "denied") line.textContent = "Status: blockiert — bitte in den Browser-/Website-Einstellungen erlauben.";
+    else line.textContent = "Status: noch nicht aktiviert.";
+  }
+
   function downloadBackup() {
     try {
       var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -774,6 +930,73 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       return true;
     } catch (e) { return false; }
   }
+  // ---------- .ics calendar export (schedule as weekly RRULE + exams/submissions as all-day events) ----------
+  function icsEscape(s) {
+    return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  }
+  function icsFold(line) {
+    if (line.length <= 73) return line;
+    var out = line.slice(0, 73), rest = line.slice(73);
+    while (rest.length) { out += "\r\n " + rest.slice(0, 72); rest = rest.slice(72); }
+    return out;
+  }
+  function icsLocalStamp(d) { return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + "T" + pad2(d.getHours()) + pad2(d.getMinutes()) + "00"; }
+  function icsUtcStamp(d) { return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + "T" + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + "Z"; }
+  function icsYmd(d) { return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+  function nextDateForWeekday(dayIdx) {
+    var d = new Date(); d.setHours(0, 0, 0, 0);
+    var today = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() + ((dayIdx - today + 7) % 7));
+    return d;
+  }
+  function generateIcsCalendar() {
+    var ICS_DAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
+    var dtstampUtc = icsUtcStamp(new Date());
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Uni Do//DE", "CALSCALE:GREGORIAN"];
+    state.schedule.forEach(function (s) {
+      var c = courseById(s.courseId);
+      var day = nextDateForWeekday(s.day);
+      var sp = s.start.split(":"), ep = s.end.split(":");
+      var dtStart = new Date(day); dtStart.setHours(+sp[0], +sp[1], 0, 0);
+      var dtEnd = new Date(day); dtEnd.setHours(+ep[0], +ep[1], 0, 0);
+      lines.push("BEGIN:VEVENT");
+      lines.push("UID:" + s.id + "@unido");
+      lines.push("DTSTAMP:" + dtstampUtc);
+      lines.push("DTSTART:" + icsLocalStamp(dtStart));
+      lines.push("DTEND:" + icsLocalStamp(dtEnd));
+      lines.push("RRULE:FREQ=WEEKLY;BYDAY=" + ICS_DAYS[s.day]);
+      lines.push(icsFold("SUMMARY:" + icsEscape(c ? c.name : "Kurs")));
+      if (s.room) lines.push(icsFold("LOCATION:" + icsEscape(s.room)));
+      if (s.notes) lines.push(icsFold("DESCRIPTION:" + icsEscape(s.notes)));
+      lines.push("END:VEVENT");
+    });
+    state.exams.forEach(function (ex) {
+      var c = courseById(ex.courseId);
+      var d0 = new Date(ex.date + "T00:00:00");
+      var d1 = new Date(d0); d1.setDate(d1.getDate() + 1);
+      lines.push("BEGIN:VEVENT");
+      lines.push("UID:" + ex.id + "@unido");
+      lines.push("DTSTAMP:" + dtstampUtc);
+      lines.push("DTSTART;VALUE=DATE:" + icsYmd(d0));
+      lines.push("DTEND;VALUE=DATE:" + icsYmd(d1));
+      lines.push(icsFold("SUMMARY:" + icsEscape((ex.type === "exam" ? "Prüfung: " : "Abgabe: ") + ex.title + (c ? " (" + c.name + ")" : ""))));
+      lines.push("END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    return lines.join("\r\n") + "\r\n";
+  }
+  function downloadIcs() {
+    try {
+      var blob = new Blob([generateIcsCalendar()], { type: "text/calendar;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "uni-do-kalender.ics";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      return true;
+    } catch (e) { return false; }
+  }
+
   function importBackupFile(file, msgEl) {
     var reader = new FileReader();
     reader.onload = function () {
@@ -786,6 +1009,9 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
           exams: Array.isArray(parsed.exams) ? parsed.exams : []
         };
         state.schedule.forEach(function (s) { if (s.notes == null) s.notes = ""; });
+        if (!state._deleted) state._deleted = { courses: {}, schedule: {}, tasks: {}, exams: {} };
+        state.tasks.forEach(function (t) { if (t.reminder === undefined) t.reminder = null; if (t.reminderFired === undefined) t.reminderFired = false; });
+        state.exams.forEach(function (ex) { if (ex.reminder === undefined) ex.reminder = null; if (ex.reminderFired === undefined) ex.reminderFired = false; });
         saveState();
         renderRoute();
         if (msgEl) msgEl.textContent = "Backup eingespielt.";
@@ -816,8 +1042,14 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
         '<button type="button" data-theme-choice="dark"' + (currentTheme === "dark" ? ' class="active"' : "") + '>Dunkel</button>' +
       "</div>" +
 
+      '<div class="settings-section-title">Mitteilungen</div>' +
+      '<div id="notifStatusLine" style="font-size:0.84rem; color:var(--fg-dim); margin-bottom:0.6rem; line-height:1.5;"></div>' +
+      '<button class="sheet-secondary" id="enableNotifBtn">Benachrichtigungen aktivieren</button>' +
+      '<button class="sheet-secondary" id="testNotifBtn" style="margin-top:0.5rem;">Test-Benachrichtigung senden</button>' +
+
       '<div class="settings-section-title">Daten</div>' +
       '<button class="sheet-secondary" id="exportBackupBtn">Backup exportieren (.json)</button>' +
+      '<button class="sheet-secondary" id="exportIcsBtn" style="margin-top:0.5rem;">Kalender exportieren (.ics)</button>' +
       '<label class="sheet-secondary" for="importBackupInput" style="display:block; text-align:center; margin-top:0.5rem; cursor:pointer;">Backup importieren …</label>' +
       '<input type="file" accept="application/json" id="importBackupInput" style="display:none;">' +
       '<div id="settingsDataMsg" style="margin-top:0.5rem; font-size:0.8rem; color:var(--fg-dim);"></div>' +
@@ -837,9 +1069,29 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       this.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
     });
 
+    renderNotifStatus();
+    document.getElementById("enableNotifBtn").addEventListener("click", function () {
+      haptic(8);
+      if (!("Notification" in window)) { renderNotifStatus(); return; }
+      try {
+        Notification.requestPermission().then(function () { renderNotifStatus(); }, function () { renderNotifStatus(); });
+      } catch (e) { renderNotifStatus(); }
+    });
+    document.getElementById("testNotifBtn").addEventListener("click", function () {
+      haptic(8);
+      var line = document.getElementById("notifStatusLine");
+      if (!("Notification" in window) || Notification.permission !== "granted") { renderNotifStatus(); return; }
+      try { new Notification("Uni Do", { body: "Benachrichtigungen funktionieren.", tag: "unido-test" }); }
+      catch (e) { if (line) line.textContent = "Test fehlgeschlagen: " + ((e && e.message) || "unbekannter Fehler"); }
+    });
+
     document.getElementById("exportBackupBtn").addEventListener("click", function () {
       var msg = document.getElementById("settingsDataMsg");
       msg.textContent = downloadBackup() ? "Backup wird heruntergeladen …" : "Export hier nicht möglich — funktioniert, sobald die Seite extern gehostet ist.";
+    });
+    document.getElementById("exportIcsBtn").addEventListener("click", function () {
+      var msg = document.getElementById("settingsDataMsg");
+      msg.textContent = downloadIcs() ? "Kalender wird heruntergeladen …" : "Export hier nicht möglich — funktioniert, sobald die Seite extern gehostet ist.";
     });
     document.getElementById("importBackupInput").addEventListener("change", function (e) {
       var file = e.target.files && e.target.files[0];
@@ -864,17 +1116,38 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   }
   document.getElementById("settingsBtn").addEventListener("click", openSettingsSheet);
 
+  // Load + normalize WITHOUT marking anything as a pending local change: this
+  // runs on every app start, so touching syncMeta here would make a device
+  // that merely opened the app look like it just made a fresh edit — exactly
+  // the bug that let a stale device overwrite a genuinely newer sync. Filling
+  // in missing fields on old data is not a user change, so it's written
+  // straight to localStorage, never through saveState().
   var state = loadState() || buildEmptyState();
   if (!state.courses) state.courses = [];
   if (!state.schedule) state.schedule = [];
   if (!state.tasks) state.tasks = [];
   if (!state.exams) state.exams = [];
+  if (!state._deleted) state._deleted = { courses: {}, schedule: {}, tasks: {}, exams: {} };
+  ["courses", "schedule", "tasks", "exams"].forEach(function (k) { if (!state._deleted[k]) state._deleted[k] = {}; });
   state.schedule.forEach(function (s) { if (s.notes == null) s.notes = ""; });
-  saveState();
+  state.tasks.forEach(function (t) { if (t.reminder === undefined) t.reminder = null; if (t.reminderFired === undefined) t.reminderFired = false; });
+  state.exams.forEach(function (ex) { if (ex.reminder === undefined) ex.reminder = null; if (ex.reminderFired === undefined) ex.reminderFired = false; });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+
+  // touch(item): stamp an item as changed right now — call this at the exact
+  // moment something is created, edited or toggled (never in bulk, never for
+  // items a mutation didn't touch), so per-item merge can tell old from new.
+  function touch(item) { item.updatedAt = Date.now(); return item; }
+  // markDeleted(collection, id): record a tombstone so the deletion survives
+  // a merge against a device that hasn't seen it yet, unless that other
+  // device later edits/recreates the same id (which resurrects it).
+  function markDeleted(coll, id) { state._deleted[coll][id] = Date.now(); }
 
   function courseById(id) { return state.courses.filter(function (c) { return c.id === id; })[0]; }
   function removeCourseEverywhere(id) {
     state.courses = state.courses.filter(function (c) { return c.id !== id; });
+    markDeleted("courses", id);
+    state.schedule.filter(function (s) { return s.courseId === id; }).forEach(function (s) { markDeleted("schedule", s.id); });
     state.schedule = state.schedule.filter(function (s) { return s.courseId !== id; });
     saveState();
   }
@@ -884,8 +1157,8 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   var scheduleMode = "day";
   var selectedDay = (new Date().getDay() + 6) % 7;
   var scheduleMonthCursor = startOfMonth(new Date());
-  var tasksMode = "list", tasksMonthCursor = startOfMonth(new Date()), selectedTaskDate = null, tasksStatusFilter = "open";
-  var examsMode = "list", examsMonthCursor = startOfMonth(new Date()), selectedExamDate = null, examsStatusFilter = "open";
+  var tasksMode = "list", tasksMonthCursor = startOfMonth(new Date()), selectedTaskDate = null, tasksStatusFilter = "open", tasksCourseFilter = null;
+  var examsMode = "list", examsMonthCursor = startOfMonth(new Date()), selectedExamDate = null, examsStatusFilter = "open", examsCourseFilter = null;
 
   // ---------- routing ----------
   var VIEWS = ["home", "schedule", "tasks", "exams"];
@@ -949,6 +1222,76 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       opts += '<option value="' + c.id + '"' + (c.id === selected ? " selected" : "") + ">" + escapeHtml(c.name) + "</option>";
     });
     return opts;
+  }
+
+  // ---------- reminder field (Aufgaben + Prüfungen sheets) ----------
+  // Shown once a due date/exam date is chosen; the "Eigene Zeit" option reveals
+  // a datetime-local input. reminderFireDate() turns the stored choice back
+  // into an actual Date so the background checker knows when to fire.
+  function reminderFieldHtml(id, chosen, customAt, visible) {
+    return '<div class="field" id="' + id + '-wrap"' + (visible ? "" : " hidden") + '><label>Erinnerung</label>' +
+      '<div class="seg-field" id="' + id + '">' + REMINDER_OPTIONS.map(function (o) {
+        return '<button type="button" data-rk="' + o.key + '" class="' + (o.key === chosen ? "active" : "") + '">' + o.label + "</button>";
+      }).join("") + "</div>" +
+      '<input type="datetime-local" id="' + id + '-custom" value="' + escapeHtml(customAt || "") + '"' + (chosen === "custom" ? "" : " hidden") + "></div>";
+  }
+  function getActiveReminderKey(segId) {
+    var seg = document.getElementById(segId);
+    var b = seg && seg.querySelector("button.active");
+    return b ? b.getAttribute("data-rk") : "none";
+  }
+  function wireReminderField(id) {
+    var seg = document.getElementById(id);
+    var customInput = document.getElementById(id + "-custom");
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      haptic(8);
+      seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
+      customInput.hidden = b.getAttribute("data-rk") !== "custom";
+    });
+  }
+  function readReminderFromField(id, dateVal) {
+    if (!dateVal) return null;
+    var key = getActiveReminderKey(id);
+    if (key === "none") return null;
+    var customInput = document.getElementById(id + "-custom");
+    return { type: key, customAt: key === "custom" ? (customInput.value || null) : null };
+  }
+  function reminderFireDate(dateStr, reminder) {
+    if (!reminder || reminder.type === "none" || !dateStr) return null;
+    if (reminder.type === "custom") {
+      if (!reminder.customAt) return null;
+      var d = new Date(reminder.customAt);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    var offsetDays = reminder.type === "onday" ? 0 : reminder.type === "1day" ? 1 : reminder.type === "2day" ? 2 : reminder.type === "1week" ? 7 : 0;
+    var base = new Date(dateStr + "T09:00:00");
+    base.setDate(base.getDate() - offsetDays);
+    return base;
+  }
+  // Background check: runs at startup and every 60s. Fires at most once per
+  // item (reminderFired flag, cleared whenever the reminder itself is edited)
+  // so re-checking never produces duplicate notifications.
+  function checkReminders() {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    var now = Date.now(), changed = false;
+    state.tasks.forEach(function (t) {
+      if (t.done || !t.reminder || t.reminder.type === "none" || t.reminderFired) return;
+      var fd = reminderFireDate(t.due, t.reminder);
+      if (fd && fd.getTime() <= now) {
+        try { new Notification("Uni Do – Aufgabe fällig", { body: t.text + (t.due ? " · " + formatDue(t.due) : ""), tag: "unido-task-" + t.id }); } catch (e) {}
+        t.reminderFired = true; touch(t); changed = true;
+      }
+    });
+    state.exams.forEach(function (ex) {
+      if (ex.done || !ex.reminder || ex.reminder.type === "none" || ex.reminderFired) return;
+      var fd = reminderFireDate(ex.date, ex.reminder);
+      if (fd && fd.getTime() <= now) {
+        try { new Notification("Uni Do – " + (ex.type === "exam" ? "Prüfung" : "Abgabe"), { body: ex.title + " · " + formatDue(ex.date), tag: "unido-exam-" + ex.id }); } catch (e) {}
+        ex.reminderFired = true; touch(ex); changed = true;
+      }
+    });
+    if (changed) saveState();
   }
 
   // ======================================================================
@@ -1250,6 +1593,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div class="sheet-title">Vorlesung bearbeiten</div>' +
       '<div class="field"><label>Kurstitel</label><input type="text" id="editLecName" value="' + escapeHtml(course ? course.name : "") + '"></div>' +
       '<div class="field"><label>Farbe</label><div class="swatches" id="editLecSwatches"></div></div>' +
+      '<div class="field"><label>Art</label>' + courseTypeSegHtml("editLecType", course ? (course.type || "lecture") : "lecture") + "</div>" +
       '<div class="field"><label>Wochentag</label><select id="editLecDay">' + DAY_NAMES.map(function (d, i) { return '<option value="' + i + '"' + (i === item.day ? " selected" : "") + ">" + d + "</option>"; }).join("") + "</select></div>" +
       '<div class="field" style="display:flex; gap:0.6rem;"><div style="flex:1"><label>Start</label><input type="time" id="editLecStart" value="' + item.start + '"></div><div style="flex:1"><label>Ende</label><input type="time" id="editLecEnd" value="' + item.end + '"></div></div>' +
       '<div class="field"><label>Raum</label><input type="text" id="editLecRoom" value="' + escapeHtml(item.room || "") + '"></div>' +
@@ -1259,6 +1603,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div style="margin-top:1.1rem;"><h2 class="sec" style="margin-bottom:0.5rem;">Aufgaben zu diesem Kurs</h2><div class="card">' + (linkedHtml || '<div class="empty-row">Keine verknüpften Aufgaben.</div>') + "</div></div>"
     );
     var chosenColor = course ? course.color : PALETTE[0];
+    var chosenType = course ? (course.type || "lecture") : "lecture";
     var sw = document.getElementById("editLecSwatches");
     sw.innerHTML = PALETTE.map(function (p) { return '<button type="button" class="swatch' + (p === chosenColor ? " active" : "") + '" data-color="' + p + '" style="background:var(--' + p + ')"></button>'; }).join("");
     sw.addEventListener("click", function (e) {
@@ -1266,26 +1611,43 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       chosenColor = s.getAttribute("data-color");
       sw.querySelectorAll(".swatch").forEach(function (x) { x.classList.toggle("active", x === s); });
     });
+    wireCourseTypeSeg("editLecType", function (t) { chosenType = t; });
     document.getElementById("saveLecEditBtn").addEventListener("click", function () {
       var name = document.getElementById("editLecName").value.trim();
-      if (course) { if (name) course.name = name; course.color = chosenColor; }
+      if (course) { if (name) course.name = name; course.color = chosenColor; course.type = chosenType; touch(course); }
       item.day = +document.getElementById("editLecDay").value;
       item.start = document.getElementById("editLecStart").value || item.start;
       item.end = document.getElementById("editLecEnd").value || item.end;
       item.room = document.getElementById("editLecRoom").value.trim();
       item.notes = document.getElementById("editLecNotes").value;
+      touch(item);
       saveState(); closeSheet(); renderRoute();
     });
     document.getElementById("deleteLecBtn").addEventListener("click", function () {
       state.schedule = state.schedule.filter(function (s) { return s.id !== id; });
+      markDeleted("schedule", id);
       saveState(); closeSheet(); renderRoute();
     });
   }
 
   // -------- module management sheet (standalone) --------
+  function courseTypeSegHtml(id, chosen) {
+    return '<div class="seg-field" id="' + id + '">' + COURSE_TYPE_KEYS.map(function (k) {
+      return '<button type="button" data-ct="' + k + '" class="' + (k === chosen ? "active" : "") + '">' + COURSE_TYPES[k] + "</button>";
+    }).join("") + "</div>";
+  }
+  function wireCourseTypeSeg(id, onPick) {
+    var seg = document.getElementById(id);
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      onPick(b.getAttribute("data-ct"));
+      seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
+    });
+  }
   function openCourseSheet() {
     var rows = state.courses.map(function (c) {
       return '<div class="course-chip-row"><span class="dot" style="background:var(--' + c.color + ')"></span><span class="name">' + escapeHtml(c.name) + '</span>' +
+        '<span class="tag" style="margin-right:0.3rem;">' + COURSE_TYPES[c.type || "lecture"] + "</span>" +
         '<button class="row-del" data-del-course="' + c.id + '" title="Löschen">✕</button></div>';
     }).join("") || '<div class="empty-row">Noch keine Module.</div>';
     openSheet(
@@ -1293,9 +1655,10 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div class="card" style="margin-bottom:1rem">' + rows + "</div>" +
       '<div class="field"><label>Neues Modul</label><input type="text" id="newCourseName" placeholder="z. B. Mikroökonomie"></div>' +
       '<div class="field"><label>Farbe</label><div class="swatches" id="colorSwatches"></div></div>' +
+      '<div class="field"><label>Art</label>' + courseTypeSegHtml("newCourseType", "lecture") + "</div>" +
       '<button class="sheet-primary" id="addCourseBtn">Modul hinzufügen</button>'
     );
-    var chosenColor = PALETTE[0];
+    var chosenColor = PALETTE[0], chosenType = "lecture";
     var sw = document.getElementById("colorSwatches");
     sw.innerHTML = PALETTE.map(function (p, i) { return '<button type="button" class="swatch' + (i === 0 ? " active" : "") + '" data-color="' + p + '" style="background:var(--' + p + ')"></button>'; }).join("");
     sw.addEventListener("click", function (e) {
@@ -1303,10 +1666,11 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       chosenColor = s.getAttribute("data-color");
       sw.querySelectorAll(".swatch").forEach(function (x) { x.classList.toggle("active", x === s); });
     });
+    wireCourseTypeSeg("newCourseType", function (t) { chosenType = t; });
     document.getElementById("addCourseBtn").addEventListener("click", function () {
       var name = document.getElementById("newCourseName").value.trim();
       if (!name) return;
-      state.courses.push({ id: uid(), name: name, color: chosenColor });
+      state.courses.push(touch({ id: uid(), name: name, color: chosenColor, type: chosenType }));
       saveState(); openCourseSheet(); renderRoute();
     });
   }
@@ -1326,6 +1690,9 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div id="newCourseForm" hidden style="margin-top:0.6rem;">' +
       '<input type="text" id="newCourseNameInline" placeholder="Modulname" style="width:100%;background:var(--fill);border:1px solid var(--separator);border-radius:10px;padding:0.55rem 0.7rem;margin-bottom:0.5rem;">' +
       '<div class="swatches" id="inlineSwatches"></div>' +
+      '<div class="seg-field" id="inlineCourseType" style="margin-top:0.5rem;" data-chosen="lecture">' + COURSE_TYPE_KEYS.map(function (k, i) {
+        return '<button type="button" data-ct="' + k + '" class="' + (i === 0 ? "active" : "") + '">' + COURSE_TYPES[k] + "</button>";
+      }).join("") + "</div>" +
       '<button type="button" class="sheet-secondary" id="saveNewCourseInlineBtn" style="margin-top:0.5rem;">Modul speichern</button>' +
       "</div></div>";
     html += '<div class="field"><label>Wochentag</label><select id="lecDay">' + DAY_NAMES.map(function (d, i) { return '<option value="' + i + '">' + d + "</option>"; }).join("") + "</select></div>";
@@ -1389,13 +1756,20 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
           sw.querySelectorAll(".swatch").forEach(function (x) { x.classList.toggle("active", x === s); });
           sw.setAttribute("data-chosen", s.getAttribute("data-color"));
         });
+        var ctSeg = document.getElementById("inlineCourseType");
+        ctSeg.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          ctSeg.setAttribute("data-chosen", b.getAttribute("data-ct"));
+          ctSeg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
+        });
       }
     });
     document.getElementById("saveNewCourseInlineBtn").addEventListener("click", function () {
       var name = document.getElementById("newCourseNameInline").value.trim();
       if (!name) return;
       var color = document.getElementById("inlineSwatches").getAttribute("data-chosen") || PALETTE[0];
-      var c = { id: uid(), name: name, color: color };
+      var ctype = document.getElementById("inlineCourseType").getAttribute("data-chosen") || "lecture";
+      var c = touch({ id: uid(), name: name, color: color, type: ctype });
       state.courses.push(c); saveState();
       chosenCourseId = c.id;
       document.getElementById("newCourseNameInline").value = "";
@@ -1409,7 +1783,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       var start = document.getElementById("lecStart").value;
       var end = document.getElementById("lecEnd").value;
       if (!start || !end) return;
-      state.schedule.push({ id: uid(), courseId: chosenCourseId, day: day, start: start, end: end, room: document.getElementById("lecRoom").value.trim(), notes: "" });
+      state.schedule.push(touch({ id: uid(), courseId: chosenCourseId, day: day, start: start, end: end, room: document.getElementById("lecRoom").value.trim(), notes: "" }));
       saveState(); closeSheet(); renderRoute();
     });
   }
@@ -1432,10 +1806,10 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       if (!name) { failed.push(line); return; }
       var course = state.courses.filter(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })[0];
       if (!course) {
-        course = { id: uid(), name: name, color: PALETTE[state.courses.length % PALETTE.length] };
+        course = touch({ id: uid(), name: name, color: PALETTE[state.courses.length % PALETTE.length], type: "lecture" });
         state.courses.push(course);
       }
-      state.schedule.push({ id: uid(), courseId: course.id, day: dayIdx, start: start, end: end, room: room, notes: "" });
+      state.schedule.push(touch({ id: uid(), courseId: course.id, day: dayIdx, start: start, end: end, room: room, notes: "" }));
       added++;
     });
     return { added: added, failed: failed };
@@ -1468,6 +1842,165 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   }
   document.getElementById("importScheduleBtn").addEventListener("click", openImportSheet);
 
+  // ---------- module quick-filter pill bar (shared by Aufgaben + Prüfungen) ----------
+  function courseFilterPillsHtml(activeId, scope) {
+    var html = '<div class="pill-filter-scroll" data-pill-scope="' + scope + '">' +
+      '<button type="button" class="pill-filter' + (!activeId ? " active" : "") + '" data-course-filter="">Alle</button>';
+    state.courses.forEach(function (c) {
+      html += '<button type="button" class="pill-filter' + (activeId === c.id ? " active" : "") + '" data-course-filter="' + c.id + '">' +
+        '<span class="dot" style="background:var(--' + c.color + ')"></span>' + escapeHtml(c.name) + "</button>";
+    });
+    return html + "</div>";
+  }
+  document.addEventListener("click", function (e) {
+    var pf = e.target.closest("[data-course-filter]"); if (!pf) return;
+    haptic(8);
+    var scope = pf.closest("[data-pill-scope]").getAttribute("data-pill-scope");
+    var val = pf.getAttribute("data-course-filter") || null;
+    if (scope === "tasks") { tasksCourseFilter = val; renderTasks(); } else { examsCourseFilter = val; renderExams(); }
+  });
+
+  // ---------- swipe-to-complete / swipe-to-delete for row lists (Apple Erinnerungen style) ----------
+  // Right swipe (positive dx) commits the complete/un-complete toggle; left
+  // swipe reveals (partial) or triggers (full swipe-through) delete, with an
+  // Undo toast. Horizontal drag is only claimed once |dx| clearly exceeds
+  // |dy|, so vertical list scrolling is never hijacked.
+  function wireSwipeRows(container) {
+    if (!container) return;
+    container.querySelectorAll(".swipe-wrap").forEach(function (wrap) {
+      var fg = wrap.querySelector(".swipe-fg");
+      if (!fg || fg._swipeWired) return;
+      fg._swipeWired = true;
+      var id = wrap.getAttribute("data-swipe-id"), kind = wrap.getAttribute("data-swipe-kind");
+      var REVEAL = 86;
+      var startX = 0, startY = 0, dx = 0, locked = null, dragging = false, openState = 0;
+      function setX(x, animate) {
+        fg.style.transition = animate ? "transform .22s cubic-bezier(.22,.8,.3,1)" : "none";
+        fg.style.transform = "translateX(" + x + "px)";
+      }
+      function onStart(e) {
+        var t = e.touches ? e.touches[0] : e;
+        startX = t.clientX; startY = t.clientY; dx = 0; locked = null; dragging = true;
+        fg.style.transition = "none";
+      }
+      function onMove(e) {
+        if (!dragging) return;
+        var t = e.touches ? e.touches[0] : e;
+        var ddx = t.clientX - startX, ddy = t.clientY - startY;
+        if (locked === null) {
+          if (Math.abs(ddx) < 6 && Math.abs(ddy) < 6) return;
+          locked = Math.abs(ddx) > Math.abs(ddy) ? "x" : "y";
+          if (locked === "y") { dragging = false; return; }
+        }
+        if (locked !== "x") return;
+        if (e.cancelable) e.preventDefault();
+        dx = ddx;
+        var base = openState === -1 ? -REVEAL : 0;
+        var x = base + dx;
+        if (x > 130) x = 130 + (x - 130) * 0.25;
+        if (x < -REVEAL - 60) x = -REVEAL - 60 + (x - (-REVEAL - 60)) * 0.25;
+        setX(x, false);
+      }
+      function onEnd() {
+        if (!dragging) return;
+        dragging = false;
+        if (locked !== "x") { locked = null; return; }
+        var base = openState === -1 ? -REVEAL : 0;
+        var finalX = base + dx;
+        var width = wrap.offsetWidth || 300;
+        if (finalX > 64) {
+          haptic(12);
+          setX(width + 40, true);
+          setTimeout(function () { kind === "task" ? toggleTaskDone(id) : toggleExamDone(id); }, 180);
+        } else if (finalX < -(width * 0.62)) {
+          haptic(14);
+          setX(-width - 40, true);
+          setTimeout(function () { deleteWithUndo(kind, id); }, 150);
+        } else if (finalX < -40) {
+          setX(-REVEAL, true); openState = -1;
+        } else {
+          setX(0, true); openState = 0;
+        }
+        locked = null;
+      }
+      fg.addEventListener("touchstart", onStart, { passive: true });
+      fg.addEventListener("touchmove", onMove, { passive: false });
+      fg.addEventListener("touchend", onEnd);
+      fg.addEventListener("touchcancel", function () { dragging = false; locked = null; setX(openState === -1 ? -REVEAL : 0, true); });
+      var bgDel = wrap.querySelector(".swipe-bg-delete"), bgOk = wrap.querySelector(".swipe-bg-complete");
+      if (bgDel) bgDel.addEventListener("click", function () { deleteWithUndo(kind, id); });
+      if (bgOk) bgOk.addEventListener("click", function () { kind === "task" ? toggleTaskDone(id) : toggleExamDone(id); });
+    });
+  }
+
+  // ---------- undo toast ----------
+  var undoToastTimer = null;
+  function showUndoToast(msg, onUndo) {
+    var el = document.getElementById("undoToast");
+    if (!el) { onUndo && 0; return; }
+    clearTimeout(undoToastTimer);
+    document.getElementById("undoToastMsg").textContent = msg;
+    el.hidden = false;
+    requestAnimationFrame(function () { el.classList.add("show"); });
+    var btn = document.getElementById("undoToastBtn");
+    function cleanup() { el.classList.remove("show"); setTimeout(function () { el.hidden = true; }, 200); }
+    btn.onclick = function () { cleanup(); clearTimeout(undoToastTimer); onUndo(); };
+    undoToastTimer = setTimeout(cleanup, 4500);
+  }
+
+  // ---------- shared complete/delete mutators (used by tap, swipe and the Undo toast) ----------
+  function toggleTaskDone(id) {
+    state.tasks = state.tasks.map(function (t) { return t.id === id ? Object.assign({}, t, { done: !t.done, updatedAt: Date.now() }) : t; });
+    saveState(); renderRoute();
+  }
+  function toggleExamDone(id) {
+    state.exams = state.exams.map(function (ex) { return ex.id === id ? Object.assign({}, ex, { done: !ex.done, updatedAt: Date.now() }) : ex; });
+    saveState(); renderRoute();
+  }
+  function completeTaskRow(id, rowWrapEl) {
+    var t = state.tasks.filter(function (x) { return x.id === id; })[0];
+    if (!t) return;
+    if (!t.done && rowWrapEl) {
+      haptic(12);
+      rowWrapEl.classList.add("row-completing");
+      setTimeout(function () { toggleTaskDone(id); }, 260);
+    } else { haptic(8); toggleTaskDone(id); }
+  }
+  function completeExamRow(id, rowWrapEl) {
+    var ex = state.exams.filter(function (x) { return x.id === id; })[0];
+    if (!ex) return;
+    if (!ex.done && rowWrapEl) {
+      haptic(12);
+      rowWrapEl.classList.add("row-completing");
+      setTimeout(function () { toggleExamDone(id); }, 260);
+    } else { haptic(8); toggleExamDone(id); }
+  }
+  function deleteWithUndo(kind, id) {
+    var item;
+    if (kind === "task") {
+      item = state.tasks.filter(function (x) { return x.id === id; })[0];
+      if (!item) return;
+      state.tasks = state.tasks.filter(function (x) { return x.id !== id; });
+      markDeleted("tasks", id);
+    } else {
+      item = state.exams.filter(function (x) { return x.id === id; })[0];
+      if (!item) return;
+      state.exams = state.exams.filter(function (x) { return x.id !== id; });
+      markDeleted("exams", id);
+    }
+    haptic(14);
+    saveState(); renderRoute();
+    showUndoToast(kind === "task" ? "Aufgabe gelöscht." : "Eintrag gelöscht.", function () {
+      touch(item);
+      if (kind === "task") { state.tasks.push(item); delete state._deleted.tasks[id]; }
+      else { state.exams.push(item); delete state._deleted.exams[id]; }
+      saveState(); renderRoute();
+    });
+  }
+
+  var SWIPE_CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-11"/></svg>';
+  var SWIPE_TRASH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13"/></svg>';
+
   // ======================================================================
   // TASKS (Liste/Kalender × Offen/Erledigt)
   // ======================================================================
@@ -1481,10 +2014,14 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       tags += '<span class="tag due ' + cls + '">' + formatDue(t.due) + "</span>";
     }
     if (t.priority === "high") tags += '<span class="tag"><span class="dot" style="background:var(--red)"></span>Hoch</span>';
-    return '<div class="row"><button class="check' + (t.done ? " checked" : "") + '" data-id="' + t.id + '" data-action="toggle-task">' + (t.done ? "✓" : "") + "</button>" +
+    var row = '<div class="row"><button class="check' + (t.done ? " checked" : "") + '" data-id="' + t.id + '" data-action="toggle-task">' + (t.done ? "✓" : "") + "</button>" +
       '<span class="row-main" data-action="open-task" data-id="' + t.id + '"><span class="row-title' + (t.done ? " done" : "") + '">' + escapeHtml(t.text) + "</span>" +
       (tags ? '<div class="row-tags">' + tags + "</div>" : "") + "</span>" +
       '<button class="row-del" data-del-task="' + t.id + '" title="Löschen">✕</button></div>';
+    return '<div class="swipe-wrap" data-swipe-id="' + t.id + '" data-swipe-kind="task">' +
+      '<button type="button" class="swipe-bg swipe-bg-complete">' + SWIPE_CHECK_ICON + (t.done ? "Wiederherstellen" : "Erledigt") + "</button>" +
+      '<button type="button" class="swipe-bg swipe-bg-delete">Löschen' + SWIPE_TRASH_ICON + "</button>" +
+      '<div class="swipe-fg">' + row + "</div></div>";
   }
   function renderTaskListInto(el, items) {
     items = items.slice().sort(function (a, b) {
@@ -1495,10 +2032,11 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       return (b.createdAt || 0) - (a.createdAt || 0);
     });
     el.innerHTML = items.length ? items.map(taskRowHtml).join("") : '<div class="empty-row">Keine Einträge.</div>';
+    wireSwipeRows(el);
   }
   function tasksDateMarkers(dateStr) {
     var colors = [];
-    state.tasks.filter(function (t) { return t.due === dateStr; }).forEach(function (t) {
+    state.tasks.filter(function (t) { return t.due === dateStr && (!tasksCourseFilter || t.courseId === tasksCourseFilter); }).forEach(function (t) {
       var c = courseById(t.courseId); var col = c ? c.color : "gray";
       if (colors.indexOf(col) === -1) colors.push(col);
     });
@@ -1530,24 +2068,29 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   function renderTasks() {
     document.querySelectorAll("#tasksModeSeg button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-m") === tasksMode); });
     var body = document.getElementById("tasksBody");
+    var pills = courseFilterPillsHtml(tasksCourseFilter, "tasks");
     if (tasksMode === "list") {
-      body.innerHTML =
+      body.innerHTML = pills +
         '<div class="seg small status-seg" data-status-scope="tasks" style="margin-bottom:0.8rem;">' +
         '<button type="button" data-s="open" class="' + (tasksStatusFilter === "open" ? "active" : "") + '">Offen</button>' +
         '<button type="button" data-s="done" class="' + (tasksStatusFilter === "done" ? "active" : "") + '">Erledigt</button>' +
         "</div>" +
         '<div class="card" id="taskList"></div>';
-      var filtered = state.tasks.filter(function (t) { return tasksStatusFilter === "open" ? !t.done : t.done; });
+      var filtered = state.tasks.filter(function (t) {
+        var statusOk = tasksStatusFilter === "open" ? !t.done : t.done;
+        return statusOk && (!tasksCourseFilter || t.courseId === tasksCourseFilter);
+      });
       renderTaskListInto(document.getElementById("taskList"), filtered);
     } else {
-      body.innerHTML = '<div id="tasksMonthHolder"></div>' +
+      body.innerHTML = pills + '<div id="tasksMonthHolder"></div>' +
         '<div class="sec-row" style="margin-top:1rem"><h2 class="sec" id="tasksCalDetailTitle"></h2>' +
         (selectedTaskDate ? '<button class="link" id="tasksCalReset">Alle anzeigen</button>' : "") + "</div>" +
         '<div class="card" id="tasksCalDetail"></div>';
       renderMonthCalendarGeneric(document.getElementById("tasksMonthHolder"), tasksMonthCursor, "tasks", tasksDateMarkers, selectedTaskDate);
-      var list = selectedTaskDate
+      var list = (selectedTaskDate
         ? state.tasks.filter(function (t) { return t.due === selectedTaskDate; })
-        : state.tasks.filter(function (t) { return t.due; }).sort(function (a, b) { return a.due.localeCompare(b.due); });
+        : state.tasks.filter(function (t) { return t.due; }).sort(function (a, b) { return a.due.localeCompare(b.due); })
+      ).filter(function (t) { return !tasksCourseFilter || t.courseId === tasksCourseFilter; });
       document.getElementById("tasksCalDetailTitle").textContent = selectedTaskDate ? formatDateLong(selectedTaskDate) : "Aufgaben mit Datum";
       renderTaskListInto(document.getElementById("tasksCalDetail"), list);
       if (selectedTaskDate) document.getElementById("tasksCalReset").addEventListener("click", function () { selectedTaskDate = null; renderTasks(); });
@@ -1555,11 +2098,12 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   }
   document.getElementById("tasksModeSeg").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
+    haptic(8);
     tasksMode = b.getAttribute("data-m"); renderTasks();
   });
   document.addEventListener("click", function (e) {
     var del = e.target.closest("[data-del-task]");
-    if (del) { state.tasks = state.tasks.filter(function (t) { return t.id !== del.getAttribute("data-del-task"); }); saveState(); renderRoute(); }
+    if (del) deleteWithUndo("task", del.getAttribute("data-del-task"));
   });
 
   function openTaskSheet() {
@@ -1568,6 +2112,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div class="field"><label>Was ist zu tun?</label><input type="text" id="taskText" placeholder="Aufgabe eingeben"></div>' +
       '<div class="field"><label>Modul (optional)</label><select id="taskCourse">' + courseOptionsHtml(null) + "</select></div>" +
       '<div class="field"><label>Fällig (optional)</label><input type="date" id="taskDue"></div>' +
+      reminderFieldHtml("taskReminder", "none", "", false) +
       '<div class="field"><label>Priorität</label><div class="seg-field" id="taskPriority">' +
       '<button type="button" data-p="low">Niedrig</button><button type="button" data-p="normal" class="active">Normal</button><button type="button" data-p="high">Hoch</button></div></div>' +
       '<button class="sheet-primary" id="saveTaskBtn">Hinzufügen</button>'
@@ -1576,18 +2121,26 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     var seg = document.getElementById("taskPriority");
     seg.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
+      haptic(8);
       priority = b.getAttribute("data-p");
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
     });
+    wireReminderField("taskReminder");
+    var dueInput = document.getElementById("taskDue");
+    var reminderWrap = document.getElementById("taskReminder-wrap");
+    dueInput.addEventListener("change", function () { reminderWrap.hidden = !this.value; });
     document.getElementById("saveTaskBtn").addEventListener("click", function () {
       var text = document.getElementById("taskText").value.trim();
       if (!text) return;
-      state.tasks.push({
+      haptic(10);
+      var dueVal = dueInput.value || null;
+      state.tasks.push(touch({
         id: uid(), text: text,
         courseId: document.getElementById("taskCourse").value || null,
-        due: document.getElementById("taskDue").value || null,
-        priority: priority, done: false, createdAt: Date.now()
-      });
+        due: dueVal,
+        priority: priority, done: false, createdAt: Date.now(),
+        reminder: readReminderFromField("taskReminder", dueVal), reminderFired: false
+      }));
       saveState(); closeSheet(); renderRoute();
     });
   }
@@ -1600,6 +2153,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div class="field"><label>Was ist zu tun?</label><input type="text" id="editTaskText" value="' + escapeHtml(t.text) + '"></div>' +
       '<div class="field"><label>Modul (optional)</label><select id="editTaskCourse">' + courseOptionsHtml(t.courseId) + "</select></div>" +
       '<div class="field"><label>Fällig (optional)</label><input type="date" id="editTaskDue" value="' + (t.due || "") + '"></div>' +
+      reminderFieldHtml("editTaskReminder", t.reminder ? t.reminder.type : "none", t.reminder ? t.reminder.customAt : "", !!t.due) +
       '<div class="field"><label>Priorität</label><div class="seg-field" id="editTaskPriority">' +
       ["low", "normal", "high"].map(function (p) {
         return '<button type="button" data-p="' + p + '" class="' + (t.priority === p ? "active" : "") + '">' + (p === "low" ? "Niedrig" : p === "normal" ? "Normal" : "Hoch") + "</button>";
@@ -1611,20 +2165,29 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     var seg = document.getElementById("editTaskPriority");
     seg.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
+      haptic(8);
       priority = b.getAttribute("data-p");
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
     });
+    wireReminderField("editTaskReminder");
+    var editDueInput = document.getElementById("editTaskDue");
+    var editReminderWrap = document.getElementById("editTaskReminder-wrap");
+    editDueInput.addEventListener("change", function () { editReminderWrap.hidden = !this.value; });
     document.getElementById("saveEditTaskBtn").addEventListener("click", function () {
       var newText = document.getElementById("editTaskText").value.trim();
+      haptic(10);
       t.text = newText || t.text;
       t.courseId = document.getElementById("editTaskCourse").value || null;
-      t.due = document.getElementById("editTaskDue").value || null;
+      t.due = editDueInput.value || null;
       t.priority = priority;
+      t.reminder = readReminderFromField("editTaskReminder", t.due);
+      t.reminderFired = false;
+      touch(t);
       saveState(); closeSheet(); renderRoute();
     });
     document.getElementById("deleteEditTaskBtn").addEventListener("click", function () {
-      state.tasks = state.tasks.filter(function (x) { return x.id !== id; });
-      saveState(); closeSheet(); renderRoute();
+      closeSheet();
+      deleteWithUndo("task", id);
     });
   }
 
@@ -1638,17 +2201,22 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     var tags = '<span class="tag type ' + (ex.type === "exam" ? "exam" : "submission") + '">' + (ex.type === "exam" ? "Prüfung" : "Abgabe") + "</span>" +
       '<span class="tag due ' + cls + '">' + formatDue(ex.date) + "</span>";
     if (c) tags += '<span class="tag"><span class="dot" style="background:var(--' + c.color + ')"></span>' + escapeHtml(c.name) + "</span>";
-    return '<div class="row"><button class="check' + (ex.done ? " checked" : "") + '" data-id="' + ex.id + '" data-action="toggle-exam">' + (ex.done ? "✓" : "") + "</button>" +
+    var row = '<div class="row"><button class="check' + (ex.done ? " checked" : "") + '" data-id="' + ex.id + '" data-action="toggle-exam">' + (ex.done ? "✓" : "") + "</button>" +
       '<span class="row-main" data-action="open-exam" data-id="' + ex.id + '"><span class="row-title' + (ex.done ? " done" : "") + '">' + escapeHtml(ex.title) + '</span><div class="row-tags">' + tags + "</div></span>" +
       '<button class="row-del" data-del-exam="' + ex.id + '" title="Löschen">✕</button></div>';
+    return '<div class="swipe-wrap" data-swipe-id="' + ex.id + '" data-swipe-kind="exam">' +
+      '<button type="button" class="swipe-bg swipe-bg-complete">' + SWIPE_CHECK_ICON + (ex.done ? "Wiederherstellen" : "Erledigt") + "</button>" +
+      '<button type="button" class="swipe-bg swipe-bg-delete">Löschen' + SWIPE_TRASH_ICON + "</button>" +
+      '<div class="swipe-fg">' + row + "</div></div>";
   }
   function renderExamListInto(el, items) {
     items = items.slice().sort(function (a, b) { return a.date.localeCompare(b.date); });
     el.innerHTML = items.length ? items.map(examRowHtml).join("") : '<div class="empty-row">Keine Einträge.</div>';
+    wireSwipeRows(el);
   }
   function examsDateMarkers(dateStr) {
     var colors = [];
-    state.exams.filter(function (ex) { return ex.date === dateStr; }).forEach(function (ex) {
+    state.exams.filter(function (ex) { return ex.date === dateStr && (!examsCourseFilter || ex.courseId === examsCourseFilter); }).forEach(function (ex) {
       var col = ex.type === "exam" ? "red" : "blue";
       if (colors.indexOf(col) === -1) colors.push(col);
     });
@@ -1658,22 +2226,27 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   function renderExams() {
     document.querySelectorAll("#examsModeSeg button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-m") === examsMode); });
     var body = document.getElementById("examsBody");
+    var pills = courseFilterPillsHtml(examsCourseFilter, "exams");
     if (examsMode === "list") {
-      body.innerHTML =
+      body.innerHTML = pills +
         '<div class="seg small status-seg" data-status-scope="exams" style="margin-bottom:0.8rem;">' +
         '<button type="button" data-s="open" class="' + (examsStatusFilter === "open" ? "active" : "") + '">Offen</button>' +
         '<button type="button" data-s="done" class="' + (examsStatusFilter === "done" ? "active" : "") + '">Erledigt</button>' +
         "</div>" +
         '<div class="card" id="examList"></div>';
-      var filtered = state.exams.filter(function (ex) { return examsStatusFilter === "open" ? !ex.done : ex.done; });
+      var filtered = state.exams.filter(function (ex) {
+        var statusOk = examsStatusFilter === "open" ? !ex.done : ex.done;
+        return statusOk && (!examsCourseFilter || ex.courseId === examsCourseFilter);
+      });
       renderExamListInto(document.getElementById("examList"), filtered);
     } else {
-      body.innerHTML = '<div id="examsMonthHolder"></div>' +
+      body.innerHTML = pills + '<div id="examsMonthHolder"></div>' +
         '<div class="sec-row" style="margin-top:1rem"><h2 class="sec" id="examsCalDetailTitle"></h2>' +
         (selectedExamDate ? '<button class="link" id="examsCalReset">Alle anzeigen</button>' : "") + "</div>" +
         '<div class="card" id="examsCalDetail"></div>';
       renderMonthCalendarGeneric(document.getElementById("examsMonthHolder"), examsMonthCursor, "exams", examsDateMarkers, selectedExamDate);
-      var list = selectedExamDate ? state.exams.filter(function (ex) { return ex.date === selectedExamDate; }) : state.exams.slice();
+      var list = (selectedExamDate ? state.exams.filter(function (ex) { return ex.date === selectedExamDate; }) : state.exams.slice())
+        .filter(function (ex) { return !examsCourseFilter || ex.courseId === examsCourseFilter; });
       document.getElementById("examsCalDetailTitle").textContent = selectedExamDate ? formatDateLong(selectedExamDate) : "Alle Prüfungen";
       renderExamListInto(document.getElementById("examsCalDetail"), list);
       if (selectedExamDate) document.getElementById("examsCalReset").addEventListener("click", function () { selectedExamDate = null; renderExams(); });
@@ -1681,17 +2254,14 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   }
   document.getElementById("examsModeSeg").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
+    haptic(8);
     examsMode = b.getAttribute("data-m"); renderExams();
   });
   document.addEventListener("click", function (e) {
     var tog = e.target.closest('[data-action="toggle-exam"]');
-    if (tog) {
-      var id = tog.getAttribute("data-id");
-      state.exams = state.exams.map(function (ex) { return ex.id === id ? Object.assign({}, ex, { done: !ex.done }) : ex; });
-      saveState(); renderRoute();
-    }
+    if (tog) completeExamRow(tog.getAttribute("data-id"), tog.closest(".swipe-wrap"));
     var del = e.target.closest("[data-del-exam]");
-    if (del) { state.exams = state.exams.filter(function (ex) { return ex.id !== del.getAttribute("data-del-exam"); }); saveState(); renderRoute(); }
+    if (del) deleteWithUndo("exam", del.getAttribute("data-del-exam"));
   });
 
   function openExamSheet() {
@@ -1700,6 +2270,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div class="field"><label>Titel</label><input type="text" id="examTitle" placeholder="z. B. Klausur Statistik"></div>' +
       '<div class="field"><label>Art</label><div class="seg-field" id="examType"><button type="button" data-t="exam" class="active">Prüfung</button><button type="button" data-t="submission">Abgabe</button></div></div>' +
       '<div class="field"><label>Datum</label><input type="date" id="examDate"></div>' +
+      reminderFieldHtml("examReminder", "none", "", false) +
       '<div class="field"><label>Modul (optional)</label><select id="examCourse">' + courseOptionsHtml(null) + "</select></div>" +
       '<button class="sheet-primary" id="saveExamBtn">Hinzufügen</button>'
     );
@@ -1707,14 +2278,23 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     var seg = document.getElementById("examType");
     seg.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
+      haptic(8);
       type = b.getAttribute("data-t");
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
     });
+    wireReminderField("examReminder");
+    var examDateInput = document.getElementById("examDate");
+    var examReminderWrap = document.getElementById("examReminder-wrap");
+    examDateInput.addEventListener("change", function () { examReminderWrap.hidden = !this.value; });
     document.getElementById("saveExamBtn").addEventListener("click", function () {
       var title = document.getElementById("examTitle").value.trim();
-      var date = document.getElementById("examDate").value;
+      var date = examDateInput.value;
       if (!title || !date) return;
-      state.exams.push({ id: uid(), title: title, type: type, date: date, courseId: document.getElementById("examCourse").value || null, done: false });
+      haptic(10);
+      state.exams.push(touch({
+        id: uid(), title: title, type: type, date: date, courseId: document.getElementById("examCourse").value || null, done: false,
+        reminder: readReminderFromField("examReminder", date), reminderFired: false
+      }));
       saveState(); closeSheet(); renderRoute();
     });
   }
@@ -1729,6 +2309,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<button type="button" data-t="exam" class="' + (ex.type === "exam" ? "active" : "") + '">Prüfung</button>' +
       '<button type="button" data-t="submission" class="' + (ex.type === "submission" ? "active" : "") + '">Abgabe</button></div></div>' +
       '<div class="field"><label>Datum</label><input type="date" id="editExamDate" value="' + ex.date + '"></div>' +
+      reminderFieldHtml("editExamReminder", ex.reminder ? ex.reminder.type : "none", ex.reminder ? ex.reminder.customAt : "", !!ex.date) +
       '<div class="field"><label>Modul (optional)</label><select id="editExamCourse">' + courseOptionsHtml(ex.courseId) + "</select></div>" +
       '<button class="sheet-primary" id="saveEditExamBtn">Speichern</button>' +
       '<button class="sheet-secondary sheet-danger" id="deleteEditExamBtn">Löschen</button>'
@@ -1737,26 +2318,36 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     var seg = document.getElementById("editExamType");
     seg.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
+      haptic(8);
       type = b.getAttribute("data-t");
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
     });
+    wireReminderField("editExamReminder");
+    var editExamDateInput = document.getElementById("editExamDate");
+    var editExamReminderWrap = document.getElementById("editExamReminder-wrap");
+    editExamDateInput.addEventListener("change", function () { editExamReminderWrap.hidden = !this.value; });
     document.getElementById("saveEditExamBtn").addEventListener("click", function () {
       var title = document.getElementById("editExamTitle").value.trim();
-      var date = document.getElementById("editExamDate").value;
+      var date = editExamDateInput.value;
       if (!title || !date) return;
+      haptic(10);
       ex.title = title; ex.type = type; ex.date = date;
       ex.courseId = document.getElementById("editExamCourse").value || null;
+      ex.reminder = readReminderFromField("editExamReminder", date);
+      ex.reminderFired = false;
+      touch(ex);
       saveState(); closeSheet(); renderRoute();
     });
     document.getElementById("deleteEditExamBtn").addEventListener("click", function () {
-      state.exams = state.exams.filter(function (x) { return x.id !== id; });
-      saveState(); closeSheet(); renderRoute();
+      closeSheet();
+      deleteWithUndo("exam", id);
     });
   }
 
   // ---------- global: status tabs (Offen/Erledigt) for tasks & exams ----------
   document.addEventListener("click", function (e) {
     var b = e.target.closest(".status-seg button"); if (!b) return;
+    haptic(8);
     var scope = b.closest(".status-seg").getAttribute("data-status-scope");
     var val = b.getAttribute("data-s");
     if (scope === "tasks") { tasksStatusFilter = val; renderTasks(); } else { examsStatusFilter = val; renderExams(); }
@@ -1773,23 +2364,27 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   // ---------- global toggle-task handler (used by Home + Tasks list) ----------
   document.addEventListener("click", function (e) {
     var toggleTask = e.target.closest('[data-action="toggle-task"]');
-    if (toggleTask) {
-      var id = toggleTask.getAttribute("data-id");
-      state.tasks = state.tasks.map(function (t) { return t.id === id ? Object.assign({}, t, { done: !t.done }) : t; });
-      saveState(); renderRoute();
-    }
+    if (toggleTask) completeTaskRow(toggleTask.getAttribute("data-id"), toggleTask.closest(".swipe-wrap"));
   });
 
   // ---------- global "jump to view" handler (links + home task rows) ----------
   document.addEventListener("click", function (e) {
     var g = e.target.closest("[data-goto]");
-    if (g) goto(g.getAttribute("data-goto"));
+    if (g) { haptic(8); goto(g.getAttribute("data-goto")); }
     var t = e.target.closest(".tab-btn");
-    if (t) goto(t.getAttribute("data-view"));
+    if (t) { haptic(8); goto(t.getAttribute("data-view")); }
+  });
+
+  // ---------- global haptic: segmented controls, swatches and primary/save
+  // buttons everywhere (module selection, theme switch, saving a sheet) get a
+  // light tick — toggle-task/-exam and delete already fire their own above. ----------
+  document.addEventListener("click", function (e) {
+    if (e.target.closest(".seg-field button, .swatch, .sheet-primary, .course-chip-sw")) haptic(7);
   });
 
   // ---------- FAB: opens the right sheet for whichever view is active ----------
   document.getElementById("fab").addEventListener("click", function () {
+    haptic(10);
     var v = currentView();
     if (v === "tasks") openTaskSheet();
     else if (v === "exams") openExamSheet();
@@ -1799,6 +2394,8 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 
   renderRoute();
   initAuth();
+  checkReminders();
+  setInterval(checkReminders, 60000);
 })();
 </script>
 
