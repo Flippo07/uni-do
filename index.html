@@ -375,23 +375,16 @@ button.week-col-header:active { background: var(--fill); }
 .course-chip-row .name { flex: 1; }
 
 /* course chips with swipe-to-delete, used in the "Neue Vorlesung" sheet */
-.course-chip-scroll { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.1rem 0.1rem 0.4rem; }
-.course-chip-sw {
-  flex: none; display: flex; align-items: center; gap: 0.35rem; background: var(--fill); border-radius: 999px;
-  padding: 0.4rem 0.3rem 0.4rem 0.7rem; font-size: 0.82rem; border: 2px solid transparent; position: relative;
-  touch-action: pan-y; user-select: none;
-}
-.course-chip-sw.active { border-color: var(--blue); }
-.course-chip-sw .cname { white-space: nowrap; }
-.course-chip-sw .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
-.chip-del {
-  background: none; border: none; color: var(--fg-faint); cursor: pointer; width: 20px; height: 20px;
-  border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.65rem;
-  opacity: 0; transition: opacity .15s, background-color .15s, color .15s;
-}
-.course-chip-sw:hover .chip-del { opacity: 1; }
-.chip-del:hover { background: var(--red); color: #fff; }
-@media (pointer: coarse) { .chip-del { opacity: 0.55; } }
+/* module picker: same boxes as the Art selector (Vorlesung/Übung/…), plus colour dot */
+.mod-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; flex: 1 1 auto; max-width: 100%; }
+.mod-seg button .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.mod-seg button.active .dot { box-shadow: 0 0 0 1.5px #fff; }
+.mod-seg button .mname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mod-empty { font-size: 0.82rem; color: var(--fg-dim); padding: 0.2rem 0; }
+.mod-new { margin-top: 0.55rem; padding: 0.75rem; border-radius: 12px; background: var(--card-2); border: 1px solid var(--separator); }
+.mod-new input[type="text"] { width: 100%; background: var(--fill); border: 1px solid var(--separator); border-radius: 10px; padding: 0.55rem 0.7rem; margin-bottom: 0.6rem; color: var(--fg); }
+.mod-new-actions { display: flex; gap: 0.5rem; margin-top: 0.65rem; }
+.mod-new-actions button { flex: 1; margin-top: 0; padding: 0.6rem; font-size: 0.86rem; }
 .add-course-inline { margin-top: 0.1rem; background: none; border: none; color: var(--blue); font-weight: 500; font-size: 0.85rem; cursor: pointer; padding: 0.2rem 0; }
 
 .sheet-primary {
@@ -1595,12 +1588,77 @@ button.week-col-header:active { background: var(--fill); }
     sheetDragStartY = null; sheetIsDragging = false;
   });
 
-  function courseOptionsHtml(selected) {
-    var opts = '<option value="">Kein Modul</option>';
-    state.courses.forEach(function (c) {
-      opts += '<option value="' + c.id + '"' + (c.id === selected ? " selected" : "") + ">" + escapeHtml(c.name) + "</option>";
+  // ---- Modul-Auswahl als antippbare Kästchen (+ neues Modul direkt anlegen) ----
+  // Used in: neue Vorlesung (required) and Aufgaben/Prüfungen erstellen + bearbeiten (optional).
+  function moduleBoxesHtml(selected) {
+    if (!state.courses.length) return '<div class="mod-empty">Noch keine Module – leg unten eins an.</div>';
+    return state.courses.map(function (c) {
+      return '<button type="button" data-mod="' + c.id + '" class="' + (c.id === selected ? "active" : "") + '" title="' + escapeHtml(c.name) + '">' +
+        '<span class="dot" style="background:var(--' + c.color + ')"></span><span class="mname">' + escapeHtml(c.name) + "</span></button>";
+    }).join("");
+  }
+  function modulePickerHtml(id, selected, optional) {
+    if (selected && !courseById(selected)) selected = null;
+    return '<div class="mod-picker" id="' + id + '" data-value="' + (selected || "") + '" data-optional="' + (optional ? "1" : "") + '">' +
+      '<div class="seg-field mod-seg" id="' + id + '-boxes">' + moduleBoxesHtml(selected) + "</div>" +
+      '<button type="button" class="add-course-inline" data-mod-add>+ Neues Modul</button>' +
+      '<div class="mod-new" id="' + id + '-new" hidden>' +
+        '<input type="text" id="' + id + '-newName" placeholder="Modulname, z. B. Statistik" autocomplete="off">' +
+        '<div class="swatches" id="' + id + '-newSw">' + PALETTE.map(function (pc, i) {
+          return '<button type="button" class="swatch' + (i === 0 ? " active" : "") + '" data-color="' + pc + '" style="background:var(--' + pc + ')"></button>';
+        }).join("") + "</div>" +
+        '<div class="mod-new-actions"><button type="button" class="sheet-secondary" data-mod-cancel>Abbrechen</button>' +
+        '<button type="button" class="sheet-primary" data-mod-save>Modul anlegen</button></div>' +
+        '<div class="field-error" id="' + id + '-newMsg"></div>' +
+      "</div></div>";
+  }
+  function pickedModule(id) { var el = document.getElementById(id); return (el && el.getAttribute("data-value")) || null; }
+  function wireModulePicker(id, onChange) {
+    var root = document.getElementById(id); if (!root) return;
+    var optional = root.getAttribute("data-optional") === "1";
+    var form = document.getElementById(id + "-new");
+    var nameIn = document.getElementById(id + "-newName");
+    var msg = document.getElementById(id + "-newMsg");
+    var newColor = PALETTE[0];
+    function setValue(v) {
+      root.setAttribute("data-value", v || "");
+      document.getElementById(id + "-boxes").innerHTML = moduleBoxesHtml(v);
+      if (onChange) onChange(v || null);
+    }
+    function closeForm() { form.hidden = true; nameIn.value = ""; msg.textContent = ""; }
+    function saveNew() {
+      var name = nameIn.value.trim();
+      if (!name) { msg.textContent = "Bitte einen Modulnamen eingeben."; nameIn.focus(); return; }
+      var existing = state.courses.filter(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })[0];
+      var c = existing || touch({ id: uid(), name: name, color: newColor });
+      if (!existing) { state.courses.push(c); saveState(); renderRoute(); }
+      haptic(10);
+      closeForm();
+      setValue(c.id); // the new module is selected right away
+    }
+    root.addEventListener("click", function (e) {
+      var box = e.target.closest("[data-mod]");
+      if (box && root.contains(box)) {
+        var v = box.getAttribute("data-mod");
+        var cur = root.getAttribute("data-value");
+        setValue(v === cur ? (optional ? null : v) : v); // optional: tap again to clear
+        return;
+      }
+      if (e.target.closest("[data-mod-add]")) {
+        form.hidden = !form.hidden;
+        if (!form.hidden) { msg.textContent = ""; nameIn.focus(); }
+        return;
+      }
+      var sw = e.target.closest(".swatch");
+      if (sw && form.contains(sw)) {
+        newColor = sw.getAttribute("data-color");
+        form.querySelectorAll(".swatch").forEach(function (x) { x.classList.toggle("active", x === sw); });
+        return;
+      }
+      if (e.target.closest("[data-mod-cancel]")) { closeForm(); return; }
+      if (e.target.closest("[data-mod-save]")) { saveNew(); return; }
     });
-    return opts;
+    nameIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); saveNew(); } });
   }
 
   // ---------- reusable iOS-style date-picker sheet ----------
@@ -2296,13 +2354,7 @@ button.week-col-header:active { background: var(--fill); }
     var preDay = weekdayIdx(parseDateStr(selectedDateFor("schedule"))); // selected day in the Plan view
 
     var html = '<div class="sheet-title" id="lecSheetTitle">' + lectureSheetTitle(chosenType, true) + "</div>";
-    html += '<div class="field"><label>Modul</label><div class="course-chip-scroll" id="lecCourseChips"></div>' +
-      '<button type="button" class="add-course-inline" id="addCourseInlineBtn">+ Neues Modul</button>' +
-      '<div id="newCourseForm" hidden style="margin-top:0.6rem;">' +
-      '<input type="text" id="newCourseNameInline" placeholder="Modulname" style="width:100%;background:var(--fill);border:1px solid var(--separator);border-radius:10px;padding:0.55rem 0.7rem;margin-bottom:0.5rem;">' +
-      '<div class="swatches" id="inlineSwatches"></div>' +
-      '<button type="button" class="sheet-secondary" id="saveNewCourseInlineBtn" style="margin-top:0.5rem;">Modul speichern</button>' +
-      "</div></div>";
+    html += '<div class="field"><label>Modul</label>' + modulePickerHtml("lecCourse", chosenCourseId, false) + "</div>";
     html += '<div class="field"><label>Art</label>' + courseTypeSegHtml("lecType", chosenType) + "</div>";
     html += '<div class="field"><label>Wochentag</label><select id="lecDay">' + DAY_NAMES.map(function (d, i) { return '<option value="' + i + '"' + (i === preDay ? " selected" : "") + ">" + d + "</option>"; }).join("") + "</select></div>";
     html += '<div class="field" style="display:flex; gap:0.6rem;"><div style="flex:1; min-width:0;"><label>Start</label><input type="time" id="lecStart" value="09:00"></div><div style="flex:1; min-width:0;"><label>Ende</label><input type="time" id="lecEnd" value="10:30"></div></div>';
@@ -2311,73 +2363,9 @@ button.week-col-header:active { background: var(--fill); }
     html += '<div class="field-error" id="lecSheetMsg"></div>';
     openSheet(html);
 
-    function renderChips() {
-      var wrap = document.getElementById("lecCourseChips");
-      if (!wrap) return;
-      if (!state.courses.length) {
-        wrap.innerHTML = '<div class="empty-row" style="padding:0.3rem 0;">Noch keine Module — leg unten eins an.</div>';
-        return;
-      }
-      wrap.innerHTML = state.courses.map(function (c) {
-        return '<div class="course-chip-sw' + (c.id === chosenCourseId ? " active" : "") + '" data-course-id="' + c.id + '">' +
-          '<span class="dot" style="background:var(--' + c.color + ')"></span><span class="cname">' + escapeHtml(c.name) + '</span>' +
-          '<button type="button" class="chip-del" data-course-del-inline="' + c.id + '" title="Modul löschen">✕</button></div>';
-      }).join("");
-      wrap.querySelectorAll(".course-chip-sw").forEach(function (chip) {
-        var startX = null;
-        chip.addEventListener("touchstart", function (ev) { startX = ev.touches[0].clientX; }, { passive: true });
-        chip.addEventListener("touchend", function (ev) {
-          if (startX == null) return;
-          var dx = ev.changedTouches[0].clientX - startX;
-          startX = null;
-          if (Math.abs(dx) > 60) {
-            var id = chip.getAttribute("data-course-id");
-            removeCourseEverywhere(id);
-            if (chosenCourseId === id) chosenCourseId = state.courses[0] ? state.courses[0].id : null;
-            renderChips();
-          }
-        }, { passive: true });
-      });
-    }
-    renderChips();
-
-    document.getElementById("lecCourseChips").addEventListener("click", function (e) {
-      var del = e.target.closest("[data-course-del-inline]");
-      if (del) {
-        var id = del.getAttribute("data-course-del-inline");
-        removeCourseEverywhere(id);
-        if (chosenCourseId === id) chosenCourseId = state.courses[0] ? state.courses[0].id : null;
-        renderChips();
-        return;
-      }
-      var chip = e.target.closest(".course-chip-sw");
-      if (chip) { chosenCourseId = chip.getAttribute("data-course-id"); renderChips(); }
-    });
-
-    document.getElementById("addCourseInlineBtn").addEventListener("click", function () {
-      var f = document.getElementById("newCourseForm");
-      f.hidden = !f.hidden;
-      if (!f.hidden) {
-        var sw = document.getElementById("inlineSwatches");
-        sw.innerHTML = PALETTE.map(function (p, i) { return '<button type="button" class="swatch' + (i === 0 ? " active" : "") + '" data-color="' + p + '" style="background:var(--' + p + ')"></button>'; }).join("");
-        sw.setAttribute("data-chosen", PALETTE[0]);
-        sw.addEventListener("click", function (e) {
-          var s = e.target.closest(".swatch"); if (!s) return;
-          sw.querySelectorAll(".swatch").forEach(function (x) { x.classList.toggle("active", x === s); });
-          sw.setAttribute("data-chosen", s.getAttribute("data-color"));
-        });
-      }
-    });
-    document.getElementById("saveNewCourseInlineBtn").addEventListener("click", function () {
-      var name = document.getElementById("newCourseNameInline").value.trim();
-      if (!name) return;
-      var color = document.getElementById("inlineSwatches").getAttribute("data-chosen") || PALETTE[0];
-      var c = touch({ id: uid(), name: name, color: color });
-      state.courses.push(c); saveState();
-      chosenCourseId = c.id;
-      document.getElementById("newCourseNameInline").value = "";
-      document.getElementById("newCourseForm").hidden = true;
-      renderChips();
+    wireModulePicker("lecCourse", function (v) {
+      chosenCourseId = v;
+      if (v) document.getElementById("lecSheetMsg").textContent = "";
     });
 
     document.getElementById("saveLecBtn").addEventListener("click", function () {
@@ -2832,7 +2820,7 @@ button.week-col-header:active { background: var(--fill); }
     openSheet(
       '<div class="sheet-title">Neue Aufgabe</div>' +
       '<div class="field"><label>Was ist zu tun?</label><input type="text" id="taskText" placeholder="Aufgabe eingeben"></div>' +
-      '<div class="field"><label>Modul (optional)</label><select id="taskCourse">' + courseOptionsHtml(null) + "</select></div>" +
+      '<div class="field"><label>Modul (optional)</label>' + modulePickerHtml("taskCourse", null, true) + "</div>" +
       '<div class="field"><label>Art (optional)</label>' + courseTypeSegHtml("taskType", null, true) + "</div>" +
       '<div class="field"><label>Fällig (optional)</label>' + dateFieldBtnHtml("taskDue", preDue, "Datum wählen") + "</div>" +
       reminderFieldHtml("taskReminder", "none", "", !!preDue) +
@@ -2843,6 +2831,7 @@ button.week-col-header:active { background: var(--fill); }
     );
     var priority = "normal", taskType = null;
     wireCourseTypeSeg("taskType", function (t) { taskType = t; }, true);
+    wireModulePicker("taskCourse");
     var seg = document.getElementById("taskPriority");
     seg.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
@@ -2864,7 +2853,7 @@ button.week-col-header:active { background: var(--fill); }
       var dueVal = document.getElementById("taskDue").getAttribute("data-date") || null;
       state.tasks.push(touch({
         id: uid(), text: text,
-        courseId: document.getElementById("taskCourse").value || null,
+        courseId: pickedModule("taskCourse"),
         type: taskType,
         due: dueVal,
         priority: priority, done: false, createdAt: Date.now(),
@@ -2880,7 +2869,7 @@ button.week-col-header:active { background: var(--fill); }
     openSheet(
       '<div class="sheet-title">Aufgabe bearbeiten</div>' +
       '<div class="field"><label>Was ist zu tun?</label><input type="text" id="editTaskText" value="' + escapeHtml(t.text) + '"></div>' +
-      '<div class="field"><label>Modul (optional)</label><select id="editTaskCourse">' + courseOptionsHtml(t.courseId) + "</select></div>" +
+      '<div class="field"><label>Modul (optional)</label>' + modulePickerHtml("editTaskCourse", t.courseId, true) + "</div>" +
       '<div class="field"><label>Art (optional)</label>' + courseTypeSegHtml("editTaskType", COURSE_TYPES[t.type] ? t.type : null, true) + "</div>" +
       '<div class="field"><label>Fällig (optional)</label>' + dateFieldBtnHtml("editTaskDue", t.due || null, "Datum wählen") + "</div>" +
       reminderFieldHtml("editTaskReminder", t.reminder ? t.reminder.type : "none", t.reminder ? t.reminder.customAt : "", !!t.due) +
@@ -2893,6 +2882,7 @@ button.week-col-header:active { background: var(--fill); }
     );
     var priority = t.priority || "normal", taskType = COURSE_TYPES[t.type] ? t.type : null;
     wireCourseTypeSeg("editTaskType", function (x) { taskType = x; }, true);
+    wireModulePicker("editTaskCourse");
     var seg = document.getElementById("editTaskPriority");
     seg.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
@@ -2907,7 +2897,7 @@ button.week-col-header:active { background: var(--fill); }
       var newText = document.getElementById("editTaskText").value.trim();
       haptic(10);
       t.text = newText || t.text;
-      t.courseId = document.getElementById("editTaskCourse").value || null;
+      t.courseId = pickedModule("editTaskCourse");
       t.type = taskType;
       t.due = document.getElementById("editTaskDue").getAttribute("data-date") || null;
       t.priority = priority;
@@ -3003,7 +2993,7 @@ button.week-col-header:active { background: var(--fill); }
       '<div class="field"><label>Art</label><div class="seg-field" id="examType"><button type="button" data-t="exam" class="active">Prüfung</button><button type="button" data-t="submission">Abgabe</button></div></div>' +
       '<div class="field"><label>Datum</label>' + dateFieldBtnHtml("examDate", preDate, "Datum wählen") + "</div>" +
       reminderFieldHtml("examReminder", "none", "", !!preDate) +
-      '<div class="field"><label>Modul (optional)</label><select id="examCourse">' + courseOptionsHtml(null) + "</select></div>" +
+      '<div class="field"><label>Modul (optional)</label>' + modulePickerHtml("examCourse", null, true) + "</div>" +
       '<button class="sheet-primary" id="saveExamBtn">Hinzufügen</button>' +
       '<div class="field-error" id="examSheetMsg"></div>'
     );
@@ -3016,6 +3006,7 @@ button.week-col-header:active { background: var(--fill); }
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
     });
     wireReminderField("examReminder");
+    wireModulePicker("examCourse");
     var examReminderWrap = document.getElementById("examReminder-wrap");
     wireDateField("examDate", { allowClear: false, placeholder: "Datum wählen", onChange: function (ds) { examReminderWrap.hidden = !ds; } });
     document.getElementById("saveExamBtn").addEventListener("click", function () {
@@ -3032,7 +3023,7 @@ button.week-col-header:active { background: var(--fill); }
       }
       haptic(10);
       state.exams.push(touch({
-        id: uid(), title: title, type: type, date: date, courseId: document.getElementById("examCourse").value || null, done: false,
+        id: uid(), title: title, type: type, date: date, courseId: pickedModule("examCourse"), done: false,
         reminder: readReminderFromField("examReminder", date), reminderFired: false
       }));
       saveState(); closeSheet(); renderRoute();
@@ -3050,7 +3041,7 @@ button.week-col-header:active { background: var(--fill); }
       '<button type="button" data-t="submission" class="' + (ex.type === "submission" ? "active" : "") + '">Abgabe</button></div></div>' +
       '<div class="field"><label>Datum</label>' + dateFieldBtnHtml("editExamDate", ex.date || null, "Datum wählen") + "</div>" +
       reminderFieldHtml("editExamReminder", ex.reminder ? ex.reminder.type : "none", ex.reminder ? ex.reminder.customAt : "", !!ex.date) +
-      '<div class="field"><label>Modul (optional)</label><select id="editExamCourse">' + courseOptionsHtml(ex.courseId) + "</select></div>" +
+      '<div class="field"><label>Modul (optional)</label>' + modulePickerHtml("editExamCourse", ex.courseId, true) + "</div>" +
       '<button class="sheet-primary" id="saveEditExamBtn">Speichern</button>' +
       '<div class="field-error" id="editExamSheetMsg"></div>' +
       '<button class="sheet-secondary sheet-danger" id="deleteEditExamBtn">Löschen</button>'
@@ -3064,6 +3055,7 @@ button.week-col-header:active { background: var(--fill); }
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
     });
     wireReminderField("editExamReminder");
+    wireModulePicker("editExamCourse");
     var editExamReminderWrap = document.getElementById("editExamReminder-wrap");
     wireDateField("editExamDate", { allowClear: false, placeholder: "Datum wählen", onChange: function (ds) { editExamReminderWrap.hidden = !ds; } });
     document.getElementById("saveEditExamBtn").addEventListener("click", function () {
@@ -3080,7 +3072,7 @@ button.week-col-header:active { background: var(--fill); }
       }
       haptic(10);
       ex.title = title; ex.type = type; ex.date = date;
-      ex.courseId = document.getElementById("editExamCourse").value || null;
+      ex.courseId = pickedModule("editExamCourse");
       ex.reminder = readReminderFromField("editExamReminder", date);
       ex.reminderFired = false;
       touch(ex);
@@ -3127,7 +3119,7 @@ button.week-col-header:active { background: var(--fill); }
   // buttons everywhere (module selection, theme switch, saving a sheet) get a
   // light tick — toggle-task/-exam and delete already fire their own above. ----------
   document.addEventListener("click", function (e) {
-    if (e.target.closest(".seg-field button, .swatch, .sheet-primary, .course-chip-sw")) haptic(7);
+    if (e.target.closest(".seg-field button, .swatch, .sheet-primary")) haptic(7);
   });
 
   // ---------- FAB: opens the right sheet for whichever view is active ----------
