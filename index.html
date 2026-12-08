@@ -102,10 +102,10 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 }
 .seg.small button.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 /* account button in header */
-.account-btn { background: var(--fill); border: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--fg-dim); cursor: pointer; flex: none; position: relative; }
-.account-btn svg { width: 18px; height: 18px; }
-.account-btn-icon { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; }
-.account-btn-icon img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.account-btn { background: var(--fill); border: 1.5px solid var(--separator); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--fg-dim); cursor: pointer; flex: none; position: relative; padding: 0; overflow: hidden; }
+.account-btn svg { width: 16px; height: 16px; }
+.account-btn-icon { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.account-btn-icon img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
 .account-btn.signed-in { color: var(--green); }
 .account-btn-badge {
   position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%;
@@ -326,6 +326,11 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   padding: 0.6rem 0.7rem; color: var(--fg);
 }
 .field textarea { resize: vertical; min-height: 3.2rem; font-family: inherit; }
+.field input[type="time"] {
+  -webkit-appearance: none; appearance: none; min-width: 0; box-sizing: border-box;
+  font-size: 0.92rem; padding: 0.55rem 0.5rem;
+}
+.field input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 .date-field-btn {
   width: 100%; background: var(--fill); border: 1px solid var(--separator); border-radius: 10px;
   padding: 0.6rem 0.7rem; color: var(--fg); text-align: left; cursor: pointer;
@@ -1918,7 +1923,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div class="field"><label>Farbe</label><div class="swatches" id="editLecSwatches"></div></div>' +
       '<div class="field"><label>Art</label>' + courseTypeSegHtml("editLecType", course ? (course.type || "lecture") : "lecture") + "</div>" +
       '<div class="field"><label>Wochentag</label><select id="editLecDay">' + DAY_NAMES.map(function (d, i) { return '<option value="' + i + '"' + (i === item.day ? " selected" : "") + ">" + d + "</option>"; }).join("") + "</select></div>" +
-      '<div class="field" style="display:flex; gap:0.6rem;"><div style="flex:1"><label>Start</label><input type="time" id="editLecStart" value="' + item.start + '"></div><div style="flex:1"><label>Ende</label><input type="time" id="editLecEnd" value="' + item.end + '"></div></div>' +
+      '<div class="field" style="display:flex; gap:0.6rem;"><div style="flex:1; min-width:0;"><label>Start</label><input type="time" id="editLecStart" value="' + item.start + '"></div><div style="flex:1; min-width:0;"><label>Ende</label><input type="time" id="editLecEnd" value="' + item.end + '"></div></div>' +
       '<div class="field"><label>Raum</label><input type="text" id="editLecRoom" value="' + escapeHtml(item.room || "") + '"></div>' +
       '<div class="field"><label>Notizen</label><textarea id="editLecNotes" rows="3">' + escapeHtml(item.notes || "") + "</textarea></div>" +
       '<button class="sheet-primary" id="saveLecEditBtn">Speichern</button>' +
@@ -2019,7 +2024,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<button type="button" class="sheet-secondary" id="saveNewCourseInlineBtn" style="margin-top:0.5rem;">Modul speichern</button>' +
       "</div></div>";
     html += '<div class="field"><label>Wochentag</label><select id="lecDay">' + DAY_NAMES.map(function (d, i) { return '<option value="' + i + '">' + d + "</option>"; }).join("") + "</select></div>";
-    html += '<div class="field" style="display:flex; gap:0.6rem;"><div style="flex:1"><label>Start</label><input type="time" id="lecStart" value="09:00"></div><div style="flex:1"><label>Ende</label><input type="time" id="lecEnd" value="10:30"></div></div>';
+    html += '<div class="field" style="display:flex; gap:0.6rem;"><div style="flex:1; min-width:0;"><label>Start</label><input type="time" id="lecStart" value="09:00"></div><div style="flex:1; min-width:0;"><label>Ende</label><input type="time" id="lecEnd" value="10:30"></div></div>';
     html += '<div class="field"><label>Raum (optional)</label><input type="text" id="lecRoom" placeholder="z. B. A1.12"></div>';
     html += '<button class="sheet-primary" id="saveLecBtn">Hinzufügen</button>';
     openSheet(html);
@@ -2137,9 +2142,90 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     });
     return { added: added, failed: failed };
   }
+
+  // ---- ICS (iCalendar) import ----
+  var ICS_DAY_CODES = { MO: 0, TU: 1, WE: 2, TH: 3, FR: 4, SA: 5, SU: 6 };
+  function unescapeICSText(s) {
+    return (s || "").replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\");
+  }
+  function parseICSDate(v) {
+    var m = (v || "").match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2}))?/);
+    if (!m) return null;
+    return {
+      dateStr: m[1] + "-" + m[2] + "-" + m[3],
+      h: m[4] !== undefined ? +m[4] : null,
+      mi: m[5] !== undefined ? +m[5] : null
+    };
+  }
+  function parseICSText(text) {
+    var rawLines = text.split(/\r\n|\n|\r/);
+    var lines = [];
+    rawLines.forEach(function (line) {
+      if (/^[ \t]/.test(line) && lines.length) { lines[lines.length - 1] += line.slice(1); }
+      else { lines.push(line); }
+    });
+    var events = [], cur = null;
+    lines.forEach(function (line) {
+      if (!line) return;
+      if (line.toUpperCase() === "BEGIN:VEVENT") { cur = {}; return; }
+      if (line.toUpperCase() === "END:VEVENT") { if (cur) events.push(cur); cur = null; return; }
+      if (!cur) return;
+      var idx = line.indexOf(":");
+      if (idx === -1) return;
+      var left = line.slice(0, idx);
+      var value = line.slice(idx + 1);
+      var key = left.split(";")[0].toUpperCase();
+      cur[key] = { value: value };
+    });
+    var added = 0, failed = [];
+    events.forEach(function (ev) {
+      var summary = ev.SUMMARY ? unescapeICSText(ev.SUMMARY.value).trim() : "";
+      var location = ev.LOCATION ? unescapeICSText(ev.LOCATION.value).trim() : "";
+      if (!summary || !ev.DTSTART || !ev.DTEND) { failed.push(summary || "(ohne Titel)"); return; }
+      var dtStart = parseICSDate(ev.DTSTART.value);
+      var dtEnd = parseICSDate(ev.DTEND.value);
+      if (!dtStart || !dtEnd || dtStart.h === null || dtEnd.h === null) { failed.push(summary); return; }
+      var start = pad2(dtStart.h) + ":" + pad2(dtStart.mi);
+      var end = pad2(dtEnd.h) + ":" + pad2(dtEnd.mi);
+      var dayIdxs = [];
+      if (ev.RRULE) {
+        var bydayMatch = ev.RRULE.value.match(/BYDAY=([A-Z,]+)/i);
+        if (bydayMatch) {
+          bydayMatch[1].toUpperCase().split(",").forEach(function (code) {
+            if (code in ICS_DAY_CODES) dayIdxs.push(ICS_DAY_CODES[code]);
+          });
+        }
+      }
+      if (!dayIdxs.length) {
+        var jsDay = new Date(dtStart.dateStr + "T00:00:00").getDay();
+        dayIdxs.push((jsDay + 6) % 7);
+      }
+      var course = state.courses.filter(function (c) { return c.name.toLowerCase() === summary.toLowerCase(); })[0];
+      if (!course) {
+        course = touch({ id: uid(), name: summary, color: PALETTE[state.courses.length % PALETTE.length], type: "lecture" });
+        state.courses.push(course);
+      }
+      dayIdxs.forEach(function (dayIdx) {
+        state.schedule.push(touch({ id: uid(), courseId: course.id, day: dayIdx, start: start, end: end, room: location, notes: "" }));
+        added++;
+      });
+    });
+    return { added: added, failed: failed };
+  }
+
   function openImportSheet() {
     openSheet(
       '<div class="sheet-title">Stundenplan importieren</div>' +
+      '<div class="field" style="position:relative;">' +
+        '<label>Datei importieren (.ics, .csv, .txt)</label>' +
+        '<label for="importFileInput" class="sheet-secondary" style="display:flex; align-items:center; justify-content:center; gap:0.5rem; cursor:pointer; margin:0;">' +
+          '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>' +
+          "<span>Datei auswählen</span>" +
+        "</label>" +
+        '<input type="file" id="importFileInput" accept=".ics,.csv,.txt,text/calendar,text/plain,text/csv" style="position:absolute; opacity:0; width:1px; height:1px; overflow:hidden;">' +
+        '<div id="importFileName" style="font-size:0.78rem; color:var(--fg-dim); margin-top:0.4rem;"></div>' +
+      "</div>" +
+      '<div style="text-align:center; color:var(--fg-dim); font-size:0.78rem; margin:0.9rem 0;">— oder Text einfügen —</div>' +
       '<p style="color:var(--fg-dim); font-size:0.85rem; margin:0 0 0.7rem; line-height:1.5;">Ein Termin pro Zeile, im Format:<br>' +
       '<code style="background:var(--fill); padding:0.15rem 0.4rem; border-radius:5px; font-size:0.82rem;">Wochentag HH:MM-HH:MM Kursname, Raum</code><br>' +
       'z. B. <code style="background:var(--fill); padding:0.15rem 0.4rem; border-radius:5px; font-size:0.82rem;">Mo 08:30-10:00 BWL I, A1.12</code></p>' +
@@ -2161,6 +2247,32 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       if (res.failed.length) msg += " " + res.failed.length + " Zeile(n) nicht erkannt.";
       document.getElementById("importResult").textContent = msg;
       renderRoute();
+    });
+    document.getElementById("importFileInput").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      document.getElementById("importFileName").textContent = file.name;
+      var lowerName = file.name.toLowerCase();
+      var isIcs = lowerName.slice(-4) === ".ics" || file.type === "text/calendar";
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var content = String(ev.target.result || "");
+        if (isIcs) {
+          var res = parseICSText(content);
+          saveState();
+          var msg = res.added + (res.added === 1 ? " Termin" : " Termine") + " aus Datei importiert.";
+          if (res.failed.length) msg += " " + res.failed.length + " Termin(e) nicht erkannt.";
+          document.getElementById("importResult").textContent = msg;
+          renderRoute();
+        } else {
+          document.getElementById("importText").value = content;
+          document.getElementById("importResult").textContent = "Datei eingelesen — bitte prüfen und auf 'Importieren' tippen.";
+        }
+      };
+      reader.onerror = function () {
+        document.getElementById("importResult").textContent = "Datei konnte nicht gelesen werden.";
+      };
+      reader.readAsText(file);
     });
   }
   document.getElementById("importScheduleBtn").addEventListener("click", openImportSheet);
