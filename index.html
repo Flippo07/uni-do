@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>index</title>
+<title>Uni Do</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 /* Layout: tab-app shell (header + 4 full-height views + liquid-glass bottom bar).
@@ -435,8 +435,9 @@ button.week-col-header:active { background: var(--fill); }
 .sheet-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.9rem; display: flex; align-items: center; }
 
 /* ---- Bottom tab bar (liquid glass) + FAB ---- */
-/* gap between bar and screen edge: sits just above the iOS home indicator */
-:root { --tabbar-gap: max(0.45rem, calc(env(safe-area-inset-bottom, 0px) - 0.55rem)); }
+/* gap between bar and screen edge. iPhone (inset ≈ 34px): ≈ 19px, i.e. a few px above the
+   home indicator (which ends ≈ 13px from the edge). Desktop / no inset: 0.35rem. */
+:root { --tabbar-gap: max(0.35rem, calc(env(safe-area-inset-bottom, 0px) - 0.95rem)); }
 .tabbar-wrap {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
   display: flex; justify-content: center;
