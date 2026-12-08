@@ -104,6 +104,8 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 /* account button in header */
 .account-btn { background: var(--fill); border: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--fg-dim); cursor: pointer; flex: none; position: relative; }
 .account-btn svg { width: 18px; height: 18px; }
+.account-btn-icon { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; }
+.account-btn-icon img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .account-btn.signed-in { color: var(--green); }
 .account-btn-badge {
   position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%;
@@ -324,6 +326,13 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   padding: 0.6rem 0.7rem; color: var(--fg);
 }
 .field textarea { resize: vertical; min-height: 3.2rem; font-family: inherit; }
+.date-field-btn {
+  width: 100%; background: var(--fill); border: 1px solid var(--separator); border-radius: 10px;
+  padding: 0.6rem 0.7rem; color: var(--fg); text-align: left; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+}
+.date-field-btn.placeholder { color: var(--fg-faint); }
+.date-field-btn svg { width: 17px; height: 17px; flex: none; color: var(--fg-faint); }
 .seg-field { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 .seg-field button {
   flex: 1; min-width: 4.2rem; padding: 0.5rem 0.5rem; border-radius: 10px; border: 1px solid var(--separator);
@@ -372,6 +381,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 .settings-profile-row { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0 1rem; border-bottom: 1px solid var(--separator); margin-bottom: 1rem; }
 .settings-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--fill); display: flex; align-items: center; justify-content: center; color: var(--fg-dim); flex: none; }
 .settings-avatar svg { width: 22px; height: 22px; }
+.settings-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .settings-profile-text { color: var(--fg); }
 .settings-section-title { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--fg-faint); margin: 1.2rem 0 0.5rem; }
 .settings-section-title:first-of-type { margin-top: 0; }
@@ -451,6 +461,18 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   border-radius: 20px; padding: 1.3rem 1.2rem; box-shadow: 0 16px 40px rgba(0,0,0,0.28);
 }
 .auth-gate-msg { margin-top: 0.7rem; font-size: 0.82rem; color: var(--fg-dim); text-align: center; min-height: 1.1em; }
+.auth-forgot-link {
+  display: block; margin: 0.4rem 0 0; background: none; border: none; color: var(--blue);
+  font-size: 0.78rem; font-weight: 500; cursor: pointer; padding: 0; text-align: right; width: 100%;
+}
+.auth-gate-divider { display: flex; align-items: center; gap: 0.7rem; margin: 1rem 0 0.7rem; color: var(--fg-faint); font-size: 0.76rem; }
+.auth-gate-divider::before, .auth-gate-divider::after { content: ""; flex: 1; height: 1px; background: var(--separator); }
+.oauth-btn {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  padding: 0.68rem; border-radius: 12px; border: 1px solid var(--separator); background: var(--fill);
+  color: var(--fg); font-weight: 600; font-size: 0.88rem; cursor: pointer; margin-top: 0.5rem;
+}
+.oauth-btn svg { width: 18px; height: 18px; flex: none; }
 
 @media (max-width: 380px) {
   .tab-btn { min-width: 3.3rem; padding: 0.4rem 0.6rem; }
@@ -484,8 +506,19 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
     <div class="auth-gate-card">
       <div class="field"><label>E-Mail</label><input type="email" id="authEmail" placeholder="deine@email.de" autocomplete="email"></div>
       <div class="field" style="margin-top:0.6rem;"><label>Passwort</label><input type="password" id="authPassword" placeholder="mind. 6 Zeichen" autocomplete="current-password"></div>
+      <button type="button" class="auth-forgot-link" id="authForgotBtn">Passwort vergessen?</button>
       <button class="sheet-primary" id="authLoginBtn" style="margin-top:0.6rem;">Anmelden</button>
       <button class="sheet-secondary" id="authSignupBtn">Neu hier? Konto erstellen</button>
+      <div class="auth-gate-divider"><span>oder</span></div>
+      <button type="button" class="oauth-btn" id="authGoogleBtn">
+        <svg viewBox="0 0 48 48">
+          <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+          <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+          <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+          <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+        </svg>
+        <span>Mit Google anmelden</span>
+      </button>
       <div class="auth-gate-msg" id="authMsg"></div>
     </div>
   </div>
@@ -500,10 +533,9 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       <span>Uni Do</span>
     </div>
     <div class="header-actions">
-      <button class="account-btn" id="settingsBtn" title="Profil &amp; Einstellungen" aria-label="Profil &amp; Einstellungen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.8 4.2-6 7-6s5.8 2.2 7 6"/></svg>
-        <span class="account-btn-badge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.8 7.8 0 0 0-1.7-1l-.4-2.4H9.9l-.4 2.4a7.8 7.8 0 0 0-1.7 1l-2.3-.9-2 3.4 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.1.8 1.7 1l.4 2.4h4.2l.4-2.4c.6-.2 1.2-.6 1.7-1l2.3.9 2-3.4-2-1.5z"/></svg>
+      <button class="account-btn" id="settingsBtn" title="Profil" aria-label="Profil">
+        <span class="account-btn-icon" id="accountBtnIcon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.8 4.2-6 7-6s5.8 2.2 7 6"/></svg>
         </span>
       </button>
     </div>
@@ -596,6 +628,15 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 <div class="sheet" id="sheet">
   <div class="sheet-handle"></div>
   <div id="sheetContent"></div>
+</div>
+
+<!-- Second, stacked sheet: used for the date-picker and the password-reset
+     flow, which both need to float above whatever sheet is already open
+     (a task/exam form, or the auth gate) without disturbing its state. -->
+<div class="sheet-backdrop" id="sheet2Backdrop" style="z-index:51;"></div>
+<div class="sheet" id="sheet2" style="z-index:52;">
+  <div class="sheet-handle"></div>
+  <div id="sheet2Content"></div>
 </div>
 
 <script>
@@ -807,9 +848,24 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       }, function () { /* offline or sandboxed — keep working from local cache */ });
   }
   window.addEventListener("online", function () { if (currentUser) attemptPush(); });
+  function userFromSession(session) {
+    var meta = (session.user.user_metadata) || {};
+    return {
+      id: session.user.id,
+      email: session.user.email,
+      avatarUrl: meta.avatar_url || meta.picture || null
+    };
+  }
+  var DEFAULT_ACCOUNT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.8 4.2-6 7-6s5.8 2.2 7 6"/></svg>';
   function renderAccountStatus() {
     var btn = document.getElementById("settingsBtn");
     if (btn) btn.classList.toggle("signed-in", !!currentUser);
+    var iconEl = document.getElementById("accountBtnIcon");
+    if (iconEl) {
+      iconEl.innerHTML = (currentUser && currentUser.avatarUrl)
+        ? '<img src="' + escapeHtml(currentUser.avatarUrl) + '" alt="" referrerpolicy="no-referrer">'
+        : DEFAULT_ACCOUNT_ICON;
+    }
   }
   // ======================================================================
   // AUTH GATE: a full-screen sign-in/sign-up screen shown before any app
@@ -848,7 +904,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       authSettled = true; clearTimeout(authFallbackTimer);
       var session = res && res.data && res.data.session;
       if (session && session.user) {
-        currentUser = { id: session.user.id, email: session.user.email };
+        currentUser = userFromSession(session);
         renderAccountStatus(); hideAuthGate(); pullFromSupabase();
       }
       // no session, but Supabase WAS reachable: keep the gate up so the user can log in
@@ -856,9 +912,20 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       authSettled = true; clearTimeout(authFallbackTimer);
       hideAuthGate(); // couldn't reach Supabase at all — fall back to local-only rather than trap the user
     });
+    // PASSWORD_RECOVERY fires once the user lands back here after clicking the
+    // reset-password e-mail link — Supabase signs them into a short-lived
+    // recovery session automatically. Rather than dropping them straight into
+    // the app with that temporary session, intercept it with a dedicated
+    // "neues Passwort setzen" sheet before treating them as signed in.
     sb.auth.onAuthStateChange(function (event, session) {
+      if (event === "PASSWORD_RECOVERY" && session && session.user) {
+        currentUser = userFromSession(session);
+        renderAccountStatus(); hideAuthGate();
+        openPasswordRecoverySheet();
+        return;
+      }
       if (session && session.user) {
-        currentUser = { id: session.user.id, email: session.user.email };
+        currentUser = userFromSession(session);
         renderAccountStatus(); hideAuthGate(); pullFromSupabase();
       } else {
         currentUser = null; renderAccountStatus();
@@ -889,6 +956,73 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
         // if a session came back immediately, onAuthStateChange hides the gate
       }, function (e) { msg.textContent = "Registrierung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
     });
+    // OAuth (Google): a full top-level redirect to the provider and back, so
+    // it needs Site URL / Redirect URLs allowlisted for whatever origin the
+    // page is actually running on (see the Supabase checklist) — and it needs
+    // an environment that allows top-level navigation, which an embedded
+    // preview (like this Artifact pane) typically does not, so this is
+    // primarily for the real hosted deployment.
+    function startOAuth(provider) {
+      var msg = document.getElementById("authMsg");
+      msg.textContent = "Weiterleitung zu Google …";
+      sb.auth.signInWithOAuth({
+        provider: provider,
+        options: { redirectTo: window.location.origin + window.location.pathname }
+      }).then(function (res) {
+        if (res && res.error) msg.textContent = "Fehler: " + res.error.message;
+      }, function (e) { msg.textContent = "Anmeldung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
+    }
+    document.getElementById("authGoogleBtn").addEventListener("click", function () { haptic(8); startOAuth("google"); });
+    document.getElementById("authForgotBtn").addEventListener("click", function () { haptic(8); openForgotPasswordSheet(); });
+  }
+  // "Passwort vergessen?" — collects the e-mail in the stacked sheet (so it
+  // floats above the auth gate without disturbing it) and sends the reset
+  // link; sb.auth.onAuthStateChange above picks up PASSWORD_RECOVERY once the
+  // user comes back through that link.
+  function openForgotPasswordSheet() {
+    openSheet2(
+      '<div class="sheet-title">Passwort vergessen?</div>' +
+      '<p style="color:var(--fg-dim); font-size:0.85rem; margin:0 0 0.9rem;">Gib deine E-Mail-Adresse ein — wir schicken dir einen Link zum Zurücksetzen.</p>' +
+      '<div class="field"><label>E-Mail</label><input type="email" id="forgotEmail" placeholder="deine@email.de" autocomplete="email"></div>' +
+      '<button class="sheet-primary" id="forgotSendBtn">Link senden</button>' +
+      '<div class="auth-gate-msg" id="forgotMsg"></div>'
+    );
+    var prefill = document.getElementById("authEmail");
+    if (prefill && prefill.value) document.getElementById("forgotEmail").value = prefill.value.trim();
+    document.getElementById("forgotSendBtn").addEventListener("click", function () {
+      var msg = document.getElementById("forgotMsg");
+      var email = document.getElementById("forgotEmail").value.trim();
+      if (!email) { msg.textContent = "Bitte E-Mail-Adresse eingeben."; return; }
+      haptic(10);
+      msg.textContent = "Sende Link …";
+      sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname }).then(function (res) {
+        msg.textContent = (res && res.error) ? "Fehler: " + res.error.message : "Link gesendet — bitte E-Mails prüfen.";
+      }, function (e) { msg.textContent = "Nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
+    });
+  }
+  // After clicking the reset-password e-mail link, Supabase fires
+  // PASSWORD_RECOVERY with a short-lived session; this sheet lets the user
+  // set a brand-new password right away via sb.auth.updateUser, then treats
+  // them as signed in with their new password active.
+  function openPasswordRecoverySheet() {
+    openSheet2(
+      '<div class="sheet-title">Neues Passwort setzen</div>' +
+      '<div class="field"><label>Neues Passwort</label><input type="password" id="newPassword" placeholder="mind. 6 Zeichen" autocomplete="new-password"></div>' +
+      '<button class="sheet-primary" id="setNewPasswordBtn">Passwort speichern</button>' +
+      '<div class="auth-gate-msg" id="recoveryMsg"></div>'
+    );
+    document.getElementById("setNewPasswordBtn").addEventListener("click", function () {
+      var msg = document.getElementById("recoveryMsg");
+      var pw = document.getElementById("newPassword").value;
+      if (!pw || pw.length < 6) { msg.textContent = "Passwort braucht mindestens 6 Zeichen."; return; }
+      haptic(10);
+      msg.textContent = "Speichere …";
+      sb.auth.updateUser({ password: pw }).then(function (res) {
+        if (res && res.error) { msg.textContent = "Fehler: " + res.error.message; return; }
+        msg.textContent = "Passwort aktualisiert.";
+        setTimeout(function () { closeSheet2(); pullFromSupabase(); }, 600);
+      }, function (e) { msg.textContent = "Nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
+    });
   }
   // Account management lives in the Settings sheet once signed in — the
   // sign-in/sign-up form itself lives on the full-screen auth gate the app
@@ -896,14 +1030,26 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   // only ever needs to show "signed in" + sign-out. The else-branch is a
   // defensive fallback in case it's ever reached while signed out.
   function openAccountSheet() {
-    var html = '<div class="sheet-title">Account &amp; Sync</div>';
+    var avatarHtml = (currentUser && currentUser.avatarUrl)
+      ? '<img src="' + escapeHtml(currentUser.avatarUrl) + '" alt="" referrerpolicy="no-referrer">'
+      : DEFAULT_ACCOUNT_ICON;
+    var html = '<div class="sheet-title">Account</div>';
     if (currentUser) {
-      html += '<p style="color:var(--fg-dim); font-size:0.88rem;">Angemeldet als <strong style="color:var(--fg)">' + escapeHtml(currentUser.email || currentUser.id) + "</strong></p>" +
-        '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>';
+      html += '<div class="settings-profile-row" style="margin-bottom:0.9rem;">' +
+        '<div class="settings-avatar">' + avatarHtml + "</div>" +
+        '<div class="settings-profile-text"><div style="font-size:0.88rem;">Angemeldet als <strong style="color:var(--fg)">' + escapeHtml(currentUser.email || currentUser.id) + "</strong></div></div>" +
+      "</div>";
     } else {
-      html += '<p style="color:var(--fg-dim); font-size:0.88rem;">Nicht angemeldet.</p>';
+      html += '<p style="color:var(--fg-dim); font-size:0.88rem; margin-top:0;">Nicht angemeldet — Daten bleiben lokal auf diesem Gerät.</p>';
     }
+    html +=
+      '<button type="button" class="sheet-secondary" id="openSettingsFromAccount" style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">' +
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.8 7.8 0 0 0-1.7-1l-.4-2.4H9.9l-.4 2.4a7.8 7.8 0 0 0-1.7 1l-2.3-.9-2 3.4 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.1.8 1.7 1l.4 2.4h4.2l.4-2.4c.6-.2 1.2-.6 1.7-1l2.3.9 2-3.4-2-1.5z"/></svg>' +
+        "<span>Einstellungen</span>" +
+      "</button>";
+    if (currentUser) html += '<button class="sheet-secondary sheet-danger" id="signOutBtn" style="margin-top:0.5rem;">Abmelden</button>';
     openSheet(html);
+    document.getElementById("openSettingsFromAccount").addEventListener("click", function () { haptic(8); openSettingsSheet(); });
     if (currentUser) {
       document.getElementById("signOutBtn").addEventListener("click", function () {
         if (sb) sb.auth.signOut().then(function () {}, function () {});
@@ -1067,7 +1213,9 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div class="sheet-title">Einstellungen</div>' +
       '<div class="settings-profile-row" id="settingsProfileRow">' +
         '<div class="settings-avatar">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.8 4.2-6 7-6s5.8 2.2 7 6"/></svg>' +
+          ((currentUser && currentUser.avatarUrl)
+            ? '<img src="' + escapeHtml(currentUser.avatarUrl) + '" alt="" referrerpolicy="no-referrer">'
+            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.8 4.2-6 7-6s5.8 2.2 7 6"/></svg>') +
         "</div>" +
         '<div class="settings-profile-text"><div style="font-size:0.88rem;">' + accountLine + '</div><div class="link" id="openAccountFromSettings" style="margin-top:0.2rem;">Account &amp; Sync verwalten</div></div>' +
       "</div>" +
@@ -1151,7 +1299,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       });
     });
   }
-  document.getElementById("settingsBtn").addEventListener("click", openSettingsSheet);
+  document.getElementById("settingsBtn").addEventListener("click", openAccountSheet);
 
   // Load + normalize WITHOUT marking anything as a pending local change: this
   // runs on every app start, so touching syncMeta here would make a device
@@ -1227,6 +1375,43 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   function closeSheet() { sheetEl.classList.remove("open"); backdropEl.classList.remove("open"); }
   backdropEl.addEventListener("click", closeSheet);
 
+  // Second, stacked sheet — same behavior as the main one, used so the
+  // date-picker and password-reset flow can float above an already-open
+  // sheet (or the auth gate) instead of replacing its content.
+  var sheet2El = document.getElementById("sheet2");
+  var backdrop2El = document.getElementById("sheet2Backdrop");
+  var sheet2ContentEl = document.getElementById("sheet2Content");
+  function openSheet2(html) {
+    sheet2ContentEl.innerHTML = html;
+    sheet2El.classList.add("open");
+    backdrop2El.classList.add("open");
+  }
+  function closeSheet2() { sheet2El.classList.remove("open"); backdrop2El.classList.remove("open"); }
+  backdrop2El.addEventListener("click", closeSheet2);
+  var sheet2DragStartY = null, sheet2IsDragging = false;
+  sheet2El.addEventListener("touchstart", function (e) {
+    if (sheet2El.scrollTop > 0) { sheet2DragStartY = null; return; }
+    sheet2DragStartY = e.touches[0].clientY;
+    sheet2IsDragging = false;
+  }, { passive: true });
+  sheet2El.addEventListener("touchmove", function (e) {
+    if (sheet2DragStartY == null) return;
+    var dy = e.touches[0].clientY - sheet2DragStartY;
+    if (dy > 4) {
+      sheet2IsDragging = true;
+      sheet2El.style.transition = "none";
+      sheet2El.style.transform = "translateY(" + dy + "px)";
+    }
+  }, { passive: true });
+  sheet2El.addEventListener("touchend", function (e) {
+    if (sheet2DragStartY == null) return;
+    var dy = e.changedTouches[0].clientY - sheet2DragStartY;
+    sheet2El.style.transition = "";
+    sheet2El.style.transform = "";
+    if (sheet2IsDragging && dy > 90) closeSheet2();
+    sheet2DragStartY = null; sheet2IsDragging = false;
+  });
+
   // swipe-down-to-close: only engages when the sheet's own content is scrolled to the top,
   // so it never fights normal scrolling inside a long sheet.
   var sheetDragStartY = null, sheetIsDragging = false;
@@ -1259,6 +1444,107 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       opts += '<option value="' + c.id + '"' + (c.id === selected ? " selected" : "") + ">" + escapeHtml(c.name) + "</option>";
     });
     return opts;
+  }
+
+  // ---------- reusable iOS-style date-picker sheet ----------
+  // Replaces native <input type="date"> everywhere a sheet needs a date: a
+  // tappable field (dateFieldBtnHtml) that opens a month-calendar sheet
+  // (openDatePickerSheet) stacked above the current sheet via openSheet2/
+  // closeSheet2, so the parent form's other fields stay untouched underneath.
+  function formatDateFieldDisplay(dateStr) {
+    var d = new Date(dateStr + "T00:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
+    return d.charAt(0).toUpperCase() + d.slice(1);
+  }
+  function dateFieldBtnHtml(id, value, placeholder) {
+    var display = value ? formatDateFieldDisplay(value) : (placeholder || "Datum wählen");
+    return '<button type="button" class="date-field-btn' + (value ? "" : " placeholder") + '" id="' + id + '" data-date="' + (value || "") + '">' +
+      escapeHtml(display) +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M8 3v3.2M16 3v3.2"/></svg>' +
+      "</button>";
+  }
+  var dpSelected = null, dpMonthCursor = null, dpOnSelect = null, dpAllowClear = false;
+  function openDatePickerSheet(opts) {
+    opts = opts || {};
+    dpSelected = opts.value || null;
+    dpOnSelect = opts.onSelect || null;
+    dpAllowClear = !!opts.allowClear;
+    dpMonthCursor = startOfMonth(dpSelected ? new Date(dpSelected + "T00:00:00") : new Date());
+    renderDatePickerSheet();
+    sheet2El.classList.add("open");
+    backdrop2El.classList.add("open");
+  }
+  function renderDatePickerSheet() {
+    var label = dpMonthCursor.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+    label = label.charAt(0).toUpperCase() + label.slice(1);
+    var html =
+      '<div class="sheet-title">Datum wählen</div>' +
+      '<div class="month-head">' +
+        '<button type="button" class="month-nav" id="dpPrev" aria-label="Vorheriger Monat">‹</button>' +
+        '<div class="month-label">' + label + '</div>' +
+        '<button type="button" class="month-nav" id="dpNext" aria-label="Nächster Monat">›</button>' +
+      '</div>' +
+      '<div class="month-weekday-row"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>' +
+      '<div class="month-grid" id="dpGrid"></div>' +
+      '<button class="sheet-secondary" id="dpToday" style="margin-top:0.9rem;">Heute</button>' +
+      (dpAllowClear ? '<button class="sheet-secondary sheet-danger" id="dpClear" style="margin-top:0.5rem;">Datum entfernen</button>' : "");
+    sheet2ContentEl.innerHTML = html;
+
+    var first = dpMonthCursor;
+    var startWeekday = (first.getDay() + 6) % 7; // Monday = 0
+    var daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    var todayStr = dateStrOf(new Date());
+    var cells = "";
+    for (var i = 0; i < startWeekday; i++) cells += '<div class="month-cell empty"></div>';
+    for (var d = 1; d <= daysInMonth; d++) {
+      var ds = first.getFullYear() + "-" + pad2(first.getMonth() + 1) + "-" + pad2(d);
+      var cls = "month-cell" + (ds === todayStr ? " today" : "") + (ds === dpSelected ? " selected" : "");
+      cells += '<button type="button" class="' + cls + '" data-dp-date="' + ds + '"><span class="mc-num">' + d + "</span></button>";
+    }
+    document.getElementById("dpGrid").innerHTML = cells;
+    document.getElementById("dpGrid").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-dp-date]"); if (!b) return;
+      haptic(10);
+      var ds = b.getAttribute("data-dp-date");
+      dpSelected = ds;
+      closeSheet2();
+      if (dpOnSelect) dpOnSelect(ds);
+    });
+    document.getElementById("dpPrev").addEventListener("click", function () { haptic(8); dpMonthCursor = addMonths(dpMonthCursor, -1); renderDatePickerSheet(); });
+    document.getElementById("dpNext").addEventListener("click", function () { haptic(8); dpMonthCursor = addMonths(dpMonthCursor, 1); renderDatePickerSheet(); });
+    document.getElementById("dpToday").addEventListener("click", function () {
+      haptic(10);
+      var ds = dateStrOf(new Date());
+      dpSelected = ds;
+      closeSheet2();
+      if (dpOnSelect) dpOnSelect(ds);
+    });
+    if (dpAllowClear) {
+      document.getElementById("dpClear").addEventListener("click", function () {
+        haptic(10);
+        dpSelected = null;
+        closeSheet2();
+        if (dpOnSelect) dpOnSelect(null);
+      });
+    }
+  }
+  function wireDateField(id, opts) {
+    opts = opts || {};
+    var btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      haptic(8);
+      openDatePickerSheet({
+        value: btn.getAttribute("data-date") || null,
+        allowClear: !!opts.allowClear,
+        onSelect: function (ds) {
+          btn.setAttribute("data-date", ds || "");
+          btn.innerHTML = escapeHtml(ds ? formatDateFieldDisplay(ds) : (opts.placeholder || "Datum wählen")) +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M8 3v3.2M16 3v3.2"/></svg>';
+          btn.classList.toggle("placeholder", !ds);
+          if (opts.onChange) opts.onChange(ds);
+        }
+      });
+    });
   }
 
   // ---------- reminder field (Aufgaben + Prüfungen sheets) ----------
@@ -2148,7 +2434,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div class="sheet-title">Neue Aufgabe</div>' +
       '<div class="field"><label>Was ist zu tun?</label><input type="text" id="taskText" placeholder="Aufgabe eingeben"></div>' +
       '<div class="field"><label>Modul (optional)</label><select id="taskCourse">' + courseOptionsHtml(null) + "</select></div>" +
-      '<div class="field"><label>Fällig (optional)</label><input type="date" id="taskDue"></div>' +
+      '<div class="field"><label>Fällig (optional)</label>' + dateFieldBtnHtml("taskDue", null, "Datum wählen") + "</div>" +
       reminderFieldHtml("taskReminder", "none", "", false) +
       '<div class="field"><label>Priorität</label><div class="seg-field" id="taskPriority">' +
       '<button type="button" data-p="low">Niedrig</button><button type="button" data-p="normal" class="active">Normal</button><button type="button" data-p="high">Hoch</button></div></div>' +
@@ -2163,14 +2449,13 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
     });
     wireReminderField("taskReminder");
-    var dueInput = document.getElementById("taskDue");
     var reminderWrap = document.getElementById("taskReminder-wrap");
-    dueInput.addEventListener("change", function () { reminderWrap.hidden = !this.value; });
+    wireDateField("taskDue", { allowClear: true, placeholder: "Datum wählen", onChange: function (ds) { reminderWrap.hidden = !ds; } });
     document.getElementById("saveTaskBtn").addEventListener("click", function () {
       var text = document.getElementById("taskText").value.trim();
       if (!text) return;
       haptic(10);
-      var dueVal = dueInput.value || null;
+      var dueVal = document.getElementById("taskDue").getAttribute("data-date") || null;
       state.tasks.push(touch({
         id: uid(), text: text,
         courseId: document.getElementById("taskCourse").value || null,
@@ -2189,7 +2474,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div class="sheet-title">Aufgabe bearbeiten</div>' +
       '<div class="field"><label>Was ist zu tun?</label><input type="text" id="editTaskText" value="' + escapeHtml(t.text) + '"></div>' +
       '<div class="field"><label>Modul (optional)</label><select id="editTaskCourse">' + courseOptionsHtml(t.courseId) + "</select></div>" +
-      '<div class="field"><label>Fällig (optional)</label><input type="date" id="editTaskDue" value="' + (t.due || "") + '"></div>' +
+      '<div class="field"><label>Fällig (optional)</label>' + dateFieldBtnHtml("editTaskDue", t.due || null, "Datum wählen") + "</div>" +
       reminderFieldHtml("editTaskReminder", t.reminder ? t.reminder.type : "none", t.reminder ? t.reminder.customAt : "", !!t.due) +
       '<div class="field"><label>Priorität</label><div class="seg-field" id="editTaskPriority">' +
       ["low", "normal", "high"].map(function (p) {
@@ -2207,15 +2492,14 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
     });
     wireReminderField("editTaskReminder");
-    var editDueInput = document.getElementById("editTaskDue");
     var editReminderWrap = document.getElementById("editTaskReminder-wrap");
-    editDueInput.addEventListener("change", function () { editReminderWrap.hidden = !this.value; });
+    wireDateField("editTaskDue", { allowClear: true, placeholder: "Datum wählen", onChange: function (ds) { editReminderWrap.hidden = !ds; } });
     document.getElementById("saveEditTaskBtn").addEventListener("click", function () {
       var newText = document.getElementById("editTaskText").value.trim();
       haptic(10);
       t.text = newText || t.text;
       t.courseId = document.getElementById("editTaskCourse").value || null;
-      t.due = editDueInput.value || null;
+      t.due = document.getElementById("editTaskDue").getAttribute("data-date") || null;
       t.priority = priority;
       t.reminder = readReminderFromField("editTaskReminder", t.due);
       t.reminderFired = false;
@@ -2306,7 +2590,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div class="sheet-title">Neue Prüfung / Abgabe</div>' +
       '<div class="field"><label>Titel</label><input type="text" id="examTitle" placeholder="z. B. Klausur Statistik"></div>' +
       '<div class="field"><label>Art</label><div class="seg-field" id="examType"><button type="button" data-t="exam" class="active">Prüfung</button><button type="button" data-t="submission">Abgabe</button></div></div>' +
-      '<div class="field"><label>Datum</label><input type="date" id="examDate"></div>' +
+      '<div class="field"><label>Datum</label>' + dateFieldBtnHtml("examDate", null, "Datum wählen") + "</div>" +
       reminderFieldHtml("examReminder", "none", "", false) +
       '<div class="field"><label>Modul (optional)</label><select id="examCourse">' + courseOptionsHtml(null) + "</select></div>" +
       '<button class="sheet-primary" id="saveExamBtn">Hinzufügen</button>'
@@ -2320,12 +2604,11 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
     });
     wireReminderField("examReminder");
-    var examDateInput = document.getElementById("examDate");
     var examReminderWrap = document.getElementById("examReminder-wrap");
-    examDateInput.addEventListener("change", function () { examReminderWrap.hidden = !this.value; });
+    wireDateField("examDate", { allowClear: false, placeholder: "Datum wählen", onChange: function (ds) { examReminderWrap.hidden = !ds; } });
     document.getElementById("saveExamBtn").addEventListener("click", function () {
       var title = document.getElementById("examTitle").value.trim();
-      var date = examDateInput.value;
+      var date = document.getElementById("examDate").getAttribute("data-date") || "";
       if (!title || !date) return;
       haptic(10);
       state.exams.push(touch({
@@ -2345,7 +2628,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       '<div class="field"><label>Art</label><div class="seg-field" id="editExamType">' +
       '<button type="button" data-t="exam" class="' + (ex.type === "exam" ? "active" : "") + '">Prüfung</button>' +
       '<button type="button" data-t="submission" class="' + (ex.type === "submission" ? "active" : "") + '">Abgabe</button></div></div>' +
-      '<div class="field"><label>Datum</label><input type="date" id="editExamDate" value="' + ex.date + '"></div>' +
+      '<div class="field"><label>Datum</label>' + dateFieldBtnHtml("editExamDate", ex.date || null, "Datum wählen") + "</div>" +
       reminderFieldHtml("editExamReminder", ex.reminder ? ex.reminder.type : "none", ex.reminder ? ex.reminder.customAt : "", !!ex.date) +
       '<div class="field"><label>Modul (optional)</label><select id="editExamCourse">' + courseOptionsHtml(ex.courseId) + "</select></div>" +
       '<button class="sheet-primary" id="saveEditExamBtn">Speichern</button>' +
@@ -2360,12 +2643,11 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
     });
     wireReminderField("editExamReminder");
-    var editExamDateInput = document.getElementById("editExamDate");
     var editExamReminderWrap = document.getElementById("editExamReminder-wrap");
-    editExamDateInput.addEventListener("change", function () { editExamReminderWrap.hidden = !this.value; });
+    wireDateField("editExamDate", { allowClear: false, placeholder: "Datum wählen", onChange: function (ds) { editExamReminderWrap.hidden = !ds; } });
     document.getElementById("saveEditExamBtn").addEventListener("click", function () {
       var title = document.getElementById("editExamTitle").value.trim();
-      var date = editExamDateInput.value;
+      var date = document.getElementById("editExamDate").getAttribute("data-date") || "";
       if (!title || !date) return;
       haptic(10);
       ex.title = title; ex.type = type; ex.date = date;
