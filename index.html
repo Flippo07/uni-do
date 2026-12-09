@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>index</title>
+<title>Uni Do</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 /* Layout: tab-app shell (header + 4 full-height views + liquid-glass bottom bar).
@@ -240,7 +240,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 .timeline { position: relative; background: var(--card); border-radius: 14px; padding: 0.5rem 0; }
 .hour-row { position: relative; height: 58px; padding-left: 3.3rem; border-top: 1px solid var(--separator); }
 .hour-row:first-child { border-top: none; }
-.hour-label { position: absolute; left: 0.7rem; top: -0.5rem; font-size: 0.68rem; color: var(--fg-faint); }
+.hour-label { position: absolute; left: 0.65rem; top: 0.25rem; font-size: 0.68rem; line-height: 1; color: var(--fg-faint); font-variant-numeric: tabular-nums; } /* just below its hour line, never cut by it */
 .now-line { position: absolute; left: 3.3rem; right: 0.6rem; height: 2px; background: var(--red); z-index: 3; }
 .now-line::before { content:""; position:absolute; left:-5px; top:-4px; width:10px; height:10px; border-radius:50%; background: var(--red); }
 .event-block {
@@ -318,6 +318,26 @@ button.week-col-header:active { background: var(--fill); }
 .sched-anim-next { animation: schedInNext .22s cubic-bezier(.32,.72,0,1); }
 .sched-anim-prev { animation: schedInPrev .22s cubic-bezier(.32,.72,0,1); }
 @media (prefers-reduced-motion: reduce) { .sched-anim-next, .sched-anim-prev { animation: none; } }
+.plan-fade {
+  /* fixed to the screen bottom, below the tab bar (z 20) and FAB (z 21), above the scrolling plan; never catches touches */
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 19; pointer-events: none;
+  height: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+}
+.plan-fade > i { position: absolute; inset: 0; display: block; }
+/* stacked layers: each blurs a bit more and covers a lower band → blur grows towards the bottom edge */
+.plan-fade > i:nth-child(1) { -webkit-backdrop-filter: blur(0.5px); backdrop-filter: blur(0.5px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 36%, transparent 54%); mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 36%, transparent 54%); }
+.plan-fade > i:nth-child(2) { -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 18%, #000 36%, #000 54%, transparent 72%); mask-image: linear-gradient(to bottom, transparent 18%, #000 36%, #000 54%, transparent 72%); }
+.plan-fade > i:nth-child(3) { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 36%, #000 54%, #000 72%, transparent 90%); mask-image: linear-gradient(to bottom, transparent 36%, #000 54%, #000 72%, transparent 90%); }
+.plan-fade > i:nth-child(4) { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 54%, #000 72%, #000 100%); mask-image: linear-gradient(to bottom, transparent 54%, #000 72%, #000 100%); }
+.plan-fade > i:nth-child(5) { -webkit-backdrop-filter: blur(11px); backdrop-filter: blur(11px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 72%, #000 92%); mask-image: linear-gradient(to bottom, transparent 72%, #000 92%); }
+/* gentle tint towards the background colour */
+.plan-fade::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--bg) 28%, transparent) 45%, color-mix(in srgb, var(--bg) 62%, transparent) 80%, color-mix(in srgb, var(--bg) 78%, transparent) 100%); }
 .sched-links { display: flex; gap: 0.3rem 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
 .course-mgmt-link { background: none; border: none; color: var(--blue); font-size: 0.85rem; font-weight: 500; cursor: pointer; padding: 0.3rem; }
 
@@ -667,6 +687,8 @@ button.week-col-header:active { background: var(--fill); }
         <button class="course-mgmt-link" id="importScheduleBtn">Stundenplan importieren</button>
         <button class="course-mgmt-link" id="courseMgmtBtn">Module &amp; Kurse verwalten</button>
       </div>
+      <!-- progressive blur towards the tab bar (only exists while the Plan view is shown) -->
+      <div class="plan-fade" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     </section>
 
     <section class="view" id="view-tasks">
@@ -724,7 +746,7 @@ button.week-col-header:active { background: var(--fill); }
       <canvas id="gameCanvas"></canvas>
       <div class="game-msg" id="gameMsg">
         <h3 id="gameMsgTitle">Deadline Dash</h3>
-        <p id="gameMsgText">Fang erledigte Aufgaben ✓ mit deinem Doktorhut und weich den roten Deadlines aus. Steuerung: Finger ziehen oder ← →.</p>
+        <p id="gameMsgText">Fang erledigte Aufgaben ✓ mit dem Uni-Do-Logo und weich den roten Deadlines aus. Steuerung: Finger ziehen oder ← →.</p>
         <button type="button" class="sheet-primary" id="gameStartBtn">Los geht’s</button>
       </div>
     </div>
@@ -1439,7 +1461,7 @@ button.week-col-header:active { background: var(--fill); }
       '<button class="sheet-secondary sheet-danger" id="deleteAllBtn" style="margin-top:0.9rem;">Alle Daten löschen</button>' +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.1<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.42<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2131,10 +2153,12 @@ button.week-col-header:active { background: var(--fill); }
     var html = "";
     for (var h = HOUR_START; h < HOUR_END; h++) html += '<div class="hour-row"><span class="hour-label">' + h + ":00</span></div>";
     tl.innerHTML = html;
+    // hour rows start below the timeline's top padding → blocks and the now-line use the same offset
+    var padTop = parseFloat(getComputedStyle(tl).paddingTop) || 0;
 
     scheduleOn(schedDate).forEach(function (it) {
       var c = courseById(it.courseId);
-      var top = (toMinutes(it.start) - HOUR_START * 60) / 60 * HOUR_PX;
+      var top = padTop + (toMinutes(it.start) - HOUR_START * 60) / 60 * HOUR_PX;
       var height = Math.max(30, (toMinutes(it.end) - toMinutes(it.start)) / 60 * HOUR_PX - 3);
       var block = document.createElement("div");
       block.className = "event-block";
@@ -2151,7 +2175,7 @@ button.week-col-header:active { background: var(--fill); }
       if (mins >= HOUR_START * 60 && mins <= HOUR_END * 60) {
         var line = document.createElement("div");
         line.className = "now-line";
-        line.style.top = ((mins - HOUR_START * 60) / 60 * HOUR_PX) + "px";
+        line.style.top = (padTop + (mins - HOUR_START * 60) / 60 * HOUR_PX) + "px";
         tl.appendChild(line);
       }
     }
@@ -3597,8 +3621,8 @@ button.week-col-header:active { background: var(--fill); }
 
   // ======================================================================
   // 🎓 Verstecktes Mini-Game „Deadline Dash“
-  // Öffnen: 5× schnell auf das Uni-Do-Logo oben links tippen
-  //         (oder 5× auf „Entwickelt von Flippo“ in den Einstellungen).
+  // Öffnen: 3× schnell (innerhalb von 2,5 s) auf das Uni-Do-Logo oben links tippen
+  //         (oder 3× auf „Entwickelt von Flippo“ in den Einstellungen).
   // ======================================================================
   var GAME_HI_KEY = "unido_game_hi_v1";
   var game = null;
@@ -3608,7 +3632,7 @@ button.week-col-header:active { background: var(--fill); }
       var now = Date.now();
       taps = taps.filter(function (t) { return now - t < 2500; });
       taps.push(now);
-      if (taps.length >= 5) { taps = []; onUnlock(); }
+      if (taps.length >= 3) { taps = []; onUnlock(); }
     };
   }
   function gameHi() { try { return +(localStorage.getItem(GAME_HI_KEY) || 0); } catch (e) { return 0; } }
@@ -3618,7 +3642,7 @@ button.week-col-header:active { background: var(--fill); }
     ov.hidden = false;
     if (!game) initGame();
     game.resize();
-    game.showMsg("Deadline Dash", "Fang erledigte Aufgaben ✓ (+1) und Bestnoten A (+5) mit deinem Doktorhut – aber weich den roten Deadlines aus! 3 Leben. Steuerung: Finger ziehen oder ← →." + (gameHi() ? "\nRekord: " + gameHi() : ""), "Los geht’s");
+    game.showMsg("Deadline Dash", "Fang erledigte Aufgaben ✓ (+1) und Bestnoten A (+5) mit dem Uni-Do-Logo – aber weich den roten Deadlines aus! 3 Leben. Steuerung: Finger ziehen oder ← →." + (gameHi() ? "\nRekord: " + gameHi() : ""), "Los geht’s");
     game.drawIdle();
   }
   function closeGame() {
@@ -3628,7 +3652,16 @@ button.week-col-header:active { background: var(--fill); }
   function initGame() {
     var wrap = document.getElementById("gameWrap"), cv = document.getElementById("gameCanvas"), cx = cv.getContext("2d");
     var W = 300, H = 500, dpr = 1, raf = 0, running = false, lastT = 0;
-    var player = { x: 150, w: 58, h: 26, target: 150 };
+    // player = the Uni-Do logo (same paths as header/auth gate, 48×48 viewBox), drawn at LOGO_S scale
+    var LOGO_S = 1.3;
+    var LOGO = window.Path2D ? {
+      cap: new Path2D("M24 6L4 15l20 9 20-9-20-9z"),
+      brim: new Path2D("M12 21v9c0 3 5.4 6 12 6s12-3 12-6v-9"),
+      check: new Path2D("M34.3 32.2l2.6 2.6 5-5.2")
+    } : null;
+    var player = { x: 150, w: 40 * LOGO_S, target: 150 }; // w = width of the cap (4…44 in the viewBox)
+    // vertical position: well above the bottom edge, so thumb, home indicator & co. don't get in the way
+    function playerY() { return H - Math.round(Math.max(96, H * 0.14)); }
     var items = [], score = 0, lives = 3, spawnIn = 0, elapsed = 0, flash = 0, keys = {};
     function col(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888"; }
     function resize() {
@@ -3663,12 +3696,23 @@ button.week-col-header:active { background: var(--fill); }
       items.push({ kind: kind, x: size / 2 + Math.random() * (W - size), y: -size, s: size, vy: (120 + Math.random() * 60) * Math.min(lvl, 3.2), rot: Math.random() * 6 });
     }
     function rrect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
-    function drawCap(x, y) {
-      var fg = col("--fg");
-      cx.fillStyle = fg; cx.strokeStyle = fg; cx.lineWidth = 2.6; cx.lineCap = "round";
-      cx.beginPath(); cx.moveTo(x, y - 12); cx.lineTo(x - 29, y - 1); cx.lineTo(x, y + 10); cx.lineTo(x + 29, y - 1); cx.closePath(); cx.fill();
-      cx.beginPath(); cx.moveTo(x - 16, y + 4); cx.lineTo(x - 16, y + 13); cx.quadraticCurveTo(x, y + 21, x + 16, y + 13); cx.lineTo(x + 16, y + 4); cx.stroke();
-      cx.beginPath(); cx.moveTo(x + 22, y + 1); cx.lineTo(x + 22, y + 15); cx.stroke();
+    // (x, y) = centre of the logo; the cap's centre (24 in the viewBox) sits exactly on player.x
+    function drawLogo(x, y) {
+      var fg = col("--fg"), bg = col("--card");
+      cx.save();
+      cx.translate(x - 24 * LOGO_S, y - 23.5 * LOGO_S);
+      cx.scale(LOGO_S, LOGO_S);
+      cx.fillStyle = fg; cx.strokeStyle = fg; cx.lineCap = "round"; cx.lineJoin = "round";
+      if (LOGO) {
+        cx.fill(LOGO.cap);
+        cx.lineWidth = 2.6; cx.stroke(LOGO.brim);
+        // check circle: filled with the game background → clean cut-out where it overlaps the brim
+        cx.beginPath(); cx.arc(38, 32, 9, 0, Math.PI * 2); cx.fillStyle = bg; cx.fill(); cx.lineWidth = 2.4; cx.stroke();
+        cx.stroke(LOGO.check);
+      } else { // very old browsers without Path2D: simple diamond
+        cx.beginPath(); cx.moveTo(24, 6); cx.lineTo(4, 15); cx.lineTo(24, 24); cx.lineTo(44, 15); cx.closePath(); cx.fill();
+      }
+      cx.restore();
     }
     function drawItem(it) {
       var x = it.x, y = it.y, r = it.s / 2;
@@ -3693,8 +3737,10 @@ button.week-col-header:active { background: var(--fill); }
       if (flash > 0) { cx.fillStyle = "rgba(255,69,58," + (flash * 0.25).toFixed(3) + ")"; cx.fillRect(0, 0, W, H); }
       cx.fillStyle = col("--fg-faint"); cx.font = "600 12px -apple-system, system-ui, sans-serif"; cx.textAlign = "left"; cx.textBaseline = "top";
       cx.globalAlpha = 0.5; cx.fillText("Semester-Level " + (1 + Math.floor(elapsed / 20)), 12, 10); cx.globalAlpha = 1;
-      items.forEach(drawItem);
-      drawCap(player.x, H - 30);
+      items.forEach(function (it) {
+        if (it.missed) { cx.globalAlpha = 0.3; drawItem(it); cx.globalAlpha = 1; } else drawItem(it);
+      });
+      drawLogo(player.x, playerY());
     }
     function drawIdle() { items = []; draw(); }
     function loop(t) {
@@ -3707,10 +3753,13 @@ button.week-col-header:active { background: var(--fill); }
       player.x += (player.target - player.x) * Math.min(1, dt * 18);
       spawnIn -= dt;
       if (spawnIn <= 0) { spawn(); spawnIn = Math.max(0.28, 0.85 - elapsed / 90) * (0.7 + Math.random() * 0.6); }
-      var py = H - 30;
+      var py = playerY();
+      // the logo's cap spans ≈ py−23 … py+1, the brim/check circle reach ≈ py+23
+      var hitTop = py - 20, hitBottom = py + 10;
       items = items.filter(function (it) {
         it.y += it.vy * dt; it.rot += dt * 3;
-        var hit = it.y + it.s / 2 >= py - 12 && it.y - it.s / 2 <= py + 14 && Math.abs(it.x - player.x) <= player.w / 2 + it.s / 2 - 6;
+        if (!it.missed && it.y - it.s / 2 > hitBottom + 8) it.missed = true; // passed the player → can no longer score or hurt
+        var hit = !it.missed && it.y + it.s / 2 >= hitTop && it.y - it.s / 2 <= hitBottom && Math.abs(it.x - player.x) <= player.w / 2 + it.s / 2 - 8;
         if (hit) {
           if (it.kind === "good") { score += 1; haptic(6); }
           else if (it.kind === "star") { score += 5; haptic([8, 30, 8]); }
@@ -3718,7 +3767,7 @@ button.week-col-header:active { background: var(--fill); }
           stats();
           return false;
         }
-        return it.y - it.s < H;
+        return it.y - it.s / 2 < H; // missed items fade and fall out of the bottom
       });
       draw();
       if (lives <= 0) {
