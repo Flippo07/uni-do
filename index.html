@@ -19,6 +19,7 @@
   --glass-edge: rgba(255,255,255,0.09);
   --blue: #0a84ff; --red: #ff453a; --orange: #ff9f0a;
   --green: #32d74b; --purple: #bf5af2; --teal: #5ac8e8; --gray: #8e8e93;
+  --pink: #ff375f; --indigo: #5e5ce6; --amber: #ffd60a; --mint: #63e6e2; --brown: #ac8e68;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
@@ -29,6 +30,7 @@
     --glass: rgba(255,255,255,0.62); --glass-edge: rgba(0,0,0,0.06);
     --blue: #007aff; --red: #ff3b30; --orange: #ff9500;
     --green: #34c759; --purple: #af52de; --teal: #32ade6; --gray: #8e8e93;
+    --pink: #ff2d55; --indigo: #5856d6; --amber: #e0a100; --mint: #00b8b0; --brown: #a2845e;
     color-scheme: light;
   }
 }
@@ -39,6 +41,7 @@
   --glass: rgba(255,255,255,0.62); --glass-edge: rgba(0,0,0,0.06);
   --blue: #007aff; --red: #ff3b30; --orange: #ff9500;
   --green: #34c759; --purple: #af52de; --teal: #32ade6; --gray: #8e8e93;
+  --pink: #ff2d55; --indigo: #5856d6; --amber: #e0a100; --mint: #00b8b0; --brown: #a2845e;
   color-scheme: light;
 }
 
@@ -409,6 +412,38 @@ button.week-col-header:active { background: var(--fill); }
 .swatches { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
 .swatch.active { border-color: var(--fg); }
+.swatch { box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
+/* colour picker: palette + own colour (system picker + hex field) */
+.cpick .swatches { gap: 0.45rem; }
+.cpick-custom { display: flex; align-items: center; gap: 0.55rem; margin-top: 0.6rem; padding: 0.4rem 0.5rem 0.4rem 0.4rem; border-radius: 12px; border: 1.5px solid var(--separator); background: var(--fill); }
+.cpick-custom.active { border-color: var(--fg); }
+.cpick-native { position: relative; width: 32px; height: 32px; border-radius: 50%; flex: none; cursor: pointer; overflow: hidden; border: 3px solid transparent;
+  background-image: linear-gradient(var(--cp, #2563eb), var(--cp, #2563eb)), conic-gradient(#ff3b30, #ff9500, #ffcc00, #34c759, #32ade6, #5856d6, #af52de, #ff3b30);
+  background-origin: border-box; background-clip: padding-box, border-box; }
+.cpick-native input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: none; padding: 0; }
+.cpick-label { font-size: 0.84rem; color: var(--fg-dim); flex: none; }
+.cpick-hex { flex: 1; min-width: 0; width: 100%; background: var(--card); border: 1px solid var(--separator); border-radius: 9px; padding: 0.45rem 0.6rem; color: var(--fg);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.86rem; text-transform: lowercase; }
+.cpick-hex.invalid { border-color: var(--red); }
+.cpick-err { font-size: 0.76rem; color: var(--red); margin-top: 0.35rem; min-height: 0; }
+.cpick-err:empty { display: none; }
+.dot, .mdot, .focus-course-dot { box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.15); }
+/* Module & Kurse */
+.mod-list { background: var(--card-2); border: 1px solid var(--separator); border-radius: 14px; overflow: hidden; margin-bottom: 1.1rem; }
+.mod-item { display: flex; align-items: center; gap: 0.35rem; border-top: 1px solid var(--separator); padding-right: 0.3rem; }
+.mod-item:first-child { border-top: none; }
+.mod-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.3rem 0.7rem 0.8rem; background: none; border: none; color: var(--fg); text-align: left; cursor: pointer; }
+.mod-open:active { opacity: 0.6; }
+.mod-sw { width: 26px; height: 26px; border-radius: 8px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
+.mod-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.mod-txt strong { font-size: 0.93rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mod-txt small { font-size: 0.76rem; color: var(--fg-dim); }
+.mod-chev { color: var(--fg-faint); font-size: 1.2rem; flex: none; }
+.mod-preview { display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.8rem; border-radius: 12px; margin-bottom: 1rem;
+  background: color-mix(in srgb, var(--c, var(--blue)) 16%, var(--card)); border-left: 3px solid var(--c, var(--blue)); }
+.mod-preview strong { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mod-preview small { display: block; font-size: 0.76rem; color: var(--fg-dim); font-weight: 400; }
+.mod-usage { font-size: 0.8rem; color: var(--fg-dim); margin: -0.2rem 0 0.9rem; line-height: 1.45; }
 .course-chip-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0; border-top: 1px solid var(--separator); }
 .course-chip-row:first-child { border-top: none; }
 .course-chip-row .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
@@ -870,7 +905,25 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   "use strict";
   var STORAGE_KEY = "unido_state_v1";
   var SYNC_META_KEY = "unido_sync_meta_v1";
-  var PALETTE = ["blue", "red", "orange", "green", "purple", "teal"];
+  // module colours: palette names (theme-aware CSS tokens) or an own colour "#rrggbb"
+  var PALETTE = ["blue", "red", "orange", "green", "purple", "teal", "pink", "indigo", "amber", "mint", "brown", "gray"];
+  var COLOR_NAMES_DE = { blue: "Blau", red: "Rot", orange: "Orange", green: "Grün", purple: "Lila", teal: "Türkis", pink: "Pink", indigo: "Indigo", amber: "Gelb", mint: "Mint", brown: "Braun", gray: "Grau" };
+  var HEX_RE = /^#[0-9a-fA-F]{6}$/;
+  // the ONE place that turns a stored colour into CSS — invalid/unknown values (e.g. from a broken sync) fall back to blue
+  function colorCss(col) {
+    if (typeof col === "string") {
+      if (HEX_RE.test(col)) return col.toLowerCase();
+      if (PALETTE.indexOf(col) !== -1) return "var(--" + col + ")";
+    }
+    return "var(--blue)";
+  }
+  function normalizeHex(v) {
+    v = String(v || "").trim().toLowerCase();
+    if (v && v.charAt(0) !== "#") v = "#" + v;
+    if (/^#[0-9a-f]{3}$/.test(v)) v = "#" + v.charAt(1) + v.charAt(1) + v.charAt(2) + v.charAt(2) + v.charAt(3) + v.charAt(3);
+    return HEX_RE.test(v) ? v : null;
+  }
+  function nextAutoColor() { return PALETTE[state.courses.length % (PALETTE.length - 1)]; } // never auto-picks grey
   var DAY_NAMES = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
   var DAY_NAMES_LONG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
   var DAY_ALIASES = { mo:0, montag:0, di:1, dienstag:1, mi:2, mittwoch:2, do:3, donnerstag:3, fr:4, freitag:4, sa:5, samstag:5, so:6, sonntag:6 };
@@ -1616,7 +1669,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<button class="sheet-secondary sheet-danger" id="deleteAllBtn" style="margin-top:0.9rem;">Alle Daten löschen</button>' +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.44<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.45<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -1827,13 +1880,75 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     sheetDragStartY = null; sheetIsDragging = false;
   });
 
+  // ---- Farbauswahl: 12 Farben + eigene Farbe (Systemfarbwähler + Hex-Feld) ----
+  function colorPickerHtml(id, value) {
+    if (!(PALETTE.indexOf(value) !== -1 || HEX_RE.test(value || ""))) value = PALETTE[0];
+    var isHex = HEX_RE.test(value), hex = isHex ? value.toLowerCase() : "#2563eb";
+    return '<div class="cpick" id="' + id + '" data-value="' + escapeHtml(value) + '">' +
+      '<div class="swatches">' + PALETTE.map(function (pc) {
+        return '<button type="button" class="swatch' + (pc === value ? " active" : "") + '" data-color="' + pc + '" style="background:var(--' + pc + ')" title="' + COLOR_NAMES_DE[pc] + '" aria-label="' + COLOR_NAMES_DE[pc] + '"></button>';
+      }).join("") + "</div>" +
+      '<div class="cpick-custom' + (isHex ? " active" : "") + '">' +
+        '<label class="cpick-native" style="--cp:' + hex + '" title="Eigene Farbe wählen"><input type="color" id="' + id + '-native" value="' + hex + '" aria-label="Eigene Farbe wählen"></label>' +
+        '<span class="cpick-label">Eigene Farbe</span>' +
+        '<input type="text" class="cpick-hex" id="' + id + '-hex" value="' + (isHex ? hex : "") + '" placeholder="#2563eb" maxlength="7" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Farbcode (Hex)">' +
+      "</div>" +
+      '<div class="cpick-err" id="' + id + '-err"></div></div>';
+  }
+  // true (and shows the hint) when the hex field holds something that is not a colour
+  function colorPickerInvalid(id) {
+    var hexIn = document.getElementById(id + "-hex"); if (!hexIn) return false;
+    var raw = hexIn.value.trim();
+    if (!raw || normalizeHex(raw)) return false;
+    hexIn.classList.add("invalid");
+    document.getElementById(id + "-err").textContent = "Ungültiger Farbcode – bitte im Format #RRGGBB, z. B. #2563eb.";
+    hexIn.focus();
+    return true;
+  }
+  function pickedColor(id) { var el = document.getElementById(id); return (el && el.getAttribute("data-value")) || PALETTE[0]; }
+  function wireColorPicker(id, onChange) {
+    var root = document.getElementById(id); if (!root) return;
+    var native = document.getElementById(id + "-native"), hexIn = document.getElementById(id + "-hex"), err = document.getElementById(id + "-err");
+    var custom = root.querySelector(".cpick-custom"), nativeLabel = root.querySelector(".cpick-native");
+    function setValue(v) {
+      root.setAttribute("data-value", v);
+      var isHex = HEX_RE.test(v);
+      root.querySelectorAll(".swatch").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-color") === v); });
+      custom.classList.toggle("active", isHex);
+      if (isHex) nativeLabel.style.setProperty("--cp", v);
+      if (onChange) onChange(v);
+    }
+    root.querySelector(".swatches").addEventListener("click", function (e) {
+      var sw = e.target.closest(".swatch"); if (!sw) return;
+      err.textContent = ""; hexIn.classList.remove("invalid");
+      setValue(sw.getAttribute("data-color"));
+    });
+    native.addEventListener("input", function () {
+      var v = normalizeHex(native.value); if (!v) return;
+      hexIn.value = v; err.textContent = ""; hexIn.classList.remove("invalid");
+      setValue(v);
+    });
+    hexIn.addEventListener("input", function () {
+      var raw = hexIn.value.trim(), v = normalizeHex(raw);
+      if (v) { err.textContent = ""; hexIn.classList.remove("invalid"); native.value = v; setValue(v); return; }
+      var bad = raw && (/[^#0-9a-fA-F]/.test(raw) || raw.replace("#", "").length > 6 || (raw.replace("#", "").length === 6));
+      hexIn.classList.toggle("invalid", !!bad);
+      err.textContent = bad ? "Ungültiger Farbcode – bitte im Format #RRGGBB, z. B. #2563eb." : "";
+    });
+    hexIn.addEventListener("blur", function () {
+      var raw = hexIn.value.trim(), v = normalizeHex(raw);
+      if (v) { hexIn.value = v; return; }
+      if (raw) { hexIn.classList.add("invalid"); err.textContent = "Ungültiger Farbcode – bitte im Format #RRGGBB, z. B. #2563eb."; }
+    });
+  }
+
   // ---- Modul-Auswahl als antippbare Kästchen (+ neues Modul direkt anlegen) ----
   // Used in: neue Vorlesung (required) and Aufgaben/Prüfungen erstellen + bearbeiten (optional).
   function moduleBoxesHtml(selected) {
     if (!state.courses.length) return '<div class="mod-empty">Noch keine Module – leg unten eins an.</div>';
     return state.courses.map(function (c) {
       return '<button type="button" data-mod="' + c.id + '" class="' + (c.id === selected ? "active" : "") + '" title="' + escapeHtml(c.name) + '">' +
-        '<span class="dot" style="background:var(--' + c.color + ')"></span><span class="mname">' + escapeHtml(c.name) + "</span></button>";
+        '<span class="dot" style="background:' + colorCss(c.color) + '"></span><span class="mname">' + escapeHtml(c.name) + "</span></button>";
     }).join("");
   }
   function modulePickerHtml(id, selected, optional) {
@@ -1843,9 +1958,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<button type="button" class="add-course-inline" data-mod-add>+ Neues Modul</button>' +
       '<div class="mod-new" id="' + id + '-new" hidden>' +
         '<input type="text" id="' + id + '-newName" placeholder="Modulname, z. B. Statistik" autocomplete="off">' +
-        '<div class="swatches" id="' + id + '-newSw">' + PALETTE.map(function (pc, i) {
-          return '<button type="button" class="swatch' + (i === 0 ? " active" : "") + '" data-color="' + pc + '" style="background:var(--' + pc + ')"></button>';
-        }).join("") + "</div>" +
+        colorPickerHtml(id + "-newColor", nextAutoColor()) +
         '<div class="mod-new-actions"><button type="button" class="sheet-secondary" data-mod-cancel>Abbrechen</button>' +
         '<button type="button" class="sheet-primary" data-mod-save>Modul anlegen</button></div>' +
         '<div class="field-error" id="' + id + '-newMsg"></div>' +
@@ -1858,7 +1971,6 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var form = document.getElementById(id + "-new");
     var nameIn = document.getElementById(id + "-newName");
     var msg = document.getElementById(id + "-newMsg");
-    var newColor = PALETTE[0];
     function setValue(v) {
       root.setAttribute("data-value", v || "");
       document.getElementById(id + "-boxes").innerHTML = moduleBoxesHtml(v);
@@ -1868,8 +1980,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     function saveNew() {
       var name = nameIn.value.trim();
       if (!name) { msg.textContent = "Bitte einen Modulnamen eingeben."; nameIn.focus(); return; }
+      if (colorPickerInvalid(id + "-newColor")) return;
       var existing = state.courses.filter(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })[0];
-      var c = existing || touch({ id: uid(), name: name, color: newColor });
+      var c = existing || touch({ id: uid(), name: name, color: pickedColor(id + "-newColor") });
       if (!existing) { state.courses.push(c); saveState(); renderRoute(); }
       haptic(10);
       closeForm();
@@ -1888,16 +2001,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         if (!form.hidden) { msg.textContent = ""; nameIn.focus(); }
         return;
       }
-      var sw = e.target.closest(".swatch");
-      if (sw && form.contains(sw)) {
-        newColor = sw.getAttribute("data-color");
-        form.querySelectorAll(".swatch").forEach(function (x) { x.classList.toggle("active", x === sw); });
-        return;
-      }
       if (e.target.closest("[data-mod-cancel]")) { closeForm(); return; }
       if (e.target.closest("[data-mod-save]")) { saveNew(); return; }
     });
     nameIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); saveNew(); } });
+    wireColorPicker(id + "-newColor");
   }
 
   // ---------- reusable iOS-style date-picker sheet ----------
@@ -2116,7 +2224,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (current) {
       var c = courseById(current.courseId);
       body = '<span class="focus-badge live">● Läuft gerade</span>' +
-        '<div class="focus-title"><span class="focus-course-dot" style="background:var(--' + (c ? c.color : "blue") + ')"></span>' + escapeHtml(c ? c.name : "Kurs") + "</div>" +
+        '<div class="focus-title"><span class="focus-course-dot" style="background:' + colorCss(c && c.color) + '"></span>' + escapeHtml(c ? c.name : "Kurs") + "</div>" +
         '<div class="focus-meta">' + current.start + "–" + current.end + (current.room ? " · " + escapeHtml(current.room) : "") + ", noch " + (toMinutes(current.end) - nowMin) + " Min.</div>";
       var linkedTasks = state.tasks.filter(function (t) { return !t.done && t.courseId === current.courseId; });
       var linkedExams = state.exams.filter(function (ex) { return !ex.done && ex.courseId === current.courseId; });
@@ -2130,7 +2238,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var c2 = courseById(next.courseId);
       var when = next._dayOffset ? DAY_NAMES_LONG[(dayIdx + next._dayOffset) % 7] : "heute";
       body = '<span class="focus-badge next">Nächster Kurs</span>' +
-        '<div class="focus-title"><span class="focus-course-dot" style="background:var(--' + (c2 ? c2.color : "blue") + ')"></span>' + escapeHtml(c2 ? c2.name : "Kurs") + "</div>" +
+        '<div class="focus-title"><span class="focus-course-dot" style="background:' + colorCss(c2 && c2.color) + '"></span>' + escapeHtml(c2 ? c2.name : "Kurs") + "</div>" +
         '<div class="focus-meta">' + when + ", " + next.start + "–" + next.end + (next.room ? " · " + escapeHtml(next.room) : "") + "</div>";
     } else {
       body = '<span class="focus-badge none">Frei</span><div class="focus-title">Kein Kurs geplant</div><div class="focus-meta">Genieß die Pause.</div>';
@@ -2165,13 +2273,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     } else {
       stripEl.innerHTML = upcoming.map(function (it, i) {
         var c = courseById(it.s.courseId);
-        return '<button type="button" class="u-tile' + (i === selectedUpcomingIndex ? " active" : "") + (it.isNow ? " now" : "") + '" data-idx="' + i + '" style="--c:var(--' + (c ? c.color : "blue") + ')">' +
+        return '<button type="button" class="u-tile' + (i === selectedUpcomingIndex ? " active" : "") + (it.isNow ? " now" : "") + '" data-idx="' + i + '" style="--c:' + colorCss(c && c.color) + '">' +
           '<span class="u-day">' + escapeHtml(it.label) + '</span><span class="u-time tabular">' + it.s.start + "</span></button>";
       }).join("");
       var sel = upcoming[selectedUpcomingIndex];
       var sc = courseById(sel.s.courseId);
       var dur = toMinutes(sel.s.end) - toMinutes(sel.s.start);
-      detailEl.innerHTML = '<div class="ud-title"><span class="focus-course-dot" style="background:var(--' + (sc ? sc.color : "blue") + ')"></span>' + escapeHtml(sc ? sc.name : "Kurs") + "</div>" +
+      detailEl.innerHTML = '<div class="ud-title"><span class="focus-course-dot" style="background:' + colorCss(sc && sc.color) + '"></span>' + escapeHtml(sc ? sc.name : "Kurs") + "</div>" +
         '<div class="ud-meta">' + (sel.isNow ? "Läuft jetzt · " : sel.label + " · ") + sel.s.start + "–" + sel.s.end + " (" + dur + " Min.)" + (sel.s.room ? " · " + escapeHtml(sel.s.room) : "") + "</div>";
     }
   }
@@ -2339,7 +2447,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var block = document.createElement("div");
       block.className = "event-block";
       block.style.top = top + "px"; block.style.height = height + "px";
-      block.style.setProperty("--c", "var(--" + (c ? c.color : "blue") + ")");
+      block.style.setProperty("--c", colorCss(c && c.color));
       block.innerHTML = '<div class="ev-title">' + escapeHtml(c ? c.name : "Kurs") + '</div><div class="ev-meta">' + COURSE_TYPES[entryType(it)] + " · " + it.start + "–" + it.end + (it.room ? " · " + escapeHtml(it.room) : "") + "</div>";
       block.addEventListener("click", function () { openLectureDetailSheet(it.id); });
       tl.appendChild(block);
@@ -2366,8 +2474,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function uniqueColorsForDate(dateObj) {
     var set = {}, out = [];
     scheduleOn(dateObj).forEach(function (s) {
-      var c = courseById(s.courseId); if (!c || set[c.color]) return;
-      set[c.color] = true; out.push(c.color);
+      var c = courseById(s.courseId); if (!c) return;
+      var k = colorCss(c.color); if (set[k]) return;
+      set[k] = true; out.push(c.color);
     });
     return out.slice(0, 4);
   }
@@ -2404,7 +2513,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         var ev = document.createElement("div");
         ev.className = "week-event";
         ev.style.top = top + "px"; ev.style.height = height + "px";
-        ev.style.setProperty("--c", "var(--" + (c ? c.color : "blue") + ")");
+        ev.style.setProperty("--c", colorCss(c && c.color));
         ev.title = (c ? c.name : "Kurs") + " (" + COURSE_TYPES[entryType(it)] + ") " + it.start + "–" + it.end;
         ev.innerHTML = '<div class="we-title">' + escapeHtml(c ? c.name : "Kurs") + '</div><div class="we-time">' + it.start + "</div>";
         ev.addEventListener("click", function (e) { e.stopPropagation(); openLectureDetailSheet(it.id); });
@@ -2436,7 +2545,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var dateObj = new Date(year, month, day);
       var wd = weekdayIdx(dateObj);
       var dStr = dateStrOf(dateObj);
-      var dots = uniqueColorsForDate(dateObj).map(function (col) { return '<span class="mdot" style="background:var(--' + col + ')"></span>'; }).join("");
+      var dots = uniqueColorsForDate(dateObj).map(function (col) { return '<span class="mdot" style="background:' + colorCss(col) + '"></span>'; }).join("");
       html += '<button type="button" class="month-cell' + (dStr === todayStr ? " today" : "") + (dStr === selStr ? " selected" : "") +
         '" data-cal-scope="schedule" data-cal-date="' + dStr + '" data-weekday="' + wd + '">' +
         '<span class="mc-num">' + day + '</span><span class="mc-dots">' + dots + "</span></button>";
@@ -2490,7 +2599,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     openSheet(
       '<div class="sheet-title" id="editLecSheetTitle">' + lectureSheetTitle(entryType(item), false) + "</div>" +
       '<div class="field"><label>Kurstitel</label><input type="text" id="editLecName" value="' + escapeHtml(course ? course.name : "") + '"></div>' +
-      '<div class="field"><label>Farbe</label><div class="swatches" id="editLecSwatches"></div></div>' +
+      '<div class="field"><label>Farbe des Moduls</label>' + colorPickerHtml("editLecColor", course ? course.color : PALETTE[0]) + "</div>" +
       '<div class="field"><label>Art</label>' + courseTypeSegHtml("editLecType", entryType(item)) + "</div>" +
       (item.date
         ? '<div class="field"><label>Datum (einmaliger Termin)</label>' + dateFieldBtnHtml("editLecDate", item.date, "Datum wählen") + "</div>"
@@ -2502,23 +2611,17 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<button class="sheet-secondary sheet-danger" id="deleteLecBtn">Vorlesung löschen</button>' +
       '<div style="margin-top:1.1rem;"><h2 class="sec" style="margin-bottom:0.5rem;">Aufgaben zu diesem Kurs</h2><div class="card">' + (linkedHtml || '<div class="empty-row">Keine verknüpften Aufgaben.</div>') + "</div></div>"
     );
-    var chosenColor = course ? course.color : PALETTE[0];
     var chosenType = entryType(item);
-    var sw = document.getElementById("editLecSwatches");
-    sw.innerHTML = PALETTE.map(function (p) { return '<button type="button" class="swatch' + (p === chosenColor ? " active" : "") + '" data-color="' + p + '" style="background:var(--' + p + ')"></button>'; }).join("");
-    sw.addEventListener("click", function (e) {
-      var s = e.target.closest(".swatch"); if (!s) return;
-      chosenColor = s.getAttribute("data-color");
-      sw.querySelectorAll(".swatch").forEach(function (x) { x.classList.toggle("active", x === s); });
-    });
+    wireColorPicker("editLecColor");
     if (item.date) wireDateField("editLecDate", { allowClear: false, placeholder: "Datum wählen" });
     wireCourseTypeSeg("editLecType", function (t) {
       chosenType = t;
       document.getElementById("editLecSheetTitle").textContent = lectureSheetTitle(t, false);
     });
     document.getElementById("saveLecEditBtn").addEventListener("click", function () {
+      if (colorPickerInvalid("editLecColor")) return;
       var name = document.getElementById("editLecName").value.trim();
-      if (course) { if (name) course.name = name; course.color = chosenColor; touch(course); }
+      if (course) { if (name) course.name = name; course.color = pickedColor("editLecColor"); touch(course); }
       item.type = chosenType;
       if (item.date) {
         item.date = document.getElementById("editLecDate").getAttribute("data-date") || item.date;
@@ -2577,27 +2680,41 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", !deselect && x === b); });
     });
   }
+  function courseUsage(id) {
+    return {
+      schedule: state.schedule.filter(function (x) { return x.courseId === id; }).length,
+      tasks: state.tasks.filter(function (x) { return x.courseId === id; }).length,
+      exams: state.exams.filter(function (x) { return x.courseId === id; }).length
+    };
+  }
+  function usageText(u) {
+    var parts = [];
+    if (u.schedule) parts.push(u.schedule + (u.schedule === 1 ? " Termin" : " Termine"));
+    if (u.tasks) parts.push(u.tasks + (u.tasks === 1 ? " Aufgabe" : " Aufgaben"));
+    if (u.exams) parts.push(u.exams + (u.exams === 1 ? " Prüfung" : " Prüfungen"));
+    return parts.length ? parts.join(" · ") : "Noch nicht verwendet";
+  }
   function openCourseSheet() {
     sheetBack("Plan verwalten", openPlanMenu);
     var rows = state.courses.map(function (c) {
-      return '<div class="course-chip-row"><span class="dot" style="background:var(--' + c.color + ')"></span><span class="name">' + escapeHtml(c.name) + '</span>' +
-        '<button class="row-del" data-del-course="' + c.id + '" title="Löschen">✕</button></div>';
-    }).join("") || '<div class="empty-row">Noch keine Module.</div>';
+      return '<div class="mod-item">' +
+        '<button type="button" class="mod-open" data-edit-course="' + c.id + '" aria-label="' + escapeHtml(c.name) + ' bearbeiten">' +
+          '<span class="mod-sw" style="background:' + colorCss(c.color) + '"></span>' +
+          '<span class="mod-txt"><strong>' + escapeHtml(c.name) + "</strong><small>" + usageText(courseUsage(c.id)) + "</small></span>" +
+          '<span class="mod-chev" aria-hidden="true">›</span></button>' +
+        '<button class="row-del" data-del-course="' + c.id + '" title="Löschen" aria-label="' + escapeHtml(c.name) + ' löschen">✕</button></div>';
+    }).join("");
     openSheet(
       '<div class="sheet-title">Module &amp; Kurse</div>' +
-      '<div class="card" style="margin-bottom:1rem">' + rows + "</div>" +
+      (rows ? '<div class="mod-list">' + rows + "</div>" : '<div class="mod-usage">Noch keine Module. Leg unten dein erstes an.</div>') +
       '<div class="field"><label>Neues Modul</label><input type="text" id="newCourseName" placeholder="z. B. Mikroökonomie"></div>' +
-      '<div class="field"><label>Farbe</label><div class="swatches" id="colorSwatches"></div></div>' +
+      '<div class="field"><label>Farbe</label>' + colorPickerHtml("newCourseColor", nextAutoColor()) + "</div>" +
       '<button class="sheet-primary" id="addCourseBtn">Modul hinzufügen</button>' +
       '<div class="field-error" id="courseSheetMsg"></div>'
     );
-    var chosenColor = PALETTE[0];
-    var sw = document.getElementById("colorSwatches");
-    sw.innerHTML = PALETTE.map(function (p, i) { return '<button type="button" class="swatch' + (i === 0 ? " active" : "") + '" data-color="' + p + '" style="background:var(--' + p + ')"></button>'; }).join("");
-    sw.addEventListener("click", function (e) {
-      var s = e.target.closest(".swatch"); if (!s) return;
-      chosenColor = s.getAttribute("data-color");
-      sw.querySelectorAll(".swatch").forEach(function (x) { x.classList.toggle("active", x === s); });
+    wireColorPicker("newCourseColor");
+    sheetContentEl.querySelectorAll("[data-edit-course]").forEach(function (b) {
+      b.addEventListener("click", function () { haptic(6); openCourseEditSheet(b.getAttribute("data-edit-course")); });
     });
     document.getElementById("addCourseBtn").addEventListener("click", function () {
       var name = document.getElementById("newCourseName").value.trim();
@@ -2606,8 +2723,62 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         document.getElementById("newCourseName").focus();
         return;
       }
-      state.courses.push(touch({ id: uid(), name: name, color: chosenColor }));
+      if (state.courses.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })) {
+        document.getElementById("courseSheetMsg").textContent = "Ein Modul mit diesem Namen gibt es schon.";
+        return;
+      }
+      if (colorPickerInvalid("newCourseColor")) return;
+      state.courses.push(touch({ id: uid(), name: name, color: pickedColor("newCourseColor") }));
       saveState(); openCourseSheet(); renderRoute();
+    });
+  }
+  // rename + recolour a module; everything that shows it reads the course at render time,
+  // so renderRoute() after saving updates plan, home, tasks, exams, filters and dots at once
+  function openCourseEditSheet(id) {
+    var c = courseById(id); if (!c) { openCourseSheet(); return; }
+    var u = courseUsage(id);
+    sheetBack("Module & Kurse", openCourseSheet);
+    openSheet(
+      '<div class="sheet-title">Modul bearbeiten</div>' +
+      '<div class="mod-preview" id="modPreview" style="--c:' + colorCss(c.color) + '"><span class="mod-sw" id="modPreviewSw" style="background:' + colorCss(c.color) + '"></span>' +
+        '<div style="min-width:0"><strong id="modPreviewName">' + escapeHtml(c.name) + "</strong><small>Vorschau</small></div></div>" +
+      '<div class="mod-usage">' + usageText(u) + ". Änderungen gelten sofort überall.</div>" +
+      '<div class="field"><label>Name</label><input type="text" id="editCourseName" value="' + escapeHtml(c.name) + '" autocomplete="off"></div>' +
+      '<div class="field"><label>Farbe</label>' + colorPickerHtml("editCourseColor", c.color) + "</div>" +
+      '<button class="sheet-primary" id="saveCourseBtn">Speichern</button>' +
+      '<div class="field-error" id="editCourseMsg"></div>' +
+      '<button class="sheet-secondary sheet-danger" id="deleteCourseBtn">Modul löschen</button>'
+    );
+    function preview() {
+      var col = colorCss(pickedColor("editCourseColor"));
+      document.getElementById("modPreview").style.setProperty("--c", col);
+      document.getElementById("modPreviewSw").style.background = col;
+      document.getElementById("modPreviewName").textContent = document.getElementById("editCourseName").value.trim() || "Modul";
+    }
+    wireColorPicker("editCourseColor", preview);
+    document.getElementById("editCourseName").addEventListener("input", function () { document.getElementById("editCourseMsg").textContent = ""; preview(); });
+    document.getElementById("saveCourseBtn").addEventListener("click", function () {
+      var name = document.getElementById("editCourseName").value.trim();
+      var msg = document.getElementById("editCourseMsg");
+      if (!name) { msg.textContent = "Bitte einen Namen eingeben."; document.getElementById("editCourseName").focus(); return; }
+      if (state.courses.some(function (x) { return x.id !== id && x.name.toLowerCase() === name.toLowerCase(); })) { msg.textContent = "Ein anderes Modul heißt schon so."; return; }
+      if (colorPickerInvalid("editCourseColor")) return;
+      var cur = courseById(id); if (!cur) { openCourseSheet(); return; }
+      cur.name = name; cur.color = pickedColor("editCourseColor");
+      touch(cur); haptic(10);
+      saveState(); renderRoute();
+      openCourseSheet();
+    });
+    var armed = false;
+    document.getElementById("deleteCourseBtn").addEventListener("click", function () {
+      var btn = this;
+      if (!armed) { // two-step delete: first tap explains what goes with it
+        armed = true; haptic(12);
+        btn.textContent = u.schedule ? "Wirklich löschen? " + u.schedule + (u.schedule === 1 ? " Termin wird" : " Termine werden") + " mit entfernt" : "Wirklich löschen?";
+        btn.classList.add("sheet-primary"); btn.classList.remove("sheet-secondary");
+        return;
+      }
+      removeCourseEverywhere(id); saveState(); renderRoute(); openCourseSheet();
     });
   }
   document.addEventListener("click", function (e) {
@@ -2692,7 +2863,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (!name) { failed.push(line); return; }
       var course = state.courses.filter(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })[0];
       if (!course) {
-        course = touch({ id: uid(), name: name, color: PALETTE[state.courses.length % PALETTE.length], type: "lecture" });
+        course = touch({ id: uid(), name: name, color: nextAutoColor(), type: "lecture" });
         state.courses.push(course);
       }
       // like new lectures: only for the week that is selected in the Plan
@@ -2762,7 +2933,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       }
       var course = state.courses.filter(function (c) { return c.name.toLowerCase() === summary.toLowerCase(); })[0];
       if (!course) {
-        course = touch({ id: uid(), name: summary, color: PALETTE[state.courses.length % PALETTE.length], type: "lecture" });
+        course = touch({ id: uid(), name: summary, color: nextAutoColor(), type: "lecture" });
         state.courses.push(course);
       }
       dayIdxs.forEach(function (dayIdx) {
@@ -3061,7 +3232,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function ttCourseFor(title, create) {
     var c = state.courses.filter(function (x) { return x.name.toLowerCase() === title.toLowerCase(); })[0];
     if (!c && create) {
-      c = touch({ id: uid(), name: title, color: PALETTE[state.courses.length % PALETTE.length] });
+      c = touch({ id: uid(), name: title, color: nextAutoColor() });
       state.courses.push(c);
     }
     return c || null;
@@ -3218,7 +3389,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     state.schedule.forEach(function (x) { weeks[mgrWeekKey(x)] = 1; });
     var nW = Object.keys(weeks).length;
     function row(id, icon, color, title, sub) {
-      return '<button type="button" class="menu-row" id="' + id + '"><span class="menu-ic" style="background:var(--' + color + ')">' + MENU_ICONS[icon] + "</span>" +
+      return '<button type="button" class="menu-row" id="' + id + '"><span class="menu-ic" style="background:' + colorCss(color) + '">' + MENU_ICONS[icon] + "</span>" +
         '<span class="menu-txt"><strong>' + title + "</strong><small>" + sub + '</small></span><span class="menu-chev" aria-hidden="true">›</span></button>';
     }
     openSheet('<div class="sheet-title">Plan verwalten</div><div class="menu-group">' +
@@ -3346,7 +3517,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         var dTop, dBottom;
         if (x.date) { var dd = parseDateStr(x.date); dTop = DAY_NAMES[weekdayIdx(dd)]; dBottom = pad2(dd.getDate()) + "." + pad2(dd.getMonth() + 1) + "."; }
         else { dTop = DAY_NAMES[x.day]; dBottom = "wöch."; }
-        html += '<div class="mgr-row' + (mgrSelected[x.id] ? " selected" : "") + '" style="--c:var(--' + (c ? c.color : "blue") + ')">' +
+        html += '<div class="mgr-row' + (mgrSelected[x.id] ? " selected" : "") + '" style="--c:' + colorCss(c && c.color) + '">' +
           (mgrSelectMode ? '<input type="checkbox" class="ios-check" data-sel="' + x.id + '" data-week="' + k + '"' + (mgrSelected[x.id] ? " checked" : "") + ' aria-label="Termin auswählen">' : "") +
           '<button type="button" class="mgr-open" data-edit="' + x.id + '" aria-label="' + escapeHtml((c ? c.name : "Kurs") + " bearbeiten") + '">' +
             '<span class="mgr-date"><b>' + dTop + "</b><span>" + dBottom + "</span></span>" +
@@ -3447,7 +3618,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<button type="button" class="pill-filter' + (!activeId ? " active" : "") + '" data-course-filter="">Alle</button>';
     state.courses.forEach(function (c) {
       html += '<button type="button" class="pill-filter' + (activeId === c.id ? " active" : "") + '" data-course-filter="' + c.id + '">' +
-        '<span class="dot" style="background:var(--' + c.color + ')"></span>' + escapeHtml(c.name) + "</button>";
+        '<span class="dot" style="background:' + colorCss(c.color) + '"></span>' + escapeHtml(c.name) + "</button>";
     });
     return html + "</div>";
   }
@@ -3606,7 +3777,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function taskRowHtml(t) {
     var c = courseById(t.courseId);
     var tags = "";
-    if (c) tags += '<span class="tag"><span class="dot" style="background:var(--' + c.color + ')"></span>' + escapeHtml(c.name) + "</span>";
+    if (c) tags += '<span class="tag"><span class="dot" style="background:' + colorCss(c.color) + '"></span>' + escapeHtml(c.name) + "</span>";
     if (COURSE_TYPES[t.type]) tags += '<span class="tag">' + COURSE_TYPES[t.type] + "</span>";
     if (t.due) {
       var d = daysUntil(t.due);
@@ -3657,7 +3828,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     for (var day = 1; day <= totalDays; day++) {
       var d2 = new Date(year, month, day);
       var dStr = dateStrOf(d2);
-      var dots = (markerFn(dStr) || []).map(function (c) { return '<span class="mdot" style="background:var(--' + c + ')"></span>'; }).join("");
+      var dots = (markerFn(dStr) || []).map(function (c) { return '<span class="mdot" style="background:' + colorCss(c) + '"></span>'; }).join("");
       var cls = "month-cell" + (dStr === todayStr ? " today" : "") + (dStr === selectedDateStr ? " selected" : "");
       html += '<button type="button" class="' + cls + '" data-cal-scope="' + scope + '" data-cal-date="' + dStr + '"><span class="mc-num">' + day + '</span><span class="mc-dots">' + dots + "</span></button>";
     }
@@ -3812,7 +3983,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var cls = d < 0 ? "" : d <= 3 ? "urgent" : d <= 10 ? "soon" : "";
     var tags = '<span class="tag type ' + (ex.type === "exam" ? "exam" : "submission") + '">' + (ex.type === "exam" ? "Prüfung" : "Abgabe") + "</span>" +
       '<span class="tag due ' + cls + '">' + formatDue(ex.date) + "</span>";
-    if (c) tags += '<span class="tag"><span class="dot" style="background:var(--' + c.color + ')"></span>' + escapeHtml(c.name) + "</span>";
+    if (c) tags += '<span class="tag"><span class="dot" style="background:' + colorCss(c.color) + '"></span>' + escapeHtml(c.name) + "</span>";
     var row = '<div class="row"><button class="check' + (ex.done ? " checked" : "") + '" data-id="' + ex.id + '" data-action="toggle-exam">' + (ex.done ? "✓" : "") + "</button>" +
       '<span class="row-main" data-action="open-exam" data-id="' + ex.id + '"><span class="row-title' + (ex.done ? " done" : "") + '">' + escapeHtml(ex.title) + '</span><div class="row-tags">' + tags + "</div></span>" +
       '<button class="row-del" data-del-exam="' + ex.id + '" title="Löschen">✕</button></div>';
