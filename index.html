@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Uni Do</title>
@@ -454,6 +453,45 @@ button.week-col-header:active { background: var(--fill); }
 .about-credit { margin-top: 0.7rem; font-size: 0.84rem; color: var(--fg); -webkit-user-select: none; user-select: none; cursor: default; }
 .about-credit strong { font-weight: 700; }
 .field-error { color: var(--red); font-size: 0.82rem; margin-top: 0.5rem; min-height: 1.1em; }
+/* ---- password rules (registration / new password) ---- */
+.pw-rules { list-style: none; margin: 0.4rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.pw-rules li, .pw-match { font-size: 0.76rem; color: var(--fg-faint); display: flex; align-items: flex-start; gap: 0.35rem; line-height: 1.35; }
+.pw-rules li::before, .pw-match::before { content: "•"; width: 0.8rem; flex: none; text-align: center; font-weight: 700; }
+.pw-rules li.ok, .pw-match.ok { color: var(--green); }
+.pw-rules li.ok::before, .pw-match.ok::before { content: "✓"; }
+.pw-rules li.bad, .pw-match.bad { color: var(--red); }
+.pw-rules li.bad::before, .pw-match.bad::before { content: "✕"; }
+.pw-match { margin-top: 0.4rem; min-height: 1.1em; }
+.pw-match:empty { display: none; }
+input.pw-invalid { border-color: var(--red) !important; }
+input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(--red); outline-offset: -1px; }
+/* ---- week picker in "Neue Vorlesung" ---- */
+.week-pick { display: flex; align-items: center; gap: 0.5rem; background: var(--fill); border: 1px solid var(--separator); border-radius: 10px; padding: 0.35rem; }
+.week-pick .wp-label { flex: 1; min-width: 0; text-align: center; font-size: 0.9rem; font-weight: 600; }
+.week-pick .wp-label small { display: block; font-size: 0.74rem; font-weight: 500; color: var(--fg-dim); }
+.week-pick .month-nav { width: 30px; height: 30px; flex: none; }
+/* ---- Termine verwalten ---- */
+.mgr-week { margin-bottom: 0.9rem; border-radius: 12px; background: var(--card-2); border: 1px solid var(--separator); overflow: hidden; }
+.mgr-week-head { display: flex; align-items: center; gap: 0.55rem; padding: 0.6rem 0.7rem; }
+.mgr-week-head .mw-text { flex: 1; min-width: 0; }
+.mgr-week-head .mw-text strong { display: block; font-size: 0.9rem; }
+.mgr-week-head .mw-text span { font-size: 0.76rem; color: var(--fg-dim); }
+.mgr-week-del { flex: none; background: none; border: 1px solid color-mix(in srgb, var(--red) 45%, var(--separator)); color: var(--red); border-radius: 8px; font-size: 0.76rem; font-weight: 600; padding: 0.35rem 0.55rem; cursor: pointer; }
+.mgr-row { display: flex; align-items: center; gap: 0.55rem; padding: 0.5rem 0.7rem; border-top: 1px solid var(--separator); font-size: 0.83rem; }
+.mgr-row .mr-main { flex: 1; min-width: 0; }
+.mgr-row .mr-main small { display: block; color: var(--fg-dim); font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mgr-row .mr-time { font-variant-numeric: tabular-nums; color: var(--fg-dim); }
+.mgr-row .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.mgr-check { width: 22px; height: 22px; flex: none; accent-color: var(--blue); margin: 0; cursor: pointer; }
+.mgr-del { flex: none; width: 28px; height: 28px; border-radius: 50%; border: none; background: none; color: var(--fg-faint); cursor: pointer; font-size: 0.8rem; }
+.mgr-del:hover { background: var(--red); color: #fff; }
+.mgr-bar { position: sticky; bottom: calc(-1.3rem - env(safe-area-inset-bottom, 0px)); margin: 0.4rem -0.2rem 0; padding: 0.7rem 0.2rem calc(0.2rem + env(safe-area-inset-bottom, 0px)); background: var(--card); display: flex; gap: 0.5rem; align-items: center; border-top: 1px solid var(--separator); }
+.mgr-bar .mb-count { flex: 1; font-size: 0.82rem; color: var(--fg-dim); }
+.mgr-bar button { width: auto; margin: 0; padding: 0.6rem 0.9rem; font-size: 0.86rem; }
+.mgr-empty { font-size: 0.86rem; color: var(--fg-dim); padding: 0.6rem 0 1rem; line-height: 1.5; }
+.tt-warn { font-size: 0.78rem; color: var(--orange); margin: -0.4rem 0 0.7rem; }
+.tt-replace { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.8rem; color: var(--fg); margin: 0.2rem 0 0.5rem; cursor: pointer; line-height: 1.4; }
+.tt-replace input { margin-top: 0.15rem; accent-color: var(--red); width: 18px; height: 18px; flex: none; }
 
 /* ---- Settings sheet ---- */
 .settings-profile-row { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0 1rem; border-bottom: 1px solid var(--separator); margin-bottom: 1rem; }
@@ -567,10 +605,10 @@ button.week-col-header:active { background: var(--fill); }
 .auth-gate[data-mode="signup"] #authLoginBtn { background: var(--green); color: #fff; }
 .auth-signup-only { display: none; }
 .auth-gate[data-mode="signup"] .auth-signup-only { display: block; }
+.auth-gate[data-mode="signup"] ul.auth-signup-only { display: flex; }
 .auth-gate[data-mode="signup"] .auth-login-only { display: none; }
 .auth-switch-link { display: block; width: 100%; margin-top: 0.7rem; background: none; border: none; color: var(--blue); font-size: 0.84rem; font-weight: 500; cursor: pointer; padding: 0.3rem; text-align: center; }
 .auth-switch-link strong { font-weight: 700; }
-.auth-hint { font-size: 0.74rem; color: var(--fg-faint); margin-top: 0.3rem; }
 .sheet-primary:disabled { opacity: 0.6; cursor: default; }
 .auth-forgot-link {
   display: block; margin: 0.4rem 0 0; background: none; border: none; color: var(--blue);
@@ -621,8 +659,9 @@ button.week-col-header:active { background: var(--fill); }
       </div>
       <span class="auth-mode-badge"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Neues Konto</span>
       <div class="field"><label>E-Mail</label><input type="email" id="authEmail" placeholder="deine@email.de" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
-      <div class="field" style="margin-top:0.6rem;"><label id="authPasswordLabel">Passwort</label><input type="password" id="authPassword" placeholder="Dein Passwort" autocomplete="current-password"></div>
-      <div class="field auth-signup-only" style="margin-top:0.6rem;"><label>Passwort bestätigen</label><input type="password" id="authPassword2" placeholder="Passwort wiederholen" autocomplete="new-password"><div class="auth-hint">Mindestens 6 Zeichen.</div></div>
+      <div class="field" style="margin-top:0.6rem;"><label id="authPasswordLabel">Passwort</label><input type="password" id="authPassword" placeholder="Dein Passwort" autocomplete="current-password">
+        <ul class="pw-rules auth-signup-only" id="authPwRules"><li data-rule="len">Mindestens 9 Zeichen</li><li data-rule="special">Mindestens ein Satz- oder Sonderzeichen (z. B. ! ? . , - _ # @)</li></ul></div>
+      <div class="field auth-signup-only" style="margin-top:0.6rem;"><label>Passwort bestätigen</label><input type="password" id="authPassword2" placeholder="Passwort wiederholen" autocomplete="new-password"><div class="pw-match" id="authPwMatch"></div></div>
       <button type="button" class="auth-forgot-link auth-login-only" id="authForgotBtn">Passwort vergessen?</button>
       <button type="button" class="sheet-primary" id="authLoginBtn" style="margin-top:0.8rem;">Anmelden</button>
       <div class="auth-gate-divider"><span>oder</span></div>
@@ -686,6 +725,7 @@ button.week-col-header:active { background: var(--fill); }
       <div class="sched-links">
         <button class="course-mgmt-link" id="importScheduleBtn">Stundenplan importieren</button>
         <button class="course-mgmt-link" id="courseMgmtBtn">Module &amp; Kurse verwalten</button>
+        <button class="course-mgmt-link" id="manageScheduleBtn">Termine verwalten</button>
       </div>
       <!-- progressive blur towards the tab bar (only exists while the Plan view is shown) -->
       <div class="plan-fade" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -752,10 +792,6 @@ button.week-col-header:active { background: var(--fill); }
     </div>
   </div>
 
-  <div class="undo-toast" id="undoToast" hidden>
-    <span id="undoToastMsg"></span>
-    <button type="button" id="undoToastBtn">Rückgängig</button>
-  </div>
 </div>
 
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
@@ -771,6 +807,12 @@ button.week-col-header:active { background: var(--fill); }
 <div class="sheet" id="sheet2" style="z-index:52;">
   <div class="sheet-handle"></div>
   <div id="sheet2Content"></div>
+</div>
+
+<!-- undo toast lives outside #app so it stays above open sheets (z 40 > sheet 31) -->
+<div class="undo-toast" id="undoToast" hidden>
+  <span id="undoToastMsg"></span>
+  <button type="button" id="undoToastBtn">Rückgängig</button>
 </div>
 
 <script>
@@ -1027,7 +1069,7 @@ button.week-col-header:active { background: var(--fill); }
       title: "Neues Konto erstellen",
       sub: "Leg dein kostenloses Uni-Do-Konto an. Deine Daten werden sicher gespeichert und auf all deinen Geräten synchronisiert.",
       submit: "Konto erstellen", google: "Mit Google registrieren",
-      pwPlaceholder: "mind. 6 Zeichen", pwAutocomplete: "new-password",
+      pwPlaceholder: "mind. 9 Zeichen + Satzzeichen", pwAutocomplete: "new-password",
       switchHtml: "Schon ein Konto? <strong>Anmelden</strong>"
     }
   };
@@ -1039,6 +1081,39 @@ button.week-col-header:active { background: var(--fill); }
   }
   function setAuthBusy(busy) {
     var b = document.getElementById("authLoginBtn"); if (b) b.disabled = !!busy;
+  }
+  // ---- password rules for NEW passwords (registration + "Passwort vergessen") ----
+  var PW_MIN = 9;
+  var PW_SPECIAL_RE = /[^A-Za-z0-9ÄÖÜäöüß\s]/; // any punctuation / special character
+  function pwChecks(pw) { return { len: pw.length >= PW_MIN, special: PW_SPECIAL_RE.test(pw) }; }
+  function pwIsValid(pw) { var c = pwChecks(pw); return c.len && c.special; }
+  function pwRulesHtml(id) {
+    return '<ul class="pw-rules" id="' + id + '"><li data-rule="len">Mindestens ' + PW_MIN + ' Zeichen</li>' +
+      '<li data-rule="special">Mindestens ein Satz- oder Sonderzeichen (z. B. ! ? . , - _ # @)</li></ul>';
+  }
+  // neutral until the user types; then every rule turns green (met) or red (missing)
+  function updatePwRules(listId, inputId, force) {
+    var list = document.getElementById(listId), input = document.getElementById(inputId);
+    if (!list || !input) return true;
+    var pw = input.value, c = pwChecks(pw), show = force || pw.length > 0;
+    list.querySelectorAll("[data-rule]").forEach(function (li) {
+      var okRule = c[li.getAttribute("data-rule")];
+      li.classList.toggle("ok", show && okRule);
+      li.classList.toggle("bad", show && !okRule);
+    });
+    input.classList.toggle("pw-invalid", show && !(c.len && c.special));
+    return c.len && c.special;
+  }
+  // confirmation must be exactly identical (no trimming, case-sensitive)
+  function updatePwMatch(matchId, pwId, pw2Id, force) {
+    var el = document.getElementById(matchId), a = document.getElementById(pwId), b = document.getElementById(pw2Id);
+    if (!el || !a || !b) return true;
+    var same = a.value === b.value;
+    if (!b.value && !force) { el.textContent = ""; el.className = "pw-match"; b.classList.remove("pw-invalid"); return same && !!a.value; }
+    el.textContent = same && b.value ? "Passwörter stimmen überein" : "Passwörter stimmen nicht überein";
+    el.className = "pw-match " + (same && b.value ? "ok" : "bad");
+    b.classList.toggle("pw-invalid", !(same && b.value));
+    return same && !!b.value;
   }
   function setAuthMode(mode) {
     authMode = mode === "signup" ? "signup" : "login";
@@ -1053,7 +1128,12 @@ button.week-col-header:active { background: var(--fill); }
     var pw = document.getElementById("authPassword");
     pw.placeholder = c.pwPlaceholder;
     pw.setAttribute("autocomplete", c.pwAutocomplete);
+    // switching modes starts with empty password fields → no leftover from the other mode (email stays)
+    document.getElementById("authPassword").value = "";
     document.getElementById("authPassword2").value = "";
+    updatePwRules("authPwRules", "authPassword", false);
+    if (authMode === "login") document.getElementById("authPassword").classList.remove("pw-invalid");
+    updatePwMatch("authPwMatch", "authPassword", "authPassword2", false);
     g.querySelectorAll("[data-auth-mode]").forEach(function (b) {
       var on = b.getAttribute("data-auth-mode") === authMode;
       b.classList.toggle("active", on);
@@ -1144,9 +1224,14 @@ button.week-col-header:active { background: var(--fill); }
         }, function (e) { setAuthBusy(false); setAuthMsg("Anmeldung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."), "error"); });
         return;
       }
-      var password2 = document.getElementById("authPassword2").value;
-      if (password.length < 6) { setAuthMsg("Das Passwort braucht mindestens 6 Zeichen.", "error"); return; }
-      if (password !== password2) { setAuthMsg("Die beiden Passwörter stimmen nicht überein.", "error"); document.getElementById("authPassword2").focus(); return; }
+      if (!updatePwRules("authPwRules", "authPassword", true)) {
+        setAuthMsg("Das Passwort erfüllt noch nicht alle Regeln (rot markiert).", "error");
+        document.getElementById("authPassword").focus(); return;
+      }
+      if (!updatePwMatch("authPwMatch", "authPassword", "authPassword2", true)) {
+        setAuthMsg("Die beiden Passwörter sind nicht identisch.", "error");
+        document.getElementById("authPassword2").focus(); return;
+      }
       setAuthMsg("Erstelle Konto …"); setAuthBusy(true);
       sb.auth.signUp({ email: email, password: password, options: { emailRedirectTo: window.location.origin + window.location.pathname } }).then(function (res) {
         setAuthBusy(false);
@@ -1162,6 +1247,18 @@ button.week-col-header:active { background: var(--fill); }
       }, function (e) { setAuthBusy(false); setAuthMsg("Registrierung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."), "error"); });
     }
     document.getElementById("authLoginBtn").addEventListener("click", function () { haptic(8); submitAuth(); });
+    // live feedback while typing (only relevant in "Registrieren")
+    // a fresh keystroke replaces an old error message under the form
+    function clearAuthError() { var m = document.getElementById("authMsg"); if (m && m.classList.contains("is-error")) setAuthMsg(""); }
+    ["authEmail", "authPassword", "authPassword2"].forEach(function (id) { document.getElementById(id).addEventListener("input", clearAuthError); });
+    document.getElementById("authPassword").addEventListener("input", function () {
+      if (authMode !== "signup") return;
+      updatePwRules("authPwRules", "authPassword", false);
+      if (document.getElementById("authPassword2").value) updatePwMatch("authPwMatch", "authPassword", "authPassword2", false);
+    });
+    document.getElementById("authPassword2").addEventListener("input", function () {
+      if (authMode === "signup") updatePwMatch("authPwMatch", "authPassword", "authPassword2", false);
+    });
     ["authEmail", "authPassword", "authPassword2"].forEach(function (id) {
       document.getElementById(id).addEventListener("keydown", function (e) {
         if (e.key === "Enter") { e.preventDefault(); submitAuth(); }
@@ -1227,14 +1324,22 @@ button.week-col-header:active { background: var(--fill); }
   function openPasswordRecoverySheet() {
     openSheet2(
       '<div class="sheet-title">Neues Passwort setzen</div>' +
-      '<div class="field"><label>Neues Passwort</label><input type="password" id="newPassword" placeholder="mind. 6 Zeichen" autocomplete="new-password"></div>' +
+      '<div class="field"><label>Neues Passwort</label><input type="password" id="newPassword" placeholder="mind. 9 Zeichen + Satzzeichen" autocomplete="new-password">' + pwRulesHtml("newPwRules") + "</div>" +
+      '<div class="field"><label>Neues Passwort bestätigen</label><input type="password" id="newPassword2" placeholder="Passwort wiederholen" autocomplete="new-password"><div class="pw-match" id="newPwMatch"></div></div>' +
       '<button class="sheet-primary" id="setNewPasswordBtn">Passwort speichern</button>' +
       '<div class="auth-gate-msg" id="recoveryMsg"></div>'
     );
+    document.getElementById("newPassword").addEventListener("input", function () {
+      document.getElementById("recoveryMsg").textContent = "";
+      updatePwRules("newPwRules", "newPassword", false);
+      if (document.getElementById("newPassword2").value) updatePwMatch("newPwMatch", "newPassword", "newPassword2", false);
+    });
+    document.getElementById("newPassword2").addEventListener("input", function () { document.getElementById("recoveryMsg").textContent = ""; updatePwMatch("newPwMatch", "newPassword", "newPassword2", false); });
     document.getElementById("setNewPasswordBtn").addEventListener("click", function () {
       var msg = document.getElementById("recoveryMsg");
       var pw = document.getElementById("newPassword").value;
-      if (!pw || pw.length < 6) { msg.textContent = "Passwort braucht mindestens 6 Zeichen."; return; }
+      if (!updatePwRules("newPwRules", "newPassword", true)) { msg.textContent = "Das Passwort erfüllt noch nicht alle Regeln (rot markiert)."; return; }
+      if (!updatePwMatch("newPwMatch", "newPassword", "newPassword2", true)) { msg.textContent = "Die beiden Passwörter sind nicht identisch."; return; }
       haptic(10);
       msg.textContent = "Speichere …";
       sb.auth.updateUser({ password: pw }).then(function (res) {
@@ -1461,7 +1566,7 @@ button.week-col-header:active { background: var(--fill); }
       '<button class="sheet-secondary sheet-danger" id="deleteAllBtn" style="margin-top:0.9rem;">Alle Daten löschen</button>' +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.42<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.43<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2026,6 +2131,18 @@ button.week-col-header:active { background: var(--fill); }
     selectedDay = weekdayIdx(schedDate);
     scheduleMonthCursor = startOfMonth(schedDate);
   }
+  // ISO-8601 calendar week (KW) as printed on the HGU timetables
+  function isoWeek(d) {
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var dn = (t.getUTCDay() + 6) % 7;
+    t.setUTCDate(t.getUTCDate() - dn + 3);
+    var firstThu = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
+    return { week: 1 + Math.round(((t - firstThu) / 86400000 - 3 + ((firstThu.getUTCDay() + 6) % 7)) / 7), year: t.getUTCFullYear() };
+  }
+  function weekRangeLabel(monday) {
+    var su = addDays(monday, 6);
+    return monday.getDate() + "." + (monday.getMonth() !== su.getMonth() ? (monday.getMonth() + 1) + "." : "") + "–" + su.getDate() + "." + (su.getMonth() + 1) + "." + su.getFullYear();
+  }
   function schedNavLabel() {
     if (scheduleMode === "day") {
       var l = schedDate.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
@@ -2033,7 +2150,7 @@ button.week-col-header:active { background: var(--fill); }
     }
     if (scheduleMode === "week") {
       var mo = mondayOf(schedDate), fr = addDays(mo, 4);
-      return mo.getDate() + ". " + (mo.getMonth() !== fr.getMonth() ? MONTHS_SHORT[mo.getMonth()] + " " : "") +
+      return "KW " + isoWeek(mo).week + " · " + mo.getDate() + ". " + (mo.getMonth() !== fr.getMonth() ? MONTHS_SHORT[mo.getMonth()] + " " : "") +
         "– " + fr.getDate() + ". " + MONTHS_SHORT[fr.getMonth()] + " " + fr.getFullYear();
     }
     var ml = scheduleMonthCursor.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
@@ -2440,12 +2557,16 @@ button.week-col-header:active { background: var(--fill); }
   function openLectureSheet() {
     var chosenCourseId = state.courses[0] ? state.courses[0].id : null;
     var chosenType = "lecture";
-    var preDay = weekdayIdx(parseDateStr(selectedDateFor("schedule"))); // selected day in the Plan view
+    var preDate = parseDateStr(selectedDateFor("schedule"));            // selected day in the Plan view
+    var preDay = weekdayIdx(preDate);
+    var weekMon = mondayOf(preDate);                                       // the lecture only exists in this week
 
     var html = '<div class="sheet-title" id="lecSheetTitle">' + lectureSheetTitle(chosenType, true) + "</div>";
     html += '<div class="field"><label>Modul</label>' + modulePickerHtml("lecCourse", chosenCourseId, false) + "</div>";
     html += '<div class="field"><label>Art</label>' + courseTypeSegHtml("lecType", chosenType) + "</div>";
-    html += '<div class="field"><label>Wochentag</label><select id="lecDay">' + DAY_NAMES.map(function (d, i) { return '<option value="' + i + '"' + (i === preDay ? " selected" : "") + ">" + d + "</option>"; }).join("") + "</select></div>";
+    html += '<div class="field"><label>Woche</label><div class="week-pick"><button type="button" class="month-nav" id="lecWeekPrev" aria-label="Woche zurück">‹</button>' +
+      '<div class="wp-label" id="lecWeekLabel"></div><button type="button" class="month-nav" id="lecWeekNext" aria-label="Woche weiter">›</button></div></div>';
+    html += '<div class="field"><label>Tag</label><select id="lecDay"></select></div>';
     html += '<div class="field" style="display:flex; gap:0.6rem;"><div style="flex:1; min-width:0;"><label>Start</label><input type="time" id="lecStart" value="09:00"></div><div style="flex:1; min-width:0;"><label>Ende</label><input type="time" id="lecEnd" value="10:30"></div></div>';
     html += '<div class="field"><label>Raum (optional)</label><input type="text" id="lecRoom" placeholder="z. B. A1.12"></div>';
     html += '<button class="sheet-primary" id="saveLecBtn">Hinzufügen</button>';
@@ -2463,15 +2584,28 @@ button.week-col-header:active { background: var(--fill); }
         return;
       }
       var day = +document.getElementById("lecDay").value;
+      var lecDate = dateStrOf(addDays(weekMon, day));
       var start = document.getElementById("lecStart").value;
       var end = document.getElementById("lecEnd").value;
       if (!start || !end) {
         document.getElementById("lecSheetMsg").textContent = "Bitte Start- und Endzeit angeben.";
         return;
       }
-      state.schedule.push(touch({ id: uid(), courseId: chosenCourseId, type: chosenType, day: day, start: start, end: end, room: document.getElementById("lecRoom").value.trim(), notes: "" }));
+      state.schedule.push(touch({ id: uid(), courseId: chosenCourseId, type: chosenType, date: lecDate, day: day, start: start, end: end, room: document.getElementById("lecRoom").value.trim(), notes: "" }));
+      setSchedDate(parseDateStr(lecDate)); // keep the Plan on the week the lecture was created for
       saveState(); closeSheet(); renderRoute();
     });
+    function renderLecWeek() {
+      document.getElementById("lecWeekLabel").innerHTML = "KW " + isoWeek(weekMon).week + "<small>" + weekRangeLabel(weekMon) + "</small>";
+      var sel = document.getElementById("lecDay"), keep = sel.value !== "" ? +sel.value : preDay;
+      sel.innerHTML = DAY_NAMES_LONG.map(function (d, i) {
+        var dd = addDays(weekMon, i);
+        return '<option value="' + i + '"' + (i === keep ? " selected" : "") + ">" + d + ", " + dd.getDate() + "." + (dd.getMonth() + 1) + ".</option>";
+      }).join("");
+    }
+    document.getElementById("lecWeekPrev").addEventListener("click", function () { weekMon = addDays(weekMon, -7); haptic(6); renderLecWeek(); });
+    document.getElementById("lecWeekNext").addEventListener("click", function () { weekMon = addDays(weekMon, 7); haptic(6); renderLecWeek(); });
+    renderLecWeek();
     wireCourseTypeSeg("lecType", function (t) {
       chosenType = t;
       document.getElementById("lecSheetTitle").textContent = lectureSheetTitle(t, true);
@@ -2499,7 +2633,9 @@ button.week-col-header:active { background: var(--fill); }
         course = touch({ id: uid(), name: name, color: PALETTE[state.courses.length % PALETTE.length], type: "lecture" });
         state.courses.push(course);
       }
-      state.schedule.push(touch({ id: uid(), courseId: course.id, day: dayIdx, start: start, end: end, room: room, notes: "" }));
+      // like new lectures: only for the week that is selected in the Plan
+      var dDate = dateStrOf(addDays(mondayOf(schedDate), dayIdx));
+      state.schedule.push(touch({ id: uid(), courseId: course.id, date: dDate, day: dayIdx, start: start, end: end, room: room, notes: "" }));
       added++;
     });
     return { added: added, failed: failed };
@@ -2568,7 +2704,10 @@ button.week-col-header:active { background: var(--fill); }
         state.courses.push(course);
       }
       dayIdxs.forEach(function (dayIdx) {
-        state.schedule.push(touch({ id: uid(), courseId: course.id, day: dayIdx, start: start, end: end, room: location, notes: "" }));
+        // only explicit weekly series (RRULE) repeat; single events stay on their own date
+        var item = { id: uid(), courseId: course.id, day: dayIdx, start: start, end: end, room: location, notes: "" };
+        if (!ev.RRULE) item.date = dtStart.dateStr;
+        state.schedule.push(touch(item));
         added++;
       });
     });
@@ -2889,6 +3028,10 @@ button.week-col-header:active { background: var(--fill); }
     var sem = parsed.seminars.indexOf(pref.sem) !== -1 ? pref.sem : null;
     var ueb = parsed.uebungen.indexOf(pref.ueb) !== -1 ? pref.ueb : null;
     var first = parsed.days[0].date, last = parsed.days[parsed.days.length - 1].date;
+    // the KW printed on the table is used as a cross-check for the dates
+    var kwMismatch = !!parsed.kw && parsed.days.some(function (d) { return isoWeek(parseDateStr(d.date)).week !== parsed.kw; });
+    var weekFrom = dateStrOf(mondayOf(parseDateStr(first))), weekTo = dateStrOf(addDays(mondayOf(parseDateStr(last)), 6));
+    function datedInWeek() { return state.schedule.filter(function (x) { return x.date && x.date >= weekFrom && x.date <= weekTo; }); }
     function fmt(ds) { var p = ds.split("-"); return p[2] + "." + p[1] + "."; }
     var opts = function (list, sel, word) {
       return '<option value="">Bitte wählen …</option>' + list.map(function (n) { return '<option value="' + n + '"' + (n === sel ? " selected" : "") + ">" + word + " " + n + "</option>"; }).join("");
@@ -2897,11 +3040,13 @@ button.week-col-header:active { background: var(--fill); }
       '<div class="tt-panel">' +
         '<div class="tt-head"><strong>Stundenplan' + (parsed.kw ? " KW " + parsed.kw : "") + " erkannt</strong>" +
           "<span>" + fmt(first) + "–" + fmt(last) + last.slice(0, 4) + " · " + parsed.days.length + " Tage · " + total + " Kurs-Zellen für alle Gruppen</span></div>" +
+        (kwMismatch ? '<div class="tt-warn">Achtung: Die Daten in der PDF passen nicht zur aufgedruckten KW ' + parsed.kw + " – bitte Vorschau prüfen.</div>" : "") +
         '<div class="field tt-row2">' +
           '<div><label>Dein Seminar</label><select id="ttSem">' + opts(parsed.seminars, sem, "Seminar") + "</select></div>" +
           '<div><label>Deine Übungsgruppe</label><select id="ttUeb">' + opts(parsed.uebungen, ueb, "Übung") + "</select></div>" +
         "</div>" +
         '<div class="tt-preview" id="ttPreview"></div>' +
+        '<label class="tt-replace" id="ttReplaceWrap" hidden><input type="checkbox" id="ttReplace"><span id="ttReplaceText"></span></label>' +
         '<button type="button" class="sheet-primary" id="ttImportBtn">Termine übernehmen</button>' +
         '<div class="field-error" id="ttMsg"></div>' +
       "</div>";
@@ -2919,6 +3064,10 @@ button.week-col-header:active { background: var(--fill); }
         btn.disabled = true; btn.textContent = "Termine übernehmen";
         return;
       }
+      var replace = document.getElementById("ttReplace").checked;
+      var old = datedInWeek();
+      document.getElementById("ttReplaceWrap").hidden = !old.length;
+      document.getElementById("ttReplaceText").textContent = "Geänderter Plan? Die " + old.length + " bisherigen Termine aus KW " + (parsed.kw || isoWeek(parseDateStr(first)).week) + " vorher entfernen";
       var html = "", lastDate = null, fresh = 0;
       cur.list.forEach(function (ev) {
         if (ev.date !== lastDate) {
@@ -2927,7 +3076,7 @@ button.week-col-header:active { background: var(--fill); }
           html += '<div class="tt-day">' + DAY_NAMES_LONG[weekdayIdx(dd)] + ", " + fmt(ev.date) + "</div>";
         }
         var c = ttCourseFor(ev.title, false);
-        var dup = c && ttIsDuplicate(ev, c.id);
+        var dup = !replace && c && ttIsDuplicate(ev, c.id);
         if (!dup) fresh++;
         html += '<div class="tt-ev' + (dup ? " dup" : "") + '"><span class="t">' + ev.start + "–" + ev.end + '</span><span class="m">' +
           escapeHtml(ev.title) + " · " + TT_TYPE_LABEL[ev.type] + (dup ? " · schon vorhanden" : "") +
@@ -2944,11 +3093,17 @@ button.week-col-header:active { background: var(--fill); }
       haptic(6); refresh();
     });
     uebSel.addEventListener("change", function () { haptic(6); refresh(); });
+    document.getElementById("ttReplace").addEventListener("change", function () { haptic(6); refresh(); });
     btn.addEventListener("click", function () {
       var cur = current();
       if (!cur.sem || !cur.ueb) { document.getElementById("ttMsg").textContent = "Bitte Seminar und Übungsgruppe wählen."; return; }
       try { localStorage.setItem(TT_PREF_KEY, JSON.stringify({ sem: cur.sem, ueb: cur.ueb })); } catch (e) {}
-      var added = [], skipped = 0;
+      var added = [], skipped = 0, removed = [];
+      if (document.getElementById("ttReplace").checked) {
+        removed = datedInWeek();
+        state.schedule = state.schedule.filter(function (x) { return removed.indexOf(x) === -1; });
+        removed.forEach(function (x) { markDeleted("schedule", x.id); });
+      }
       cur.list.forEach(function (ev) {
         var c = ttCourseFor(ev.title, true);
         if (ttIsDuplicate(ev, c.id)) { skipped++; return; }
@@ -2962,15 +3117,137 @@ button.week-col-header:active { background: var(--fill); }
       if (added.length) { setSchedDate(parseDateStr(cur.list[0].date)); scheduleMode = "week"; }
       closeSheet();
       if (currentView() !== "schedule") goto("schedule"); else renderRoute();
-      showUndoToast(added.length + (added.length === 1 ? " Termin" : " Termine") + " übernommen" + (skipped ? " (" + skipped + " waren schon da)" : "") + ".", function () {
+      showUndoToast(added.length + (added.length === 1 ? " Termin" : " Termine") + " übernommen" + (removed.length ? ", " + removed.length + " alte ersetzt" : "") + (skipped ? " (" + skipped + " waren schon da)" : "") + ".", function () {
         state.schedule = state.schedule.filter(function (x) {
           if (added.indexOf(x.id) !== -1) { markDeleted("schedule", x.id); return false; }
           return true;
         });
+        removed.forEach(function (x) { touch(x); state.schedule.push(x); delete state._deleted.schedule[x.id]; });
         saveState(); renderRoute();
       });
     });
     refresh();
+  }
+
+
+  // ======================================================================
+  // TERMINE VERWALTEN – Wochen entfernen, einzeln oder mehrere löschen
+  // ======================================================================
+  function deleteScheduleItems(items, label) {
+    if (!items.length) return;
+    var ids = items.map(function (x) { return x.id; });
+    state.schedule = state.schedule.filter(function (x) { return ids.indexOf(x.id) === -1; });
+    ids.forEach(function (id) { markDeleted("schedule", id); });
+    haptic(14); saveState(); renderRoute();
+    showUndoToast(label, function () {
+      items.forEach(function (x) { touch(x); state.schedule.push(x); delete state._deleted.schedule[x.id]; });
+      saveState(); renderRoute();
+      if (document.getElementById("mgrList")) renderScheduleManager();
+    });
+  }
+  var mgrSelected = {};
+  function openScheduleManager() {
+    mgrSelected = {};
+    openSheet('<div class="sheet-title">Termine verwalten</div><div id="mgrList"></div>');
+    renderScheduleManager();
+    var list = document.getElementById("mgrList");
+    list.addEventListener("change", function (e) {
+      var cb = e.target;
+      if (cb.matches("[data-sel]")) { mgrSelected[cb.getAttribute("data-sel")] = cb.checked; }
+      else if (cb.matches("[data-sel-week]")) {
+        var wk = cb.getAttribute("data-sel-week");
+        list.querySelectorAll('[data-sel][data-week="' + wk + '"]').forEach(function (x) { x.checked = cb.checked; mgrSelected[x.getAttribute("data-sel")] = cb.checked; });
+      }
+      haptic(5); updateMgrBar();
+    });
+    list.addEventListener("click", function (e) {
+      var del = e.target.closest("[data-del]");
+      if (del) {
+        var it = state.schedule.filter(function (x) { return x.id === del.getAttribute("data-del"); })[0];
+        if (it) { delete mgrSelected[it.id]; deleteScheduleItems([it], "Termin gelöscht."); renderScheduleManager(); }
+        return;
+      }
+      var wkBtn = e.target.closest("[data-del-week]");
+      if (wkBtn) {
+        var wkKey = wkBtn.getAttribute("data-del-week");
+        var items = state.schedule.filter(function (x) { return mgrWeekKey(x) === wkKey; });
+        items.forEach(function (x) { delete mgrSelected[x.id]; });
+        deleteScheduleItems(items, (wkKey === "weekly" ? "Wiederkehrende Termine" : "KW " + (+wkKey.split("-W")[1].slice(0, 2))) + " entfernt (" + items.length + ").");
+        renderScheduleManager();
+        return;
+      }
+      if (e.target.closest("#mgrDeleteSel")) {
+        var sel = state.schedule.filter(function (x) { return mgrSelected[x.id]; });
+        mgrSelected = {};
+        deleteScheduleItems(sel, sel.length + (sel.length === 1 ? " Termin" : " Termine") + " gelöscht.");
+        renderScheduleManager();
+        return;
+      }
+      if (e.target.closest("#mgrClearSel")) { mgrSelected = {}; renderScheduleManager(); }
+    });
+  }
+  function mgrWeekKey(x) {
+    if (!x.date) return "weekly";
+    var mo = mondayOf(parseDateStr(x.date)), w = isoWeek(mo);
+    return w.year + "-W" + pad2(w.week) + "-" + dateStrOf(mo);
+  }
+  function updateMgrBar() {
+    var n = state.schedule.filter(function (x) { return mgrSelected[x.id]; }).length;
+    var c = document.getElementById("mgrCount"), b = document.getElementById("mgrDeleteSel");
+    if (!c) return;
+    c.textContent = n ? n + " ausgewählt" : "Tippe Kästchen an, um mehrere zu löschen";
+    b.disabled = !n; b.textContent = n ? n + " löschen" : "Löschen";
+    document.getElementById("mgrClearSel").hidden = !n;
+    // week checkbox reflects its rows (all / none / some)
+    document.querySelectorAll("[data-sel-week]").forEach(function (wcb) {
+      var rows = document.querySelectorAll('[data-sel][data-week="' + wcb.getAttribute("data-sel-week") + '"]');
+      var on = 0; rows.forEach(function (r) { if (r.checked) on++; });
+      wcb.checked = rows.length > 0 && on === rows.length; wcb.indeterminate = on > 0 && on < rows.length;
+    });
+  }
+  function renderScheduleManager() {
+    var host = document.getElementById("mgrList"); if (!host) return;
+    if (!state.schedule.length) {
+      host.innerHTML = '<div class="mgr-empty">Noch keine Termine im Stundenplan. Lege eine Vorlesung an oder importiere deinen Stundenplan (PDF).</div>';
+      return;
+    }
+    var groups = {};
+    state.schedule.forEach(function (x) { var k = mgrWeekKey(x); (groups[k] = groups[k] || []).push(x); });
+    var keys = Object.keys(groups).sort(function (a, b) { return a === "weekly" ? 1 : b === "weekly" ? -1 : a < b ? -1 : 1; });
+    var thisWeek = mgrWeekKey({ date: dateStrOf(new Date()) });
+    var html = "";
+    keys.forEach(function (k) {
+      var items = groups[k].slice().sort(function (a, b) {
+        var da = a.date || String(a.day), db = b.date || String(b.day);
+        return da !== db ? (da < db ? -1 : 1) : toMinutes(a.start) - toMinutes(b.start);
+      });
+      var title, sub;
+      if (k === "weekly") { title = "Jede Woche (wiederkehrend)"; sub = items.length + (items.length === 1 ? " Termin" : " Termine") + " · ältere Einträge"; }
+      else {
+        var mon = parseDateStr(k.split("-W")[1].slice(3));
+        title = "KW " + +k.split("-W")[1].slice(0, 2) + (k === thisWeek ? " · diese Woche" : k < thisWeek ? " · vorbei" : "");
+        sub = weekRangeLabel(mon) + " · " + items.length + (items.length === 1 ? " Termin" : " Termine");
+      }
+      html += '<div class="mgr-week"><div class="mgr-week-head">' +
+        '<input type="checkbox" class="mgr-check" data-sel-week="' + k + '" aria-label="Ganze Woche auswählen">' +
+        '<div class="mw-text"><strong>' + title + "</strong><span>" + sub + "</span></div>" +
+        '<button type="button" class="mgr-week-del" data-del-week="' + k + '">' + (k === "weekly" ? "Alle entfernen" : "Woche entfernen") + "</button></div>";
+      items.forEach(function (x) {
+        var c = courseById(x.courseId);
+        var when = x.date ? DAY_NAMES[weekdayIdx(parseDateStr(x.date))] + " " + x.date.slice(8) + "." + x.date.slice(5, 7) + "." : "jeden " + DAY_NAMES[x.day];
+        html += '<div class="mgr-row"><input type="checkbox" class="mgr-check" data-sel="' + x.id + '" data-week="' + k + '"' + (mgrSelected[x.id] ? " checked" : "") + ' aria-label="Auswählen">' +
+          '<span class="dot" style="background:var(--' + (c ? c.color : "blue") + ')"></span>' +
+          '<div class="mr-main">' + escapeHtml(c ? c.name : "Kurs") + " · " + COURSE_TYPES[entryType(x)] +
+          '<small><span class="mr-time">' + when + " · " + x.start + "–" + x.end + "</span>" + (x.room ? " · " + escapeHtml(x.room) : "") + "</small></div>" +
+          '<button type="button" class="mgr-del" data-del="' + x.id + '" aria-label="Termin löschen">✕</button></div>';
+      });
+      html += "</div>";
+    });
+    html += '<div class="mgr-bar"><span class="mb-count" id="mgrCount"></span>' +
+      '<button type="button" class="sheet-secondary" id="mgrClearSel" hidden>Auswahl aufheben</button>' +
+      '<button type="button" class="sheet-primary sheet-danger" id="mgrDeleteSel" disabled>Löschen</button></div>';
+    host.innerHTML = html;
+    updateMgrBar();
   }
 
   function openImportSheet() {
@@ -2987,7 +3264,7 @@ button.week-col-header:active { background: var(--fill); }
         '<div id="ttPanelHost"></div>' +
       "</div>" +
       '<div style="text-align:center; color:var(--fg-dim); font-size:0.78rem; margin:0.9rem 0;">— oder Text einfügen —</div>' +
-      '<p style="color:var(--fg-dim); font-size:0.85rem; margin:0 0 0.7rem; line-height:1.5;">Ein Termin pro Zeile, im Format:<br>' +
+      '<p style="color:var(--fg-dim); font-size:0.85rem; margin:0 0 0.7rem; line-height:1.5;">Ein Termin pro Zeile – gilt für die im Plan gewählte Woche (KW ' + isoWeek(mondayOf(schedDate)).week + "). Format:<br>" +
       '<code style="background:var(--fill); padding:0.15rem 0.4rem; border-radius:5px; font-size:0.82rem;">Wochentag HH:MM-HH:MM Kursname, Raum</code><br>' +
       'z. B. <code style="background:var(--fill); padding:0.15rem 0.4rem; border-radius:5px; font-size:0.82rem;">Mo 08:30-10:00 BWL I, A1.12</code></p>' +
       '<div class="field"><textarea id="importText" rows="6" placeholder="Mo 08:30-10:00 BWL I, A1.12"></textarea></div>' +
@@ -3044,6 +3321,7 @@ button.week-col-header:active { background: var(--fill); }
     });
   }
   document.getElementById("importScheduleBtn").addEventListener("click", openImportSheet);
+  document.getElementById("manageScheduleBtn").addEventListener("click", openScheduleManager);
 
   // ---------- module quick-filter pill bar (shared by Aufgaben + Prüfungen) ----------
   function courseFilterPillsHtml(activeId, scope) {
@@ -3814,5 +4092,3 @@ button.week-col-header:active { background: var(--fill); }
   setInterval(checkReminders, 60000);
 })();
 </script>
-
-</body></html>
