@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Uni Do</title>
+<title>index</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 /* Layout: tab-app shell (header + 4 full-height views + liquid-glass bottom bar).
@@ -267,7 +267,8 @@ button.week-col-header:active { background: var(--fill); }
 .week-col.today .wch-num { background: var(--red); color: #fff; }
 .week-col.selected:not(.today) .wch-num { background: var(--fill); outline: 1.5px solid var(--blue); outline-offset: -1.5px; }
 .week-hour-label { font-size: 0.56rem; color: var(--fg-faint); border-top: 1px solid var(--separator); padding-top: 2px; padding-left: 0.3rem; box-sizing: border-box; white-space: nowrap; }
-.week-hourcol .week-col-header { visibility: hidden; }
+.week-hourcol .week-col-header { color: transparent; } /* keeps the header's bottom line → one straight line across */
+.week-hourcol .week-col-header + .week-hour-label { border-top: none; }
 .week-col { flex: 1 1 0; min-width: 0; border-left: 1px solid var(--separator); }
 .week-col-body { position: relative; cursor: pointer; }
 .week-hline { position: absolute; left: 0; right: 0; border-top: 1px solid var(--separator); }
@@ -397,6 +398,41 @@ button.week-col-header:active { background: var(--fill); }
 }
 .sheet-danger { color: var(--red); }
 .sheet-primary.sheet-danger { background: var(--red); color: #fff; }
+/* ---- PDF-Stundenplan-Konverter ---- */
+.tt-panel { margin-top: 0.8rem; padding: 0.85rem; border-radius: 14px; background: var(--card-2); border: 1px solid var(--separator); }
+.tt-head { display: flex; flex-direction: column; gap: 0.1rem; margin-bottom: 0.8rem; }
+.tt-head strong { font-size: 0.98rem; }
+.tt-head span { font-size: 0.8rem; color: var(--fg-dim); }
+.tt-row2 { display: flex; gap: 0.6rem; }
+.tt-row2 > div { flex: 1; min-width: 0; }
+.tt-preview { max-height: 38vh; overflow-y: auto; border-radius: 10px; background: var(--card); margin: 0.2rem 0 0.4rem; }
+.tt-day { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--fg-dim); padding: 0.55rem 0.75rem 0.2rem; }
+.tt-ev { display: flex; gap: 0.6rem; padding: 0.4rem 0.75rem; border-top: 1px solid var(--separator); font-size: 0.83rem; align-items: baseline; }
+.tt-day + .tt-ev { border-top: none; }
+.tt-ev .t { font-variant-numeric: tabular-nums; color: var(--fg-dim); flex: none; width: 5.6rem; }
+.tt-ev .m { flex: 1; min-width: 0; }
+.tt-ev .m small { display: block; color: var(--fg-dim); font-size: 0.74rem; }
+.tt-ev.dup { opacity: 0.5; }
+.tt-hint { font-size: 0.8rem; color: var(--fg-dim); padding: 0.8rem 0.75rem; }
+.tt-loading { font-size: 0.84rem; color: var(--fg-dim); margin-top: 0.7rem; }
+
+/* ---- verstecktes Mini-Game ---- */
+.game-overlay { position: fixed; inset: 0; z-index: 70; background: var(--bg); display: flex; flex-direction: column;
+  padding: calc(0.6rem + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(0.8rem + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.game-overlay[hidden] { display: none; }
+.game-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.5rem; }
+.game-top strong { font-size: 1.05rem; }
+.game-stats { font-size: 0.82rem; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+.game-close { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--fill); color: var(--fg); font-size: 0.9rem; cursor: pointer; }
+.game-canvas-wrap { flex: 1; min-height: 0; position: relative; border-radius: 18px; overflow: hidden; background: var(--card); border: 1px solid var(--separator); touch-action: none; }
+.game-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+.game-msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; text-align: center; padding: 1.5rem; }
+.game-msg[hidden] { display: none; }
+.game-msg h3 { margin: 0; font-size: 1.3rem; }
+.game-msg p { margin: 0; color: var(--fg-dim); font-size: 0.88rem; line-height: 1.5; max-width: 18rem; white-space: pre-line; }
+.game-msg button { margin-top: 0.6rem; width: auto; padding: 0.7rem 1.6rem; }
+.about-credit { margin-top: 0.7rem; font-size: 0.84rem; color: var(--fg); -webkit-user-select: none; user-select: none; cursor: default; }
+.about-credit strong { font-weight: 700; }
 .field-error { color: var(--red); font-size: 0.82rem; margin-top: 0.5rem; min-height: 1.1em; }
 
 /* ---- Settings sheet ---- */
@@ -677,6 +713,21 @@ button.week-col-header:active { background: var(--fill); }
         <span>Prüfungen</span>
       </button>
     </nav>
+  </div>
+
+  <div class="game-overlay" id="gameOverlay" hidden role="dialog" aria-label="Deadline Dash">
+    <div class="game-top">
+      <div><strong>Deadline Dash</strong><div class="game-stats" id="gameStats">Punkte 0 · ♥♥♥</div></div>
+      <button type="button" class="game-close" id="gameCloseBtn" aria-label="Spiel schließen">✕</button>
+    </div>
+    <div class="game-canvas-wrap" id="gameWrap">
+      <canvas id="gameCanvas"></canvas>
+      <div class="game-msg" id="gameMsg">
+        <h3 id="gameMsgTitle">Deadline Dash</h3>
+        <p id="gameMsgText">Fang erledigte Aufgaben ✓ mit deinem Doktorhut und weich den roten Deadlines aus. Steuerung: Finger ziehen oder ← →.</p>
+        <button type="button" class="sheet-primary" id="gameStartBtn">Los geht’s</button>
+      </div>
+    </div>
   </div>
 
   <div class="undo-toast" id="undoToast" hidden>
@@ -1285,7 +1336,7 @@ button.week-col-header:active { background: var(--fill); }
     var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Uni Do//DE", "CALSCALE:GREGORIAN"];
     state.schedule.forEach(function (s) {
       var c = courseById(s.courseId);
-      var day = nextDateForWeekday(s.day);
+      var day = s.date ? parseDateStr(s.date) : nextDateForWeekday(s.day);
       var sp = s.start.split(":"), ep = s.end.split(":");
       var dtStart = new Date(day); dtStart.setHours(+sp[0], +sp[1], 0, 0);
       var dtEnd = new Date(day); dtEnd.setHours(+ep[0], +ep[1], 0, 0);
@@ -1294,7 +1345,7 @@ button.week-col-header:active { background: var(--fill); }
       lines.push("DTSTAMP:" + dtstampUtc);
       lines.push("DTSTART:" + icsLocalStamp(dtStart));
       lines.push("DTEND:" + icsLocalStamp(dtEnd));
-      lines.push("RRULE:FREQ=WEEKLY;BYDAY=" + ICS_DAYS[s.day]);
+      if (!s.date) lines.push("RRULE:FREQ=WEEKLY;BYDAY=" + ICS_DAYS[s.day]);
       lines.push(icsFold("SUMMARY:" + icsEscape(c ? c.name : "Kurs")));
       if (s.room) lines.push(icsFold("LOCATION:" + icsEscape(s.room)));
       if (s.notes) lines.push(icsFold("DESCRIPTION:" + icsEscape(s.notes)));
@@ -1388,10 +1439,12 @@ button.week-col-header:active { background: var(--fill); }
       '<button class="sheet-secondary sheet-danger" id="deleteAllBtn" style="margin-top:0.9rem;">Alle Daten löschen</button>' +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.0<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>';
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.1<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
     document.getElementById("openAccountFromSettings").addEventListener("click", function () { openAccountSheet(); });
+    document.getElementById("aboutCredit").addEventListener("click", secretTapper(function () { closeSheet(); openGame(); }));
 
     document.getElementById("themeSeg").addEventListener("click", function (e) {
       var b = e.target.closest("[data-theme-choice]"); if (!b) return;
@@ -1839,13 +1892,13 @@ button.week-col-header:active { background: var(--fill); }
     var d = new Date();
     var dayIdx = (d.getDay() + 6) % 7;
     var nowMin = d.getHours() * 60 + d.getMinutes();
-    var todays = state.schedule.filter(function (s) { return s.day === dayIdx; }).sort(function (a, b) { return toMinutes(a.start) - toMinutes(b.start); });
+    var todays = scheduleOn(d);
     var current = todays.filter(function (s) { return toMinutes(s.start) <= nowMin && nowMin < toMinutes(s.end); })[0];
     var items = [];
     if (current) items.push({ s: current, label: "Jetzt", isNow: true });
     for (var off = 0; off <= 7 && items.length < 8; off++) {
       var di = (dayIdx + off) % 7;
-      var list = state.schedule.filter(function (s) { return s.day === di; }).sort(function (a, b) { return toMinutes(a.start) - toMinutes(b.start); });
+      var list = scheduleOn(addDays(d, off));
       list.forEach(function (s) {
         if (items.length >= 8) return;
         if (current && s.id === current.id) return;
@@ -1862,13 +1915,13 @@ button.week-col-header:active { background: var(--fill); }
 
     var dayIdx = (d.getDay() + 6) % 7;
     var nowMin = d.getHours() * 60 + d.getMinutes();
-    var todays = state.schedule.filter(function (s) { return s.day === dayIdx; }).sort(function (a, b) { return toMinutes(a.start) - toMinutes(b.start); });
+    var todays = scheduleOn(d);
     var current = todays.filter(function (s) { return toMinutes(s.start) <= nowMin && nowMin < toMinutes(s.end); })[0];
     var next = todays.filter(function (s) { return toMinutes(s.start) > nowMin; })[0];
     if (!next) {
       for (var i = 1; i <= 7 && !next; i++) {
         var di2 = (dayIdx + i) % 7;
-        var list2 = state.schedule.filter(function (s) { return s.day === di2; }).sort(function (a, b) { return toMinutes(a.start) - toMinutes(b.start); });
+        var list2 = scheduleOn(addDays(d, i));
         if (list2.length) { next = list2[0]; next._dayOffset = i; }
       }
     }
@@ -2079,7 +2132,7 @@ button.week-col-header:active { background: var(--fill); }
     for (var h = HOUR_START; h < HOUR_END; h++) html += '<div class="hour-row"><span class="hour-label">' + h + ":00</span></div>";
     tl.innerHTML = html;
 
-    state.schedule.filter(function (s) { return s.day === selectedDay; }).forEach(function (it) {
+    scheduleOn(schedDate).forEach(function (it) {
       var c = courseById(it.courseId);
       var top = (toMinutes(it.start) - HOUR_START * 60) / 60 * HOUR_PX;
       var height = Math.max(30, (toMinutes(it.end) - toMinutes(it.start)) / 60 * HOUR_PX - 3);
@@ -2104,9 +2157,15 @@ button.week-col-header:active { background: var(--fill); }
     }
   }
 
-  function uniqueColorsForWeekday(wd) {
+  // entries on a given calendar day: weekly ones by weekday, imported/dated ones only on their date
+  function scheduleOn(dateObj) {
+    var ds = dateStrOf(dateObj), wd = weekdayIdx(dateObj);
+    return state.schedule.filter(function (s) { return s.date ? s.date === ds : s.day === wd; })
+      .sort(function (a, b) { return toMinutes(a.start) - toMinutes(b.start); });
+  }
+  function uniqueColorsForDate(dateObj) {
     var set = {}, out = [];
-    state.schedule.filter(function (s) { return s.day === wd; }).forEach(function (s) {
+    scheduleOn(dateObj).forEach(function (s) {
       var c = courseById(s.courseId); if (!c || set[c.color]) return;
       set[c.color] = true; out.push(c.color);
     });
@@ -2138,7 +2197,7 @@ button.week-col-header:active { background: var(--fill); }
 
     for (var dj = 0; dj < WEEK_DAYS; dj++) {
       var col = container.querySelector('.week-col-body[data-day="' + dj + '"]');
-      state.schedule.filter(function (s) { return s.day === dj; }).forEach(function (it) {
+      scheduleOn(addDays(monday, dj)).forEach(function (it) {
         var c = courseById(it.courseId);
         var top = (toMinutes(it.start) - HOUR_START * 60) / 60 * HOUR_PX;
         var height = Math.max(24, (toMinutes(it.end) - toMinutes(it.start)) / 60 * HOUR_PX - 2);
@@ -2177,7 +2236,7 @@ button.week-col-header:active { background: var(--fill); }
       var dateObj = new Date(year, month, day);
       var wd = weekdayIdx(dateObj);
       var dStr = dateStrOf(dateObj);
-      var dots = uniqueColorsForWeekday(wd).map(function (col) { return '<span class="mdot" style="background:var(--' + col + ')"></span>'; }).join("");
+      var dots = uniqueColorsForDate(dateObj).map(function (col) { return '<span class="mdot" style="background:var(--' + col + ')"></span>'; }).join("");
       html += '<button type="button" class="month-cell' + (dStr === todayStr ? " today" : "") + (dStr === selStr ? " selected" : "") +
         '" data-cal-scope="schedule" data-cal-date="' + dStr + '" data-weekday="' + wd + '">' +
         '<span class="mc-num">' + day + '</span><span class="mc-dots">' + dots + "</span></button>";
@@ -2230,7 +2289,9 @@ button.week-col-header:active { background: var(--fill); }
       '<div class="field"><label>Kurstitel</label><input type="text" id="editLecName" value="' + escapeHtml(course ? course.name : "") + '"></div>' +
       '<div class="field"><label>Farbe</label><div class="swatches" id="editLecSwatches"></div></div>' +
       '<div class="field"><label>Art</label>' + courseTypeSegHtml("editLecType", entryType(item)) + "</div>" +
-      '<div class="field"><label>Wochentag</label><select id="editLecDay">' + DAY_NAMES.map(function (d, i) { return '<option value="' + i + '"' + (i === item.day ? " selected" : "") + ">" + d + "</option>"; }).join("") + "</select></div>" +
+      (item.date
+        ? '<div class="field"><label>Datum (einmaliger Termin)</label>' + dateFieldBtnHtml("editLecDate", item.date, "Datum wählen") + "</div>"
+        : '<div class="field"><label>Wochentag</label><select id="editLecDay">' + DAY_NAMES.map(function (d, i) { return '<option value="' + i + '"' + (i === item.day ? " selected" : "") + ">" + d + "</option>"; }).join("") + "</select></div>") +
       '<div class="field" style="display:flex; gap:0.6rem;"><div style="flex:1; min-width:0;"><label>Start</label><input type="time" id="editLecStart" value="' + item.start + '"></div><div style="flex:1; min-width:0;"><label>Ende</label><input type="time" id="editLecEnd" value="' + item.end + '"></div></div>' +
       '<div class="field"><label>Raum</label><input type="text" id="editLecRoom" value="' + escapeHtml(item.room || "") + '"></div>' +
       '<div class="field"><label>Notizen</label><textarea id="editLecNotes" rows="3">' + escapeHtml(item.notes || "") + "</textarea></div>" +
@@ -2247,6 +2308,7 @@ button.week-col-header:active { background: var(--fill); }
       chosenColor = s.getAttribute("data-color");
       sw.querySelectorAll(".swatch").forEach(function (x) { x.classList.toggle("active", x === s); });
     });
+    if (item.date) wireDateField("editLecDate", { allowClear: false, placeholder: "Datum wählen" });
     wireCourseTypeSeg("editLecType", function (t) {
       chosenType = t;
       document.getElementById("editLecSheetTitle").textContent = lectureSheetTitle(t, false);
@@ -2255,7 +2317,10 @@ button.week-col-header:active { background: var(--fill); }
       var name = document.getElementById("editLecName").value.trim();
       if (course) { if (name) course.name = name; course.color = chosenColor; touch(course); }
       item.type = chosenType;
-      item.day = +document.getElementById("editLecDay").value;
+      if (item.date) {
+        item.date = document.getElementById("editLecDate").getAttribute("data-date") || item.date;
+        item.day = weekdayIdx(parseDateStr(item.date));
+      } else item.day = +document.getElementById("editLecDay").value;
       item.start = document.getElementById("editLecStart").value || item.start;
       item.end = document.getElementById("editLecEnd").value || item.end;
       item.room = document.getElementById("editLecRoom").value.trim();
@@ -2486,17 +2551,416 @@ button.week-col-header:active { background: var(--fill); }
     return { added: added, failed: failed };
   }
 
+  // ======================================================================
+  // STUNDENPLAN-PDF (Tabelle) → Termine
+  // Rebuilds the table grid from the PDF's thin border rectangles (merged
+  // cells included), reads the time header, the "Seminar N"/"Übung N" rows
+  // and the date per page, and returns one event per course cell.
+  // ======================================================================
+  var PDFJS_VER = "3.11.174";
+  var PDFJS_BASE = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/" + PDFJS_VER + "/";
+  var pdfjsPromise = null;
+  function loadScriptOnce(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = src; s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error("Konnte " + src + " nicht laden")); };
+      document.head.appendChild(s);
+    });
+  }
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfjsPromise) return pdfjsPromise;
+    // the worker script is loaded as a normal script first: pdf.js then runs it on the
+    // main thread (no cross-origin Worker needed, which artifact pages don't allow)
+    pdfjsPromise = loadScriptOnce(PDFJS_BASE + "pdf.worker.min.js")
+      .then(function () { return loadScriptOnce(PDFJS_BASE + "pdf.min.js"); })
+      .then(function () {
+        var lib = window.pdfjsLib;
+        if (!lib) throw new Error("PDF-Bibliothek nicht verfügbar");
+        lib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + "pdf.worker.min.js";
+        return lib;
+      });
+    pdfjsPromise.catch(function () { pdfjsPromise = null; });
+    return pdfjsPromise;
+  }
+
+  var MONTHS_DE = { januar: 1, februar: 2, "märz": 3, maerz: 3, april: 4, mai: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, dezember: 12 };
+  function ttClusterValues(vals, tol) {
+    vals = vals.slice().sort(function (a, b) { return a - b; });
+    var out = [];
+    vals.forEach(function (v) {
+      if (out.length && Math.abs(v - out[out.length - 1].sum / out[out.length - 1].n) <= tol) { out[out.length - 1].sum += v; out[out.length - 1].n++; }
+      else out.push({ sum: v, n: 1 });
+    });
+    return out.map(function (c) { return c.sum / c.n; });
+  }
+  function ttParseTimes(str) {
+    var m = String(str).replace(/\s+/g, " ").match(/(\d{1,2})[:.](\d{2})\s*[-–]\s*(\d{1,2})[:.](\d{2})/);
+    if (!m) return null;
+    return { start: pad2(+m[1]) + ":" + m[2], end: pad2(+m[3]) + ":" + m[4] };
+  }
+  function ttTypeFromLetter(l) {
+    l = (l || "").toUpperCase();
+    if (l === "V") return "lecture";
+    if (l === "S") return "seminar";
+    if (l === "Ü" || l === "UE" || l === "U") return "tutorial";
+    return "extra";
+  }
+
+  // one page = one day
+  function ttParsePage(lib, page, ctx) {
+    var viewport = page.getViewport({ scale: 1 });
+    return Promise.all([page.getTextContent(), page.getOperatorList()]).then(function (res) {
+      var textContent = res[0], opList = res[1];
+      var OPS = lib.OPS, U = lib.Util;
+      // ---- thin filled rectangles = cell borders (in viewport coords, y down) ----
+      var borders = [];
+      var ctm = [1, 0, 0, 1, 0, 0], stack = [];
+      for (var i = 0; i < opList.fnArray.length; i++) {
+        var fn = opList.fnArray[i], args = opList.argsArray[i];
+        if (fn === OPS.save) stack.push(ctm.slice());
+        else if (fn === OPS.restore) ctm = stack.pop() || [1, 0, 0, 1, 0, 0];
+        else if (fn === OPS.transform) ctm = U.transform(ctm, args);
+        else if (fn === OPS.constructPath) {
+          var ops = args[0], a = args[1], k = 0;
+          for (var j = 0; j < ops.length; j++) {
+            if (ops[j] === OPS.rectangle) {
+              var x = a[k], y = a[k + 1], w = a[k + 2], h = a[k + 3]; k += 4;
+              var m = U.transform(viewport.transform, ctm);
+              var p1 = U.applyTransform([x, y], m), p2 = U.applyTransform([x + w, y + h], m);
+              var r = { x0: Math.min(p1[0], p2[0]), x1: Math.max(p1[0], p2[0]), y0: Math.min(p1[1], p2[1]), y1: Math.max(p1[1], p2[1]) };
+              var rw = r.x1 - r.x0, rh = r.y1 - r.y0;
+              if (Math.min(rw, rh) < 3.2 && Math.max(rw, rh) > 6) borders.push(r);
+            } else if (ops[j] === OPS.moveTo || ops[j] === OPS.lineTo) k += 2;
+            else if (ops[j] === OPS.curveTo) k += 6;
+            else if (ops[j] === OPS.curveTo2 || ops[j] === OPS.curveTo3) k += 4;
+          }
+        }
+      }
+      // ---- text items (viewport coords: x left, yc = vertical centre) ----
+      var items = textContent.items.filter(function (it) { return it.str && it.str.trim(); }).map(function (it) {
+        var t = U.transform(viewport.transform, it.transform);
+        var fh = Math.hypot(t[2], t[3]) || it.height || 8;
+        return { str: it.str.trim(), x0: t[4], x1: t[4] + it.width, yb: t[5], yc: t[5] - fh * 0.35 };
+      });
+      var allText = items.map(function (it) { return it.str; }).join(" ");
+
+      // semester years ("12. Oktober 2026 bis 29. Januar 2027") help to resolve "08.12." → year
+      if (!ctx.range) {
+        var rm = allText.match(/(\d{1,2})\.\s*([A-Za-zäÄ]+)\s+(\d{4})\s+bis\s+(\d{1,2})\.\s*([A-Za-zäÄ]+)\s+(\d{4})/);
+        if (rm && MONTHS_DE[rm[2].toLowerCase()] && MONTHS_DE[rm[5].toLowerCase()]) {
+          ctx.range = { sm: MONTHS_DE[rm[2].toLowerCase()], sy: +rm[3], em: MONTHS_DE[rm[5].toLowerCase()], ey: +rm[6] };
+        }
+      }
+      var kw = allText.match(/KW\s*(\d{1,2})/);
+      if (kw && !ctx.kw) ctx.kw = +kw[1];
+
+      // ---- grid ----
+      var vert = borders.filter(function (b) { return (b.y1 - b.y0) > (b.x1 - b.x0); });
+      var hor = borders.filter(function (b) { return (b.x1 - b.x0) > (b.y1 - b.y0); });
+      if (vert.length < 3 || hor.length < 3) return { ok: false };
+      var xs = ttClusterValues(vert.map(function (b) { return (b.x0 + b.x1) / 2; }), 2.5);
+      var ys = ttClusterValues(hor.map(function (b) { return (b.y0 + b.y1) / 2; }), 2.5);
+      var nC = xs.length - 1, nR = ys.length - 1;
+      if (nC < 2 || nR < 2) return { ok: false };
+      function covers(list, isVert, pos, mid) {
+        return list.some(function (b) {
+          if (isVert) return Math.abs((b.x0 + b.x1) / 2 - pos) <= 2.5 && b.y0 - 1.5 <= mid && b.y1 + 1.5 >= mid;
+          return Math.abs((b.y0 + b.y1) / 2 - pos) <= 2.5 && b.x0 - 1.5 <= mid && b.x1 + 1.5 >= mid;
+        });
+      }
+      var parent = [];
+      for (var q = 0; q < nR * nC; q++) parent[q] = q;
+      function find(a) { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; }
+      function unite(a, b) { a = find(a); b = find(b); if (a !== b) parent[b] = a; }
+      for (var r1 = 0; r1 < nR; r1++) {
+        for (var c1 = 0; c1 < nC; c1++) {
+          var midY = (ys[r1] + ys[r1 + 1]) / 2, midX = (xs[c1] + xs[c1 + 1]) / 2;
+          if (c1 + 1 < nC && !covers(vert, true, xs[c1 + 1], midY)) unite(r1 * nC + c1, r1 * nC + c1 + 1);
+          if (r1 + 1 < nR && !covers(hor, false, ys[r1 + 1], midX)) unite(r1 * nC + c1, (r1 + 1) * nC + c1);
+        }
+      }
+      var cells = {};
+      for (var r2 = 0; r2 < nR; r2++) for (var c2 = 0; c2 < nC; c2++) {
+        var root = find(r2 * nC + c2);
+        var cell = cells[root] || (cells[root] = { r0: r2, r1: r2, c0: c2, c1: c2, items: [] });
+        cell.r0 = Math.min(cell.r0, r2); cell.r1 = Math.max(cell.r1, r2);
+        cell.c0 = Math.min(cell.c0, c2); cell.c1 = Math.max(cell.c1, c2);
+      }
+      var cellList = Object.keys(cells).map(function (k2) { return cells[k2]; });
+      function cellAt(x, y) {
+        var c = -1, r = -1;
+        for (var a1 = 0; a1 < nC; a1++) if (x >= xs[a1] && x < xs[a1 + 1]) { c = a1; break; }
+        for (var a2 = 0; a2 < nR; a2++) if (y >= ys[a2] && y < ys[a2 + 1]) { r = a2; break; }
+        if (c < 0 || r < 0) return null;
+        return cells[find(r * nC + c)];
+      }
+      items.forEach(function (it) {
+        var cell = cellAt((it.x0 + it.x1) / 2, it.yc);
+        if (cell) cell.items.push(it);
+      });
+      function cellText(cell, sep) {
+        var its = cell.items.slice().sort(function (a, b) { return Math.abs(a.yb - b.yb) > 2 ? a.yb - b.yb : a.x0 - b.x0; });
+        var lines = [];
+        its.forEach(function (it) {
+          var last = lines[lines.length - 1];
+          if (last && Math.abs(last.yb - it.yb) <= 2) last.str += " " + it.str;
+          else lines.push({ yb: it.yb, str: it.str });
+        });
+        return sep === null ? lines.map(function (l) { return l.str; }) : lines.map(function (l) { return l.str; }).join(sep || " ");
+      }
+
+      // ---- labels: date, Seminar N / Übung N rows ----
+      var dateStr = null, seminars = {}, uebungen = {};
+      cellList.forEach(function (cell) {
+        var t = cellText(cell, " ");
+        var dm = t.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})?$/);
+        if (dm && !dateStr) {
+          var d = +dm[1], mo = +dm[2], y = dm[3] ? (+dm[3] < 100 ? 2000 + +dm[3] : +dm[3]) : null;
+          if (!y && ctx.range) y = mo >= ctx.range.sm ? ctx.range.sy : ctx.range.ey;
+          if (!y) { var now = new Date(); y = now.getFullYear(); if (mo < now.getMonth() - 5) y++; }
+          dateStr = y + "-" + pad2(mo) + "-" + pad2(d);
+        }
+        var sm = t.match(/^Seminar\s*(\d{1,2})$/i);
+        if (sm) seminars[+sm[1]] = { r0: cell.r0, r1: cell.r1, c1: cell.c1 };
+        var um = t.match(/^(?:Übung|Uebung)\s*(\d{1,2})$/i);
+        if (um) uebungen[+um[1]] = { r0: cell.r0, r1: cell.r1, c1: cell.c1 };
+      });
+      var semKeys = Object.keys(seminars);
+      if (!dateStr || !semKeys.length) return { ok: false };
+      var bodyTop = Math.min.apply(null, semKeys.map(function (k3) { return seminars[k3].r0; }));
+      var labelRight = Math.max.apply(null, semKeys.map(function (k3) { return seminars[k3].c1; }));
+
+      // ---- time per grid column, read from the header cells above the body ----
+      var colTimes = [];
+      cellList.forEach(function (cell) {
+        if (cell.r1 >= bodyTop) return;
+        var tm = ttParseTimes(cellText(cell, " "));
+        if (!tm) return;
+        for (var cc = cell.c0; cc <= cell.c1; cc++) colTimes[cc] = tm;
+      });
+
+      // ---- course cells ----
+      var events = [];
+      cellList.forEach(function (cell) {
+        if (cell.r0 < bodyTop || cell.c0 <= labelRight || !cell.items.length) return;
+        var lines = cellText(cell, null);
+        var flat = lines.join(" ");
+        if (/^mittag\W*essen$/i.test(flat.replace(/[\s-]/g, ""))) return;
+        if (/^(mittag-?\s*essen|pause)$/i.test(flat)) return;
+        var first = null, last = null;
+        for (var cc2 = cell.c0; cc2 <= cell.c1; cc2++) if (colTimes[cc2]) { if (!first) first = colTimes[cc2]; last = colTimes[cc2]; }
+        if (!first) return;
+        var room = "", people = [], titleParts = [], inRoom = false;
+        // room codes like "E001", "D301", "E001 / E002" (also when wrapped onto the next line)
+        var ROOM_RE = /^[\/\s,]*[A-Z]{0,3}\s?\d{1,4}[a-z]?(\s*[\/,]\s*[A-Z]{0,3}\s?\d{1,4}[a-z]?)*\s*\/?$/;
+        lines.forEach(function (ln) {
+          var rmm = ln.match(/^Raum\b\s*(.*)$/i);
+          if (rmm) { room = rmm[1].trim(); inRoom = true; }
+          else if (inRoom && ROOM_RE.test(ln)) room = (room + " " + ln).replace(/\s*\/\s*/g, " / ").replace(/\s+/g, " ").trim();
+          else if (!titleParts.length || /^(V|S|Ü|UE)$/i.test(ln) || /^Modul\b/i.test(ln)) titleParts.push(ln);
+          else { people.push(ln); inRoom = false; }
+        });
+        room = room.replace(/\s*\/\s*/g, " / ").replace(/^\/\s*|\s*\/$/g, "").trim();
+        var title = titleParts.join(" ").replace(/\s+/g, " ").trim();
+        var letter = "";
+        var lm = title.match(/^(.*?)\s+(V|S|Ü|UE)$/i);
+        if (lm) { title = lm[1].trim(); letter = lm[2]; }
+        var rows = { r0: cell.r0, r1: cell.r1 };
+        var semCovered = [], uebCovered = [];
+        semKeys.forEach(function (k4) { var s = seminars[k4]; if (s.r0 <= rows.r1 && s.r1 >= rows.r0) semCovered.push(+k4); });
+        Object.keys(uebungen).forEach(function (k5) { var u = uebungen[k5]; if (u.r0 <= rows.r1 && u.r1 >= rows.r0) uebCovered.push(+k5); });
+        events.push({
+          date: dateStr, start: first.start, end: last.end,
+          title: title || "Termin", type: ttTypeFromLetter(letter), letter: letter.toUpperCase(),
+          room: room, people: people.join(" ").replace(/\s+/g, " ").trim(),
+          seminars: semCovered, uebungen: uebCovered,
+          allGroups: semCovered.length === semKeys.length
+        });
+      });
+      events.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
+      return { ok: true, date: dateStr, events: events, seminars: semKeys.map(Number), uebungen: Object.keys(uebungen).map(Number),
+        semToUeb: semKeys.reduce(function (acc, k6) {
+          var s = seminars[k6];
+          Object.keys(uebungen).forEach(function (k7) { var u = uebungen[k7]; if (u.r0 <= s.r0 && u.r1 >= s.r1) acc[k6] = +k7; });
+          return acc;
+        }, {}) };
+    });
+  }
+  function parseTimetablePdf(arrayBuffer) {
+    return loadPdfJs().then(function (lib) {
+      return lib.getDocument({ data: new Uint8Array(arrayBuffer), isEvalSupported: false }).promise.then(function (doc) {
+        var ctx = {}, out = { days: [], seminars: {}, uebungen: {}, semToUeb: {}, kw: null };
+        var chain = Promise.resolve();
+        for (var p = 1; p <= doc.numPages; p++) (function (pn) {
+          chain = chain.then(function () { return doc.getPage(pn); }).then(function (page) { return ttParsePage(lib, page, ctx); }).then(function (res) {
+            if (!res.ok) return;
+            out.days.push({ date: res.date, events: res.events });
+            res.seminars.forEach(function (n) { out.seminars[n] = 1; });
+            res.uebungen.forEach(function (n) { out.uebungen[n] = 1; });
+            Object.keys(res.semToUeb).forEach(function (k) { out.semToUeb[k] = res.semToUeb[k]; });
+          });
+        })(p);
+        return chain.then(function () {
+          out.kw = ctx.kw || null;
+          out.seminars = Object.keys(out.seminars).map(Number).sort(function (a, b) { return a - b; });
+          out.uebungen = Object.keys(out.uebungen).map(Number).sort(function (a, b) { return a - b; });
+          out.days.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+          return out;
+        });
+      });
+    });
+  }
+  // events for one seminar + Übungsgruppe: Übung cells follow the Übungsgruppe, everything else the seminar row
+  function ttEventsFor(parsed, sem, ueb) {
+    var list = [];
+    parsed.days.forEach(function (d) {
+      d.events.forEach(function (ev) {
+        var mine = ev.type === "tutorial" ? ev.uebungen.indexOf(ueb) !== -1 : ev.seminars.indexOf(sem) !== -1;
+        if (mine) list.push(ev);
+      });
+    });
+    return list;
+  }
+
+  // ---- converter panel inside "Stundenplan importieren" ----
+  var TT_PREF_KEY = "unido_tt_groups_v1";
+  var TT_TYPE_LABEL = { lecture: "Vorlesung", seminar: "Seminar", tutorial: "Übung", extra: "Extra" };
+  function ttIsDuplicate(ev, courseId) {
+    return state.schedule.some(function (s) {
+      return s.date === ev.date && s.start === ev.start && s.end === ev.end && s.courseId === courseId && (s.type || "lecture") === ev.type;
+    });
+  }
+  function ttCourseFor(title, create) {
+    var c = state.courses.filter(function (x) { return x.name.toLowerCase() === title.toLowerCase(); })[0];
+    if (!c && create) {
+      c = touch({ id: uid(), name: title, color: PALETTE[state.courses.length % PALETTE.length] });
+      state.courses.push(c);
+    }
+    return c || null;
+  }
+  function handlePdfImport(file, host) {
+    host.innerHTML = '<div class="tt-loading">Lese Stundenplan aus „' + escapeHtml(file.name) + '“ …</div>';
+    var reader = new FileReader();
+    reader.onerror = function () { host.innerHTML = '<div class="field-error">Die Datei konnte nicht gelesen werden.</div>'; };
+    reader.onload = function (ev) {
+      parseTimetablePdf(ev.target.result).then(function (parsed) {
+        var total = parsed.days.reduce(function (n, d) { return n + d.events.length; }, 0);
+        if (!parsed.days.length || !parsed.seminars.length) {
+          host.innerHTML = '<div class="field-error">In dieser PDF habe ich keine Stundenplan-Tabelle mit „Seminar 1, 2, …“-Zeilen gefunden.</div>';
+          return;
+        }
+        renderTtPanel(parsed, total, host);
+      }).catch(function (err) {
+        host.innerHTML = '<div class="field-error">PDF konnte nicht ausgewertet werden: ' + escapeHtml((err && err.message) || String(err)) + "</div>";
+      });
+    };
+    reader.readAsArrayBuffer(file);
+  }
+  function renderTtPanel(parsed, total, host) {
+    var pref = {};
+    try { pref = JSON.parse(localStorage.getItem(TT_PREF_KEY) || "{}") || {}; } catch (e) { pref = {}; }
+    var sem = parsed.seminars.indexOf(pref.sem) !== -1 ? pref.sem : null;
+    var ueb = parsed.uebungen.indexOf(pref.ueb) !== -1 ? pref.ueb : null;
+    var first = parsed.days[0].date, last = parsed.days[parsed.days.length - 1].date;
+    function fmt(ds) { var p = ds.split("-"); return p[2] + "." + p[1] + "."; }
+    var opts = function (list, sel, word) {
+      return '<option value="">Bitte wählen …</option>' + list.map(function (n) { return '<option value="' + n + '"' + (n === sel ? " selected" : "") + ">" + word + " " + n + "</option>"; }).join("");
+    };
+    host.innerHTML =
+      '<div class="tt-panel">' +
+        '<div class="tt-head"><strong>Stundenplan' + (parsed.kw ? " KW " + parsed.kw : "") + " erkannt</strong>" +
+          "<span>" + fmt(first) + "–" + fmt(last) + last.slice(0, 4) + " · " + parsed.days.length + " Tage · " + total + " Kurs-Zellen für alle Gruppen</span></div>" +
+        '<div class="field tt-row2">' +
+          '<div><label>Dein Seminar</label><select id="ttSem">' + opts(parsed.seminars, sem, "Seminar") + "</select></div>" +
+          '<div><label>Deine Übungsgruppe</label><select id="ttUeb">' + opts(parsed.uebungen, ueb, "Übung") + "</select></div>" +
+        "</div>" +
+        '<div class="tt-preview" id="ttPreview"></div>' +
+        '<button type="button" class="sheet-primary" id="ttImportBtn">Termine übernehmen</button>' +
+        '<div class="field-error" id="ttMsg"></div>' +
+      "</div>";
+    var semSel = document.getElementById("ttSem"), uebSel = document.getElementById("ttUeb");
+    var btn = document.getElementById("ttImportBtn"), prev = document.getElementById("ttPreview");
+    function current() {
+      var s1 = semSel.value ? +semSel.value : null, u1 = uebSel.value ? +uebSel.value : null;
+      return { sem: s1, ueb: u1, list: (s1 && u1) ? ttEventsFor(parsed, s1, u1) : [] };
+    }
+    function refresh() {
+      var cur = current();
+      document.getElementById("ttMsg").textContent = "";
+      if (!cur.sem || !cur.ueb) {
+        prev.innerHTML = '<div class="tt-hint">Wähle dein Seminar und deine Übungsgruppe – dann siehst du hier genau deine Termine.</div>';
+        btn.disabled = true; btn.textContent = "Termine übernehmen";
+        return;
+      }
+      var html = "", lastDate = null, fresh = 0;
+      cur.list.forEach(function (ev) {
+        if (ev.date !== lastDate) {
+          lastDate = ev.date;
+          var dd = parseDateStr(ev.date);
+          html += '<div class="tt-day">' + DAY_NAMES_LONG[weekdayIdx(dd)] + ", " + fmt(ev.date) + "</div>";
+        }
+        var c = ttCourseFor(ev.title, false);
+        var dup = c && ttIsDuplicate(ev, c.id);
+        if (!dup) fresh++;
+        html += '<div class="tt-ev' + (dup ? " dup" : "") + '"><span class="t">' + ev.start + "–" + ev.end + '</span><span class="m">' +
+          escapeHtml(ev.title) + " · " + TT_TYPE_LABEL[ev.type] + (dup ? " · schon vorhanden" : "") +
+          "<small>" + escapeHtml([ev.room ? "Raum " + ev.room : "", ev.people].filter(Boolean).join(" · ")) + "</small></span></div>";
+      });
+      prev.innerHTML = html || '<div class="tt-hint">Für diese Gruppe stehen in der PDF keine Termine.</div>';
+      btn.disabled = fresh === 0;
+      btn.textContent = fresh ? fresh + (fresh === 1 ? " Termin übernehmen" : " Termine übernehmen") : "Alles schon übernommen";
+    }
+    semSel.addEventListener("change", function () {
+      // the Übungsgruppe that contains this seminar is suggested; it can still be changed
+      var guess = parsed.semToUeb[semSel.value];
+      if (guess && (!uebSel.value || current().ueb !== guess)) uebSel.value = String(guess);
+      haptic(6); refresh();
+    });
+    uebSel.addEventListener("change", function () { haptic(6); refresh(); });
+    btn.addEventListener("click", function () {
+      var cur = current();
+      if (!cur.sem || !cur.ueb) { document.getElementById("ttMsg").textContent = "Bitte Seminar und Übungsgruppe wählen."; return; }
+      try { localStorage.setItem(TT_PREF_KEY, JSON.stringify({ sem: cur.sem, ueb: cur.ueb })); } catch (e) {}
+      var added = [], skipped = 0;
+      cur.list.forEach(function (ev) {
+        var c = ttCourseFor(ev.title, true);
+        if (ttIsDuplicate(ev, c.id)) { skipped++; return; }
+        var item = touch({ id: uid(), courseId: c.id, type: ev.type, date: ev.date, day: weekdayIdx(parseDateStr(ev.date)),
+          start: ev.start, end: ev.end, room: ev.room, notes: ev.people });
+        state.schedule.push(item); added.push(item.id);
+      });
+      haptic(12);
+      saveState();
+      // jump to the imported week so the result is visible right away
+      if (added.length) { setSchedDate(parseDateStr(cur.list[0].date)); scheduleMode = "week"; }
+      closeSheet();
+      if (currentView() !== "schedule") goto("schedule"); else renderRoute();
+      showUndoToast(added.length + (added.length === 1 ? " Termin" : " Termine") + " übernommen" + (skipped ? " (" + skipped + " waren schon da)" : "") + ".", function () {
+        state.schedule = state.schedule.filter(function (x) {
+          if (added.indexOf(x.id) !== -1) { markDeleted("schedule", x.id); return false; }
+          return true;
+        });
+        saveState(); renderRoute();
+      });
+    });
+    refresh();
+  }
+
   function openImportSheet() {
     openSheet(
       '<div class="sheet-title">Stundenplan importieren</div>' +
       '<div class="field" style="position:relative;">' +
-        '<label>Datei importieren (.ics, .csv, .txt)</label>' +
+        '<label>Datei importieren (.pdf-Stundenplan, .ics, .csv, .txt)</label>' +
         '<label for="importFileInput" class="sheet-secondary" style="display:flex; align-items:center; justify-content:center; gap:0.5rem; cursor:pointer; margin:0;">' +
           '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>' +
           "<span>Datei auswählen</span>" +
         "</label>" +
-        '<input type="file" id="importFileInput" accept=".ics,.csv,.txt,text/calendar,text/plain,text/csv" style="position:absolute; opacity:0; width:1px; height:1px; overflow:hidden;">' +
+        '<input type="file" id="importFileInput" accept=".pdf,.ics,.csv,.txt,application/pdf,text/calendar,text/plain,text/csv" style="position:absolute; opacity:0; width:1px; height:1px; overflow:hidden;">' +
         '<div id="importFileName" style="font-size:0.78rem; color:var(--fg-dim); margin-top:0.4rem;"></div>' +
+        '<div id="ttPanelHost"></div>' +
       "</div>" +
       '<div style="text-align:center; color:var(--fg-dim); font-size:0.78rem; margin:0.9rem 0;">— oder Text einfügen —</div>' +
       '<p style="color:var(--fg-dim); font-size:0.85rem; margin:0 0 0.7rem; line-height:1.5;">Ein Termin pro Zeile, im Format:<br>' +
@@ -2526,6 +2990,13 @@ button.week-col-header:active { background: var(--fill); }
       if (!file) return;
       document.getElementById("importFileName").textContent = file.name;
       var lowerName = file.name.toLowerCase();
+      document.getElementById("ttPanelHost").innerHTML = "";
+      document.getElementById("importResult").textContent = "";
+      if (lowerName.slice(-4) === ".pdf" || file.type === "application/pdf") {
+        handlePdfImport(file, document.getElementById("ttPanelHost"));
+        e.target.value = ""; // same file can be picked again
+        return;
+      }
       var isIcs = lowerName.slice(-4) === ".ics" || file.type === "text/calendar";
       var reader = new FileReader();
       reader.onload = function (ev) {
@@ -3123,6 +3594,162 @@ button.week-col-header:active { background: var(--fill); }
   });
 
   // ---------- FAB: opens the right sheet for whichever view is active ----------
+
+  // ======================================================================
+  // 🎓 Verstecktes Mini-Game „Deadline Dash“
+  // Öffnen: 5× schnell auf das Uni-Do-Logo oben links tippen
+  //         (oder 5× auf „Entwickelt von Flippo“ in den Einstellungen).
+  // ======================================================================
+  var GAME_HI_KEY = "unido_game_hi_v1";
+  var game = null;
+  function secretTapper(onUnlock) {
+    var taps = [];
+    return function () {
+      var now = Date.now();
+      taps = taps.filter(function (t) { return now - t < 2500; });
+      taps.push(now);
+      if (taps.length >= 5) { taps = []; onUnlock(); }
+    };
+  }
+  function gameHi() { try { return +(localStorage.getItem(GAME_HI_KEY) || 0); } catch (e) { return 0; } }
+  function openGame() {
+    haptic([12, 40, 12]);
+    var ov = document.getElementById("gameOverlay");
+    ov.hidden = false;
+    if (!game) initGame();
+    game.resize();
+    game.showMsg("Deadline Dash", "Fang erledigte Aufgaben ✓ (+1) und Bestnoten A (+5) mit deinem Doktorhut – aber weich den roten Deadlines aus! 3 Leben. Steuerung: Finger ziehen oder ← →." + (gameHi() ? "\nRekord: " + gameHi() : ""), "Los geht’s");
+    game.drawIdle();
+  }
+  function closeGame() {
+    if (game) game.stop();
+    document.getElementById("gameOverlay").hidden = true;
+  }
+  function initGame() {
+    var wrap = document.getElementById("gameWrap"), cv = document.getElementById("gameCanvas"), cx = cv.getContext("2d");
+    var W = 300, H = 500, dpr = 1, raf = 0, running = false, lastT = 0;
+    var player = { x: 150, w: 58, h: 26, target: 150 };
+    var items = [], score = 0, lives = 3, spawnIn = 0, elapsed = 0, flash = 0, keys = {};
+    function col(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888"; }
+    function resize() {
+      var r = wrap.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 3);
+      W = Math.max(200, r.width); H = Math.max(260, r.height);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      player.x = Math.min(Math.max(player.x, player.w / 2), W - player.w / 2);
+      if (!running) drawIdle();
+    }
+    function stats() { document.getElementById("gameStats").textContent = "Punkte " + score + " · " + (lives > 0 ? new Array(lives + 1).join("♥") : "–") + " · Rekord " + Math.max(gameHi(), score); }
+    function showMsg(title, text, btn) {
+      document.getElementById("gameMsgTitle").textContent = title;
+      document.getElementById("gameMsgText").textContent = text;
+      document.getElementById("gameStartBtn").textContent = btn;
+      document.getElementById("gameMsg").hidden = false;
+    }
+    function reset() { items = []; score = 0; lives = 3; spawnIn = 0.4; elapsed = 0; flash = 0; player.x = player.target = W / 2; stats(); }
+    function start() {
+      reset();
+      document.getElementById("gameMsg").hidden = true;
+      running = true; lastT = performance.now();
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    }
+    function stop() { running = false; cancelAnimationFrame(raf); }
+    function spawn() {
+      var lvl = 1 + elapsed / 20;
+      var r = Math.random();
+      var kind = r < 0.06 ? "star" : r < 0.06 + Math.min(0.42, 0.24 + elapsed / 160) ? "bad" : "good";
+      var size = kind === "bad" ? 30 : 26;
+      items.push({ kind: kind, x: size / 2 + Math.random() * (W - size), y: -size, s: size, vy: (120 + Math.random() * 60) * Math.min(lvl, 3.2), rot: Math.random() * 6 });
+    }
+    function rrect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+    function drawCap(x, y) {
+      var fg = col("--fg");
+      cx.fillStyle = fg; cx.strokeStyle = fg; cx.lineWidth = 2.6; cx.lineCap = "round";
+      cx.beginPath(); cx.moveTo(x, y - 12); cx.lineTo(x - 29, y - 1); cx.lineTo(x, y + 10); cx.lineTo(x + 29, y - 1); cx.closePath(); cx.fill();
+      cx.beginPath(); cx.moveTo(x - 16, y + 4); cx.lineTo(x - 16, y + 13); cx.quadraticCurveTo(x, y + 21, x + 16, y + 13); cx.lineTo(x + 16, y + 4); cx.stroke();
+      cx.beginPath(); cx.moveTo(x + 22, y + 1); cx.lineTo(x + 22, y + 15); cx.stroke();
+    }
+    function drawItem(it) {
+      var x = it.x, y = it.y, r = it.s / 2;
+      if (it.kind === "good") {
+        cx.fillStyle = col("--green"); cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill();
+        cx.strokeStyle = "#fff"; cx.lineWidth = 3; cx.lineCap = "round"; cx.lineJoin = "round";
+        cx.beginPath(); cx.moveTo(x - r * 0.45, y + 0.02 * r); cx.lineTo(x - r * 0.1, y + r * 0.36); cx.lineTo(x + r * 0.5, y - r * 0.32); cx.stroke();
+      } else if (it.kind === "star") {
+        cx.fillStyle = col("--blue"); rrect(x - r, y - r, it.s, it.s, 8); cx.fill();
+        cx.fillStyle = "#fff"; cx.font = "800 " + Math.round(it.s * 0.62) + "px -apple-system, system-ui, sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText("A", x, y + 1);
+      } else {
+        cx.save(); cx.translate(x, y); cx.rotate(Math.sin(it.rot) * 0.25);
+        cx.fillStyle = col("--red"); rrect(-r, -r, it.s, it.s, 7); cx.fill();
+        cx.strokeStyle = "#fff"; cx.lineWidth = 2.4; cx.lineCap = "round";
+        cx.beginPath(); cx.arc(0, 0, r * 0.55, 0, Math.PI * 2); cx.stroke();
+        cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, -r * 0.35); cx.moveTo(0, 0); cx.lineTo(r * 0.28, 0); cx.stroke();
+        cx.restore();
+      }
+    }
+    function draw() {
+      cx.clearRect(0, 0, W, H);
+      if (flash > 0) { cx.fillStyle = "rgba(255,69,58," + (flash * 0.25).toFixed(3) + ")"; cx.fillRect(0, 0, W, H); }
+      cx.fillStyle = col("--fg-faint"); cx.font = "600 12px -apple-system, system-ui, sans-serif"; cx.textAlign = "left"; cx.textBaseline = "top";
+      cx.globalAlpha = 0.5; cx.fillText("Semester-Level " + (1 + Math.floor(elapsed / 20)), 12, 10); cx.globalAlpha = 1;
+      items.forEach(drawItem);
+      drawCap(player.x, H - 30);
+    }
+    function drawIdle() { items = []; draw(); }
+    function loop(t) {
+      if (!running) return;
+      var dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+      elapsed += dt; flash = Math.max(0, flash - dt * 2.5);
+      if (keys.ArrowLeft) player.target -= 420 * dt;
+      if (keys.ArrowRight) player.target += 420 * dt;
+      player.target = Math.min(Math.max(player.target, player.w / 2), W - player.w / 2);
+      player.x += (player.target - player.x) * Math.min(1, dt * 18);
+      spawnIn -= dt;
+      if (spawnIn <= 0) { spawn(); spawnIn = Math.max(0.28, 0.85 - elapsed / 90) * (0.7 + Math.random() * 0.6); }
+      var py = H - 30;
+      items = items.filter(function (it) {
+        it.y += it.vy * dt; it.rot += dt * 3;
+        var hit = it.y + it.s / 2 >= py - 12 && it.y - it.s / 2 <= py + 14 && Math.abs(it.x - player.x) <= player.w / 2 + it.s / 2 - 6;
+        if (hit) {
+          if (it.kind === "good") { score += 1; haptic(6); }
+          else if (it.kind === "star") { score += 5; haptic([8, 30, 8]); }
+          else { lives -= 1; flash = 1; haptic(40); }
+          stats();
+          return false;
+        }
+        return it.y - it.s < H;
+      });
+      draw();
+      if (lives <= 0) {
+        stop();
+        flash = 0; draw();
+        var hi = gameHi(), isNew = score > hi;
+        if (isNew) { try { localStorage.setItem(GAME_HI_KEY, String(score)); } catch (e) {} }
+        stats();
+        showMsg(isNew ? "Neuer Rekord! 🎉" : "Deadline verpasst", score + " Punkte" + (isNew ? "" : " · Rekord " + hi) + "\nDie nächste Prüfungsphase kommt bestimmt.", "Nochmal");
+        return;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function pointerX(e) { var r = wrap.getBoundingClientRect(); player.target = e.clientX - r.left; }
+    wrap.addEventListener("pointerdown", function (e) { if (running) pointerX(e); });
+    wrap.addEventListener("pointermove", function (e) { if (running) pointerX(e); });
+    document.addEventListener("keydown", function (e) {
+      if (document.getElementById("gameOverlay").hidden) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") { keys[e.key] = true; e.preventDefault(); }
+      if (e.key === "Escape") closeGame();
+    });
+    document.addEventListener("keyup", function (e) { keys[e.key] = false; });
+    window.addEventListener("resize", function () { if (!document.getElementById("gameOverlay").hidden) resize(); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden && running) { stop(); showMsg("Pause", score + " Punkte – weiter geht’s, wenn du bereit bist.", "Neu starten"); } });
+    document.getElementById("gameStartBtn").addEventListener("click", function () { haptic(10); start(); });
+    document.getElementById("gameCloseBtn").addEventListener("click", closeGame);
+    game = { resize: resize, stop: stop, showMsg: showMsg, drawIdle: drawIdle, _state: function () { return { score: score, lives: lives, items: items.length, running: running, player: player.x, W: W, H: H }; } };
+    stats();
+  }
+  document.getElementById("brandBlock").addEventListener("click", secretTapper(openGame));
+
   document.getElementById("fab").addEventListener("click", function () {
     haptic(10);
     var v = currentView();
