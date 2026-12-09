@@ -337,8 +337,28 @@ button.week-col-header:active { background: var(--fill); }
 /* gentle tint towards the background colour */
 .plan-fade::after { content: ""; position: absolute; inset: 0;
   background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--bg) 28%, transparent) 45%, color-mix(in srgb, var(--bg) 62%, transparent) 80%, color-mix(in srgb, var(--bg) 78%, transparent) 100%); }
-.sched-links { display: flex; gap: 0.3rem 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
-.course-mgmt-link { background: none; border: none; color: var(--blue); font-size: 0.85rem; font-weight: 500; cursor: pointer; padding: 0.3rem; }
+.sched-links { display: flex; justify-content: center; margin-top: 1.1rem; }
+/* one button below the plan → "Plan verwalten" sheet */
+.plan-manage-btn {
+  display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.62rem 1.1rem; border-radius: 999px;
+  border: 1px solid var(--separator); background: var(--card); color: var(--fg); font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+}
+.plan-manage-btn svg { width: 17px; height: 17px; color: var(--blue); flex: none; }
+.plan-manage-btn:active { transform: scale(0.97); background: var(--fill); }
+/* iOS-style menu rows */
+.menu-group { background: var(--card-2); border: 1px solid var(--separator); border-radius: 14px; overflow: hidden; }
+.menu-row { width: 100%; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.85rem; background: none; border: none; border-top: 1px solid var(--separator); color: var(--fg); text-align: left; cursor: pointer; }
+.menu-row:first-child { border-top: none; }
+.menu-row:active { background: var(--fill); }
+.menu-ic { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; color: #fff; flex: none; }
+.menu-ic svg { width: 18px; height: 18px; }
+.menu-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.menu-txt strong { font-size: 0.95rem; font-weight: 600; }
+.menu-txt small { font-size: 0.78rem; color: var(--fg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-chev { color: var(--fg-faint); font-size: 1.25rem; line-height: 1; flex: none; }
+.sheet-back { display: inline-flex; align-items: center; gap: 0.15rem; background: none; border: none; color: var(--blue); font-size: 0.9rem; font-weight: 500; padding: 0 0 0.55rem; margin-top: -0.2rem; cursor: pointer; }
+.sheet-back svg { width: 16px; height: 16px; }
 
 /* ---- module quick-filter pills (tasks / exams) ---- */
 .pill-filter-scroll { display: flex; gap: 0.45rem; overflow-x: auto; padding: 0.1rem 0.1rem 0.8rem; }
@@ -471,24 +491,53 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 .week-pick .wp-label small { display: block; font-size: 0.74rem; font-weight: 500; color: var(--fg-dim); }
 .week-pick .month-nav { width: 30px; height: 30px; flex: none; }
 /* ---- Termine verwalten ---- */
-.mgr-week { margin-bottom: 0.9rem; border-radius: 12px; background: var(--card-2); border: 1px solid var(--separator); overflow: hidden; }
-.mgr-week-head { display: flex; align-items: center; gap: 0.55rem; padding: 0.6rem 0.7rem; }
-.mgr-week-head .mw-text { flex: 1; min-width: 0; }
-.mgr-week-head .mw-text strong { display: block; font-size: 0.9rem; }
-.mgr-week-head .mw-text span { font-size: 0.76rem; color: var(--fg-dim); }
-.mgr-week-del { flex: none; background: none; border: 1px solid color-mix(in srgb, var(--red) 45%, var(--separator)); color: var(--red); border-radius: 8px; font-size: 0.76rem; font-weight: 600; padding: 0.35rem 0.55rem; cursor: pointer; }
-.mgr-row { display: flex; align-items: center; gap: 0.55rem; padding: 0.5rem 0.7rem; border-top: 1px solid var(--separator); font-size: 0.83rem; }
-.mgr-row .mr-main { flex: 1; min-width: 0; }
-.mgr-row .mr-main small { display: block; color: var(--fg-dim); font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mgr-row .mr-time { font-variant-numeric: tabular-nums; color: var(--fg-dim); }
-.mgr-row .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.mgr-check { width: 22px; height: 22px; flex: none; accent-color: var(--blue); margin: 0; cursor: pointer; }
-.mgr-del { flex: none; width: 28px; height: 28px; border-radius: 50%; border: none; background: none; color: var(--fg-faint); cursor: pointer; font-size: 0.8rem; }
-.mgr-del:hover { background: var(--red); color: #fff; }
-.mgr-bar { position: sticky; bottom: calc(-1.3rem - env(safe-area-inset-bottom, 0px)); margin: 0.4rem -0.2rem 0; padding: 0.7rem 0.2rem calc(0.2rem + env(safe-area-inset-bottom, 0px)); background: var(--card); display: flex; gap: 0.5rem; align-items: center; border-top: 1px solid var(--separator); }
-.mgr-bar .mb-count { flex: 1; font-size: 0.82rem; color: var(--fg-dim); }
-.mgr-bar button { width: auto; margin: 0; padding: 0.6rem 0.9rem; font-size: 0.86rem; }
-.mgr-empty { font-size: 0.86rem; color: var(--fg-dim); padding: 0.6rem 0 1rem; line-height: 1.5; }
+.mgr-title { justify-content: space-between; gap: 0.6rem; }
+.mgr-mode-btn { background: none; border: none; color: var(--blue); font-size: 0.9rem; font-weight: 600; cursor: pointer; padding: 0.2rem 0; flex: none; }
+.mgr-mode-btn[hidden] { display: none; }
+.mgr-summary { font-size: 0.8rem; color: var(--fg-dim); margin: -0.5rem 0 0.9rem; }
+.mgr-sec { margin-bottom: 1.1rem; }
+.mgr-sec-head { display: flex; align-items: flex-end; gap: 0.6rem; padding: 0 0.2rem 0.45rem; }
+.mgr-sec-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.mgr-sec-title strong { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-dim); display: flex; align-items: center; gap: 0.4rem; }
+.mgr-sec-title small { font-size: 0.76rem; color: var(--fg-faint); }
+.mgr-badge { font-size: 0.62rem; letter-spacing: 0.04em; padding: 0.1rem 0.4rem; border-radius: 999px; background: color-mix(in srgb, var(--blue) 18%, transparent); color: var(--blue); }
+.mgr-badge.past { background: var(--fill); color: var(--fg-faint); }
+.mgr-week-del { flex: none; background: none; border: none; color: var(--red); font-size: 0.8rem; font-weight: 600; cursor: pointer; padding: 0.15rem 0; }
+.mgr-card { background: var(--card-2); border: 1px solid var(--separator); border-radius: 14px; overflow: hidden; }
+.mgr-row { display: flex; align-items: center; gap: 0.35rem; padding-right: 0.35rem; border-top: 1px solid var(--separator); min-height: 3.5rem; }
+.mgr-row:first-child { border-top: none; }
+.mgr-row.selected { background: color-mix(in srgb, var(--blue) 10%, transparent); }
+.mgr-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.7rem; background: none; border: none; color: var(--fg); text-align: left; padding: 0.55rem 0.2rem 0.55rem 0.75rem; cursor: pointer; }
+.mgr-open:active { opacity: 0.6; }
+.mgr-date { width: 2.6rem; flex: none; display: flex; flex-direction: column; align-items: center; gap: 0.05rem; padding: 0.25rem 0; border-radius: 9px; background: var(--card); border: 1px solid var(--separator); }
+.mgr-date b { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--c, var(--blue)); }
+.mgr-date span { font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mgr-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.mgr-name { display: flex; align-items: center; gap: 0.4rem; font-size: 0.92rem; font-weight: 600; min-width: 0; }
+.mgr-name .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c, var(--blue)); }
+.mgr-name .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mgr-type { flex: none; font-size: 0.64rem; font-weight: 600; padding: 0.08rem 0.4rem; border-radius: 999px; background: color-mix(in srgb, var(--c, var(--blue)) 16%, transparent); color: var(--c, var(--blue)); }
+.mgr-meta { font-size: 0.78rem; color: var(--fg-dim); line-height: 1.35; } /* time and room wrap as whole units, never mid-word */
+.mgr-meta .tm { white-space: nowrap; }
+.mgr-meta .rm { display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.mgr-meta .tm { font-variant-numeric: tabular-nums; color: var(--fg); }
+.mgr-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; border: none; background: none; color: var(--fg-faint); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.mgr-icon svg { width: 18px; height: 18px; }
+.mgr-icon.del:hover, .mgr-icon.del:active { color: #fff; background: var(--red); }
+.mgr-icon.edit:hover, .mgr-icon.edit:active { color: var(--blue); background: var(--fill); }
+/* round iOS-style selection checkbox */
+.ios-check { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin: 0 0 0 0.75rem; flex: none; border-radius: 50%; border: 1.8px solid var(--fg-faint); background: transparent; cursor: pointer; display: inline-grid; place-content: center; }
+.ios-check:checked { background: var(--blue); border-color: var(--blue); }
+.ios-check:checked::after { content: ""; width: 10px; height: 6px; border-left: 2.2px solid #fff; border-bottom: 2.2px solid #fff; transform: translateY(-1px) rotate(-45deg); }
+.ios-check:indeterminate { background: var(--blue); border-color: var(--blue); }
+.ios-check:indeterminate::after { content: ""; width: 10px; height: 2.2px; background: #fff; border-radius: 1px; }
+.mgr-sec-head .ios-check { margin: 0 0 0.15rem 0.1rem; }
+.mgr-bar { position: sticky; bottom: calc(-1.3rem - env(safe-area-inset-bottom, 0px)); margin: 0.4rem -0.2rem 0; padding: 0.7rem 0.2rem calc(0.25rem + env(safe-area-inset-bottom, 0px)); background: var(--card); display: flex; gap: 0.6rem; align-items: center; border-top: 1px solid var(--separator); z-index: 2; }
+.mgr-bar .mb-count { flex: 1; min-width: 0; font-size: 0.84rem; color: var(--fg-dim); }
+.mgr-bar button { width: auto; margin: 0; padding: 0.6rem 1.1rem; font-size: 0.88rem; }
+.mgr-empty { text-align: center; padding: 1.6rem 1rem 1.2rem; color: var(--fg-dim); font-size: 0.86rem; line-height: 1.5; }
+.mgr-empty svg { width: 40px; height: 40px; color: var(--fg-faint); margin-bottom: 0.4rem; }
+.mgr-empty strong { display: block; color: var(--fg); font-size: 0.95rem; margin-bottom: 0.2rem; }
 .tt-warn { font-size: 0.78rem; color: var(--orange); margin: -0.4rem 0 0.7rem; }
 .tt-replace { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.8rem; color: var(--fg); margin: 0.2rem 0 0.5rem; cursor: pointer; line-height: 1.4; }
 .tt-replace input { margin-top: 0.15rem; accent-color: var(--red); width: 18px; height: 18px; flex: none; }
@@ -723,9 +772,10 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       </div>
       <div id="scheduleBody"></div>
       <div class="sched-links">
-        <button class="course-mgmt-link" id="importScheduleBtn">Stundenplan importieren</button>
-        <button class="course-mgmt-link" id="courseMgmtBtn">Module &amp; Kurse verwalten</button>
-        <button class="course-mgmt-link" id="manageScheduleBtn">Termine verwalten</button>
+        <button type="button" class="plan-manage-btn" id="planManageBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+          <span>Plan verwalten</span>
+        </button>
       </div>
       <!-- progressive blur towards the tab bar (only exists while the Plan view is shown) -->
       <div class="plan-fade" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -1566,7 +1616,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<button class="sheet-secondary sheet-danger" id="deleteAllBtn" style="margin-top:0.9rem;">Alle Daten löschen</button>' +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.43<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.44<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -1697,12 +1747,21 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   var sheetEl = document.getElementById("sheet");
   var backdropEl = document.getElementById("sheetBackdrop");
   var sheetContentEl = document.getElementById("sheetContent");
+  // a sheet opened from another sheet (e.g. from "Plan verwalten") gets a "‹ back" link at the top;
+  // sheetBack(label, fn) must be called right before openSheet() and is consumed by it
+  var pendingSheetBack = null;
+  function sheetBack(label, fn) { pendingSheetBack = { label: label, fn: fn }; }
   function openSheet(html) {
-    sheetContentEl.innerHTML = html;
+    var back = pendingSheetBack; pendingSheetBack = null;
+    sheetContentEl.innerHTML = (back
+      ? '<button type="button" class="sheet-back" id="sheetBackBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' + escapeHtml(back.label) + "</button>"
+      : "") + html;
+    if (back) document.getElementById("sheetBackBtn").addEventListener("click", function () { haptic(6); back.fn(); });
+    sheetEl.scrollTop = 0;
     sheetEl.classList.add("open");
     backdropEl.classList.add("open");
   }
-  function closeSheet() { sheetEl.classList.remove("open"); backdropEl.classList.remove("open"); }
+  function closeSheet() { pendingSheetBack = null; sheetEl.classList.remove("open"); backdropEl.classList.remove("open"); }
   backdropEl.addEventListener("click", closeSheet);
 
   // Second, stacked sheet — same behavior as the main one, used so the
@@ -2419,9 +2478,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   });
 
   // -------- lecture detail / edit sheet (click on a course block) --------
-  function openLectureDetailSheet(id) {
+  function openLectureDetailSheet(id, returnTo) {
     var item = state.schedule.filter(function (s) { return s.id === id; })[0];
     if (!item) return;
+    // opened from "Termine verwalten": back link + after saving/deleting you land in the list again
+    function finish() { saveState(); renderRoute(); if (returnTo) returnTo(); else closeSheet(); }
+    if (returnTo) sheetBack("Termine verwalten", returnTo);
     var course = courseById(item.courseId);
     var linkedHtml = state.tasks.filter(function (t) { return t.courseId === item.courseId; }).map(taskRowHtml).join("") +
       state.exams.filter(function (ex) { return ex.courseId === item.courseId; }).map(examRowHtml).join("");
@@ -2467,13 +2529,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       item.room = document.getElementById("editLecRoom").value.trim();
       item.notes = document.getElementById("editLecNotes").value;
       touch(item);
-      saveState(); closeSheet(); renderRoute();
+      finish();
     });
     document.getElementById("deleteLecBtn").textContent = (LECTURE_TITLES[entryType(item)] || "Vorlesung") + " löschen";
     document.getElementById("deleteLecBtn").addEventListener("click", function () {
       state.schedule = state.schedule.filter(function (s) { return s.id !== id; });
       markDeleted("schedule", id);
-      saveState(); closeSheet(); renderRoute();
+      finish();
     });
   }
 
@@ -2516,6 +2578,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     });
   }
   function openCourseSheet() {
+    sheetBack("Plan verwalten", openPlanMenu);
     var rows = state.courses.map(function (c) {
       return '<div class="course-chip-row"><span class="dot" style="background:var(--' + c.color + ')"></span><span class="name">' + escapeHtml(c.name) + '</span>' +
         '<button class="row-del" data-del-course="' + c.id + '" title="Löschen">✕</button></div>';
@@ -2547,7 +2610,6 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       saveState(); openCourseSheet(); renderRoute();
     });
   }
-  document.getElementById("courseMgmtBtn").addEventListener("click", openCourseSheet);
   document.addEventListener("click", function (e) {
     var dc = e.target.closest("[data-del-course]");
     if (dc) { removeCourseEverywhere(dc.getAttribute("data-del-course")); saveState(); openCourseSheet(); renderRoute(); }
@@ -3145,15 +3207,46 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (document.getElementById("mgrList")) renderScheduleManager();
     });
   }
-  var mgrSelected = {};
+  // ---------- "Plan verwalten": one entry point for import, modules and appointments ----------
+  var MENU_ICONS = {
+    import: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>',
+    modules: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8.5 4.5L12 12 3.5 7.5z"/><path d="M3.5 12L12 16.5 20.5 12"/><path d="M3.5 16.5L12 21l8.5-4.5"/></svg>',
+    entries: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v3.2M16 3v3.2M8 14h4M8 17h7"/></svg>'
+  };
+  function openPlanMenu() {
+    var nC = state.courses.length, nE = state.schedule.length, weeks = {};
+    state.schedule.forEach(function (x) { weeks[mgrWeekKey(x)] = 1; });
+    var nW = Object.keys(weeks).length;
+    function row(id, icon, color, title, sub) {
+      return '<button type="button" class="menu-row" id="' + id + '"><span class="menu-ic" style="background:var(--' + color + ')">' + MENU_ICONS[icon] + "</span>" +
+        '<span class="menu-txt"><strong>' + title + "</strong><small>" + sub + '</small></span><span class="menu-chev" aria-hidden="true">›</span></button>';
+    }
+    openSheet('<div class="sheet-title">Plan verwalten</div><div class="menu-group">' +
+      row("importScheduleBtn", "import", "blue", "Stundenplan importieren", "PDF-Stundenplan, .ics-Datei oder Text") +
+      row("courseMgmtBtn", "modules", "purple", "Module &amp; Kurse", nC ? nC + (nC === 1 ? " Modul" : " Module") + " · Name &amp; Farbe" : "Noch keine Module") +
+      row("manageScheduleBtn", "entries", "orange", "Termine verwalten", nE ? nE + (nE === 1 ? " Termin" : " Termine") + " in " + nW + (nW === 1 ? " Woche" : " Wochen") + " · bearbeiten &amp; löschen" : "Noch keine Termine") +
+      "</div>");
+    document.getElementById("importScheduleBtn").addEventListener("click", function () { haptic(6); openImportSheet(); });
+    document.getElementById("courseMgmtBtn").addEventListener("click", function () { haptic(6); openCourseSheet(); });
+    document.getElementById("manageScheduleBtn").addEventListener("click", function () { haptic(6); openScheduleManager(); });
+  }
+
+  // ---------- Termine verwalten ----------
+  var mgrSelected = {}, mgrSelectMode = false;
+  var MGR_ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  var MGR_ICON_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l1 12.5h9L17.5 7M9.5 7V4.5h5V7"/></svg>';
   function openScheduleManager() {
-    mgrSelected = {};
-    openSheet('<div class="sheet-title">Termine verwalten</div><div id="mgrList"></div>');
+    mgrSelected = {}; mgrSelectMode = false;
+    sheetBack("Plan verwalten", openPlanMenu);
+    openSheet('<div class="sheet-title mgr-title"><span>Termine verwalten</span><button type="button" class="mgr-mode-btn" id="mgrModeBtn">Auswählen</button></div><div id="mgrList"></div>');
     renderScheduleManager();
+    document.getElementById("mgrModeBtn").addEventListener("click", function () {
+      mgrSelectMode = !mgrSelectMode; mgrSelected = {}; haptic(6); renderScheduleManager();
+    });
     var list = document.getElementById("mgrList");
     list.addEventListener("change", function (e) {
       var cb = e.target;
-      if (cb.matches("[data-sel]")) { mgrSelected[cb.getAttribute("data-sel")] = cb.checked; }
+      if (cb.matches("[data-sel]")) mgrSelected[cb.getAttribute("data-sel")] = cb.checked;
       else if (cb.matches("[data-sel-week]")) {
         var wk = cb.getAttribute("data-sel-week");
         list.querySelectorAll('[data-sel][data-week="' + wk + '"]').forEach(function (x) { x.checked = cb.checked; mgrSelected[x.getAttribute("data-sel")] = cb.checked; });
@@ -3165,6 +3258,17 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (del) {
         var it = state.schedule.filter(function (x) { return x.id === del.getAttribute("data-del"); })[0];
         if (it) { delete mgrSelected[it.id]; deleteScheduleItems([it], "Termin gelöscht."); renderScheduleManager(); }
+        return;
+      }
+      var open = e.target.closest("[data-edit]");
+      if (open) {
+        var id = open.getAttribute("data-edit");
+        if (mgrSelectMode) { // in selection mode a tap on the row toggles its checkbox
+          var cbx = list.querySelector('[data-sel="' + id + '"]');
+          if (cbx) { cbx.checked = !cbx.checked; mgrSelected[id] = cbx.checked; haptic(5); updateMgrBar(); }
+          return;
+        }
+        haptic(6); openLectureDetailSheet(id, openScheduleManager);
         return;
       }
       var wkBtn = e.target.closest("[data-del-week]");
@@ -3181,9 +3285,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         mgrSelected = {};
         deleteScheduleItems(sel, sel.length + (sel.length === 1 ? " Termin" : " Termine") + " gelöscht.");
         renderScheduleManager();
-        return;
       }
-      if (e.target.closest("#mgrClearSel")) { mgrSelected = {}; renderScheduleManager(); }
     });
   }
   function mgrWeekKey(x) {
@@ -3194,63 +3296,80 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function updateMgrBar() {
     var n = state.schedule.filter(function (x) { return mgrSelected[x.id]; }).length;
     var c = document.getElementById("mgrCount"), b = document.getElementById("mgrDeleteSel");
+    document.querySelectorAll("#mgrList [data-sel]").forEach(function (cb) { cb.closest(".mgr-row").classList.toggle("selected", cb.checked); });
     if (!c) return;
-    c.textContent = n ? n + " ausgewählt" : "Tippe Kästchen an, um mehrere zu löschen";
+    c.textContent = n ? n + " ausgewählt" : "Termine antippen zum Auswählen";
     b.disabled = !n; b.textContent = n ? n + " löschen" : "Löschen";
-    document.getElementById("mgrClearSel").hidden = !n;
-    // week checkbox reflects its rows (all / none / some)
-    document.querySelectorAll("[data-sel-week]").forEach(function (wcb) {
-      var rows = document.querySelectorAll('[data-sel][data-week="' + wcb.getAttribute("data-sel-week") + '"]');
+    document.querySelectorAll("#mgrList [data-sel-week]").forEach(function (wcb) {
+      var rows = document.querySelectorAll('#mgrList [data-sel][data-week="' + wcb.getAttribute("data-sel-week") + '"]');
       var on = 0; rows.forEach(function (r) { if (r.checked) on++; });
       wcb.checked = rows.length > 0 && on === rows.length; wcb.indeterminate = on > 0 && on < rows.length;
     });
   }
   function renderScheduleManager() {
     var host = document.getElementById("mgrList"); if (!host) return;
+    var modeBtn = document.getElementById("mgrModeBtn");
     if (!state.schedule.length) {
-      host.innerHTML = '<div class="mgr-empty">Noch keine Termine im Stundenplan. Lege eine Vorlesung an oder importiere deinen Stundenplan (PDF).</div>';
+      mgrSelectMode = false;
+      if (modeBtn) modeBtn.hidden = true;
+      host.innerHTML = '<div class="mgr-empty">' + MENU_ICONS.entries + "<strong>Noch keine Termine</strong>Lege über ＋ eine Vorlesung an oder importiere deinen Stundenplan (PDF).</div>";
       return;
     }
+    if (modeBtn) { modeBtn.hidden = false; modeBtn.textContent = mgrSelectMode ? "Fertig" : "Auswählen"; }
     var groups = {};
     state.schedule.forEach(function (x) { var k = mgrWeekKey(x); (groups[k] = groups[k] || []).push(x); });
     var keys = Object.keys(groups).sort(function (a, b) { return a === "weekly" ? 1 : b === "weekly" ? -1 : a < b ? -1 : 1; });
     var thisWeek = mgrWeekKey({ date: dateStrOf(new Date()) });
-    var html = "";
+    var html = '<div class="mgr-summary">' + state.schedule.length + (state.schedule.length === 1 ? " Termin" : " Termine") + " in " + keys.length + (keys.length === 1 ? " Woche" : " Wochen") +
+      (mgrSelectMode ? " · Kreise antippen zum Auswählen" : " · antippen zum Bearbeiten") + "</div>";
     keys.forEach(function (k) {
       var items = groups[k].slice().sort(function (a, b) {
         var da = a.date || String(a.day), db = b.date || String(b.day);
         return da !== db ? (da < db ? -1 : 1) : toMinutes(a.start) - toMinutes(b.start);
       });
-      var title, sub;
-      if (k === "weekly") { title = "Jede Woche (wiederkehrend)"; sub = items.length + (items.length === 1 ? " Termin" : " Termine") + " · ältere Einträge"; }
+      var title, badge = "", sub;
+      if (k === "weekly") { title = "Jede Woche"; sub = "wiederkehrend · " + items.length + (items.length === 1 ? " Termin" : " Termine"); }
       else {
         var mon = parseDateStr(k.split("-W")[1].slice(3));
-        title = "KW " + +k.split("-W")[1].slice(0, 2) + (k === thisWeek ? " · diese Woche" : k < thisWeek ? " · vorbei" : "");
+        title = "KW " + (+k.split("-W")[1].slice(0, 2));
+        if (k === thisWeek) badge = '<span class="mgr-badge">Diese Woche</span>';
+        else if (k < thisWeek) badge = '<span class="mgr-badge past">Vorbei</span>';
         sub = weekRangeLabel(mon) + " · " + items.length + (items.length === 1 ? " Termin" : " Termine");
       }
-      html += '<div class="mgr-week"><div class="mgr-week-head">' +
-        '<input type="checkbox" class="mgr-check" data-sel-week="' + k + '" aria-label="Ganze Woche auswählen">' +
-        '<div class="mw-text"><strong>' + title + "</strong><span>" + sub + "</span></div>" +
-        '<button type="button" class="mgr-week-del" data-del-week="' + k + '">' + (k === "weekly" ? "Alle entfernen" : "Woche entfernen") + "</button></div>";
+      html += '<section class="mgr-sec"><div class="mgr-sec-head">' +
+        (mgrSelectMode ? '<input type="checkbox" class="ios-check" data-sel-week="' + k + '" aria-label="Ganze Woche auswählen">' : "") +
+        '<div class="mgr-sec-title"><strong>' + title + badge + "</strong><small>" + sub + "</small></div>" +
+        '<button type="button" class="mgr-week-del" data-del-week="' + k + '">' + (k === "weekly" ? "Alle entfernen" : "Woche entfernen") + "</button></div>" +
+        '<div class="mgr-card">';
       items.forEach(function (x) {
         var c = courseById(x.courseId);
-        var when = x.date ? DAY_NAMES[weekdayIdx(parseDateStr(x.date))] + " " + x.date.slice(8) + "." + x.date.slice(5, 7) + "." : "jeden " + DAY_NAMES[x.day];
-        html += '<div class="mgr-row"><input type="checkbox" class="mgr-check" data-sel="' + x.id + '" data-week="' + k + '"' + (mgrSelected[x.id] ? " checked" : "") + ' aria-label="Auswählen">' +
-          '<span class="dot" style="background:var(--' + (c ? c.color : "blue") + ')"></span>' +
-          '<div class="mr-main">' + escapeHtml(c ? c.name : "Kurs") + " · " + COURSE_TYPES[entryType(x)] +
-          '<small><span class="mr-time">' + when + " · " + x.start + "–" + x.end + "</span>" + (x.room ? " · " + escapeHtml(x.room) : "") + "</small></div>" +
-          '<button type="button" class="mgr-del" data-del="' + x.id + '" aria-label="Termin löschen">✕</button></div>';
+        var dTop, dBottom;
+        if (x.date) { var dd = parseDateStr(x.date); dTop = DAY_NAMES[weekdayIdx(dd)]; dBottom = pad2(dd.getDate()) + "." + pad2(dd.getMonth() + 1) + "."; }
+        else { dTop = DAY_NAMES[x.day]; dBottom = "wöch."; }
+        html += '<div class="mgr-row' + (mgrSelected[x.id] ? " selected" : "") + '" style="--c:var(--' + (c ? c.color : "blue") + ')">' +
+          (mgrSelectMode ? '<input type="checkbox" class="ios-check" data-sel="' + x.id + '" data-week="' + k + '"' + (mgrSelected[x.id] ? " checked" : "") + ' aria-label="Termin auswählen">' : "") +
+          '<button type="button" class="mgr-open" data-edit="' + x.id + '" aria-label="' + escapeHtml((c ? c.name : "Kurs") + " bearbeiten") + '">' +
+            '<span class="mgr-date"><b>' + dTop + "</b><span>" + dBottom + "</span></span>" +
+            '<span class="mgr-info"><span class="mgr-name"><i class="dot"></i><span class="nm">' + escapeHtml(c ? c.name : "Kurs") + '</span><span class="mgr-type">' + COURSE_TYPES[entryType(x)] + "</span></span>" +
+            '<span class="mgr-meta"><span class="tm">' + x.start + "–" + x.end + "</span>" + (x.room ? ' · <span class="rm">Raum ' + escapeHtml(x.room) + "</span>" : "") + "</span></span>" +
+          "</button>" +
+          (mgrSelectMode ? "" :
+            '<button type="button" class="mgr-icon edit" data-edit="' + x.id + '" aria-label="Bearbeiten">' + MGR_ICON_EDIT + "</button>" +
+            '<button type="button" class="mgr-icon del" data-del="' + x.id + '" aria-label="Löschen">' + MGR_ICON_DEL + "</button>") +
+          "</div>";
       });
-      html += "</div>";
+      html += "</div></section>";
     });
-    html += '<div class="mgr-bar"><span class="mb-count" id="mgrCount"></span>' +
-      '<button type="button" class="sheet-secondary" id="mgrClearSel" hidden>Auswahl aufheben</button>' +
-      '<button type="button" class="sheet-primary sheet-danger" id="mgrDeleteSel" disabled>Löschen</button></div>';
+    if (mgrSelectMode) {
+      html += '<div class="mgr-bar"><span class="mb-count" id="mgrCount"></span>' +
+        '<button type="button" class="sheet-primary sheet-danger" id="mgrDeleteSel" disabled>Löschen</button></div>';
+    }
     host.innerHTML = html;
     updateMgrBar();
   }
 
   function openImportSheet() {
+    sheetBack("Plan verwalten", openPlanMenu);
     openSheet(
       '<div class="sheet-title">Stundenplan importieren</div>' +
       '<div class="field" style="position:relative;">' +
@@ -3320,8 +3439,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       reader.readAsText(file);
     });
   }
-  document.getElementById("importScheduleBtn").addEventListener("click", openImportSheet);
-  document.getElementById("manageScheduleBtn").addEventListener("click", openScheduleManager);
+  document.getElementById("planManageBtn").addEventListener("click", function () { haptic(8); openPlanMenu(); });
 
   // ---------- module quick-filter pill bar (shared by Aufgaben + Prüfungen) ----------
   function courseFilterPillsHtml(activeId, scope) {
