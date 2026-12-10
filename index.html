@@ -633,7 +633,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   border-radius: 20px 20px 0 0;
   padding: 0.6rem max(18px, env(safe-area-inset-right, 0px)) calc(1.3rem + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
   max-height: 82vh; overflow-y: auto;
-  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none; -webkit-overflow-scrolling: touch;
   transform: translateY(105%) translateZ(0);
   transition: transform .26s cubic-bezier(.32,.72,0,1);
   box-shadow: 0 -8px 30px rgba(0,0,0,0.3);
@@ -642,6 +642,10 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 }
 .sheet.open { transform: translateY(0) translateZ(0); }
 .sheet.dragging { overflow-y: hidden; }
+/* while a sheet is open the glass blur behind the dark backdrop is invisible anyway —
+   switching it off saves the iPhone GPU a lot of work, so scrolling in the sheet stays smooth */
+html.sheet-open .plan-fade { visibility: hidden; }
+html.sheet-open .tabbar { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .sheet-handle { width: 36px; height: 4px; border-radius: 3px; background: var(--separator); margin: 0.3rem auto 0.9rem; }
 .sheet-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.9rem; display: flex; align-items: center; }
 
@@ -1694,7 +1698,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.50<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.51<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -1846,6 +1850,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     });
   }
 
+  // tapping the tab you're already on scrolls that page back to the top (like iOS apps)
+  function scrollViewToTop(v) {
+    var view = document.getElementById("view-" + v); if (!view || view.scrollTop <= 0) return;
+    try { view.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { view.scrollTop = 0; }
+  }
+
   // ---------- tab bar: sliding pill + drag-to-switch (Instagram-style) ----------
   var tabbarEl = document.getElementById("tabbar"), tabPillEl = document.getElementById("tabPill");
   var tabScrub = null;
@@ -1894,7 +1904,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (!sc.moved) { // a tap (even with a little wobble) switches right away; the click that follows is ignored
       if (cancel || !e || tabAtX(e.clientX) !== sc.target) return;
       var tv = sc.target.getAttribute("data-view");
-      haptic(8); if (tv !== currentView()) goto(tv);
+      haptic(8);
+      if (tv !== currentView()) goto(tv); else scrollViewToTop(tv);
       return;
     }
     var v = sc.target.getAttribute("data-view");
@@ -1928,8 +1939,17 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     sheetEl.scrollTop = 0;
     sheetEl.classList.add("open");
     backdropEl.classList.add("open");
+    syncSheetLayer();
   }
-  function closeSheet() { pendingSheetBack = null; sheetEl.classList.remove("open"); backdropEl.classList.remove("open"); }
+  function closeSheet() { pendingSheetBack = null; sheetEl.classList.remove("open"); backdropEl.classList.remove("open"); syncSheetLayer(); }
+  var sheetLayerTimer = null;
+  function syncSheetLayer() {
+    function anyOpen() { return sheetEl.classList.contains("open") || (sheet2El && sheet2El.classList.contains("open")); }
+    clearTimeout(sheetLayerTimer);
+    if (anyOpen()) { document.documentElement.classList.add("sheet-open"); return; }
+    // bring the blur back only once the sheet has slid away
+    sheetLayerTimer = setTimeout(function () { if (!anyOpen()) document.documentElement.classList.remove("sheet-open"); }, 300);
+  }
   backdropEl.addEventListener("click", closeSheet);
 
   // Second, stacked sheet — same behavior as the main one, used so the
@@ -1942,13 +1962,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     sheet2ContentEl.innerHTML = html;
     sheet2El.classList.add("open");
     backdrop2El.classList.add("open");
+    syncSheetLayer();
   }
-  function closeSheet2() { sheet2El.classList.remove("open"); backdrop2El.classList.remove("open"); }
+  function closeSheet2() { sheet2El.classList.remove("open"); backdrop2El.classList.remove("open"); syncSheetLayer(); }
   backdrop2El.addEventListener("click", closeSheet2);
   // swipe-down-to-close for both sheets. Engages only when the sheet's content is at the top,
-  // so it never fights normal scrolling. While dragging, the native scroll/rubber-band of the
-  // sheet is blocked (non-passive touchmove + preventDefault) — otherwise iOS bounces the content
-  // inside the sheet at the same time and the grey sheet area above it grows.
+  // so it never fights normal scrolling. All touch listeners are PASSIVE: a blocking touchmove
+  // would make Safari wait for JavaScript on every scroll frame (that made long sheets stutter).
+  // The in-sheet rubber-band that used to grow the grey area is switched off in CSS instead
+  // (overscroll-behavior-y: none on .sheet).
   function wireSheetDrag(el, backdrop, close) {
     var startY = null, lastY = 0, lastT = 0, vel = 0, dragging = false, dy = 0;
     function reset() {
@@ -1971,20 +1993,19 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         el.style.transition = "none"; backdrop.style.transition = "none";
         startY = y - 1; d = 1; // start from the finger, no jump
       }
-      if (e.cancelable) e.preventDefault(); // stop the in-sheet bounce
       var now = e.timeStamp || Date.now(); if (now > lastT) vel = (y - lastY) / (now - lastT); lastY = y; lastT = now;
       dy = Math.max(0, d);
       el.style.transform = "translateY(" + dy + "px)";
       backdrop.style.opacity = String(Math.max(0.15, 1 - dy / Math.max(320, el.offsetHeight)));
-    }, { passive: false });
+    }, { passive: true });
     function end() {
       if (startY == null) return;
       var wasDragging = dragging, d = dy, flick = vel > 0.45;
       reset();
       if (wasDragging && (d > Math.min(120, el.offsetHeight * 0.28) || (flick && d > 24))) close();
     }
-    el.addEventListener("touchend", end);
-    el.addEventListener("touchcancel", end);
+    el.addEventListener("touchend", end, { passive: true });
+    el.addEventListener("touchcancel", end, { passive: true });
   }
   wireSheetDrag(sheet2El, backdrop2El, closeSheet2);
   wireSheetDrag(sheetEl, document.getElementById("sheetBackdrop"), closeSheet);
@@ -2143,6 +2164,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     renderDatePickerSheet();
     sheet2El.classList.add("open");
     backdrop2El.classList.add("open");
+    syncSheetLayer();
   }
   function renderDatePickerSheet() {
     var label = dpMonthCursor.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
@@ -4332,7 +4354,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var g = e.target.closest("[data-goto]");
     if (g) { haptic(8); goto(g.getAttribute("data-goto")); }
     var t = e.target.closest(".tab-btn");
-    if (t && !suppressTabClick) { haptic(8); goto(t.getAttribute("data-view")); }
+    if (t && !suppressTabClick) {
+      haptic(8);
+      var tv = t.getAttribute("data-view");
+      if (tv === currentView()) scrollViewToTop(tv); else goto(tv);
+    }
   });
 
   // ---------- global haptic: segmented controls, swatches and primary/save
