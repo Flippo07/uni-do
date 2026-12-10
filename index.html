@@ -127,7 +127,12 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 /* highlighted tasks/exams linked to the currently running course */
 .focus-linked { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px dashed var(--separator); }
 .focus-linked-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--orange); font-weight: 700; margin-bottom: 0.4rem; }
-.focus-linked-item { font-size: 0.86rem; padding: 0.35rem 0.55rem; border-radius: 9px; background: color-mix(in srgb, var(--orange) 14%, transparent); margin-bottom: 0.3rem; cursor: pointer; }
+.focus-linked-item { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 40px; text-align: left; font: inherit; font-size: 0.86rem; color: var(--fg);
+  padding: 0.45rem 0.55rem 0.45rem 0.7rem; border: none; border-radius: 11px; background: color-mix(in srgb, var(--orange) 14%, transparent); margin-bottom: 0.35rem; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .12s ease, background-color .12s ease; }
+.focus-linked-item:active { transform: scale(0.98); background: color-mix(in srgb, var(--orange) 24%, transparent); }
+.focus-linked-item .fl-text { flex: 1; min-width: 0; line-height: 1.35; }
+.focus-linked-item .fl-chev { flex: none; color: var(--orange); font-size: 1.15rem; line-height: 1; opacity: 0.85; }
 .focus-linked-item:last-child { margin-bottom: 0; }
 
 /* ---- Home / Im Fokus ---- */
@@ -642,10 +647,10 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 }
 .sheet.open { transform: translateY(0) translateZ(0); }
 .sheet.dragging { overflow-y: hidden; }
-/* while a sheet is open the glass blur behind the dark backdrop is invisible anyway —
-   switching it off saves the iPhone GPU a lot of work, so scrolling in the sheet stays smooth */
-html.sheet-open .plan-fade { visibility: hidden; }
-html.sheet-open .tabbar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* the glass blur of the tab bar and the plan's bottom fade stay rendered the whole time
+   (own compositing layers) — sheets just slide over them, so nothing has to re-render
+   and the blur is there instantly when a sheet closes */
+.tabbar, .plan-fade > i { transform: translateZ(0); }
 .sheet-handle { width: 36px; height: 4px; border-radius: 3px; background: var(--separator); margin: 0.3rem auto 0.9rem; }
 .sheet-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.9rem; display: flex; align-items: center; }
 
@@ -1698,7 +1703,7 @@ html.sheet-open .tabbar { -webkit-backdrop-filter: none; backdrop-filter: none; 
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.51<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.52<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -1939,17 +1944,8 @@ html.sheet-open .tabbar { -webkit-backdrop-filter: none; backdrop-filter: none; 
     sheetEl.scrollTop = 0;
     sheetEl.classList.add("open");
     backdropEl.classList.add("open");
-    syncSheetLayer();
   }
-  function closeSheet() { pendingSheetBack = null; sheetEl.classList.remove("open"); backdropEl.classList.remove("open"); syncSheetLayer(); }
-  var sheetLayerTimer = null;
-  function syncSheetLayer() {
-    function anyOpen() { return sheetEl.classList.contains("open") || (sheet2El && sheet2El.classList.contains("open")); }
-    clearTimeout(sheetLayerTimer);
-    if (anyOpen()) { document.documentElement.classList.add("sheet-open"); return; }
-    // bring the blur back only once the sheet has slid away
-    sheetLayerTimer = setTimeout(function () { if (!anyOpen()) document.documentElement.classList.remove("sheet-open"); }, 300);
-  }
+  function closeSheet() { pendingSheetBack = null; sheetEl.classList.remove("open"); backdropEl.classList.remove("open"); }
   backdropEl.addEventListener("click", closeSheet);
 
   // Second, stacked sheet — same behavior as the main one, used so the
@@ -1962,9 +1958,8 @@ html.sheet-open .tabbar { -webkit-backdrop-filter: none; backdrop-filter: none; 
     sheet2ContentEl.innerHTML = html;
     sheet2El.classList.add("open");
     backdrop2El.classList.add("open");
-    syncSheetLayer();
   }
-  function closeSheet2() { sheet2El.classList.remove("open"); backdrop2El.classList.remove("open"); syncSheetLayer(); }
+  function closeSheet2() { sheet2El.classList.remove("open"); backdrop2El.classList.remove("open"); }
   backdrop2El.addEventListener("click", closeSheet2);
   // swipe-down-to-close for both sheets. Engages only when the sheet's content is at the top,
   // so it never fights normal scrolling. All touch listeners are PASSIVE: a blocking touchmove
@@ -2164,7 +2159,6 @@ html.sheet-open .tabbar { -webkit-backdrop-filter: none; backdrop-filter: none; 
     renderDatePickerSheet();
     sheet2El.classList.add("open");
     backdrop2El.classList.add("open");
-    syncSheetLayer();
   }
   function renderDatePickerSheet() {
     var label = dpMonthCursor.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
@@ -2363,8 +2357,8 @@ html.sheet-open .tabbar { -webkit-backdrop-filter: none; backdrop-filter: none; 
       var linkedExams = state.exams.filter(function (ex) { return !ex.done && ex.courseId === current.courseId; });
       if (linkedTasks.length || linkedExams.length) {
         body += '<div class="focus-linked"><div class="focus-linked-label">Für diesen Kurs offen</div>' +
-          linkedTasks.map(function (t) { return '<div class="focus-linked-item" data-action="open-task" data-id="' + t.id + '">' + escapeHtml(t.text) + "</div>"; }).join("") +
-          linkedExams.map(function (ex) { return '<div class="focus-linked-item" data-action="open-exam" data-id="' + ex.id + '">' + escapeHtml(ex.title) + ' <span class="tag type ' + (ex.type === "exam" ? "exam" : "submission") + '">' + (ex.type === "exam" ? "Prüfung" : "Abgabe") + "</span></div>"; }).join("") +
+          linkedTasks.map(function (t) { return '<button type="button" class="focus-linked-item" data-action="open-task" data-id="' + t.id + '"><span class="fl-text">' + escapeHtml(t.text) + '</span><span class="fl-chev" aria-hidden="true">›</span></button>'; }).join("") +
+          linkedExams.map(function (ex) { return '<button type="button" class="focus-linked-item" data-action="open-exam" data-id="' + ex.id + '"><span class="fl-text">' + escapeHtml(ex.title) + ' <span class="tag type ' + (ex.type === "exam" ? "exam" : "submission") + '">' + (ex.type === "exam" ? "Prüfung" : "Abgabe") + '</span></span><span class="fl-chev" aria-hidden="true">›</span></button>'; }).join("") +
           "</div>";
       }
     } else if (next) {
