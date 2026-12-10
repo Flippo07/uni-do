@@ -1,5 +1,5 @@
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Uni Do</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
@@ -57,6 +57,11 @@ body {
   overflow: hidden;
 }
 button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+/* iOS Safari zooms into any focused field under 16px and on double-tap — prevent both */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; }
+}
 .tabular { font-variant-numeric: tabular-nums; }
 ::-webkit-scrollbar { display: none; }
 
@@ -145,6 +150,23 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 .focus-title { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 0.15rem; }
 .focus-meta { font-size: 0.88rem; color: var(--fg-dim); }
 .focus-course-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 0.4rem; }
+/* running course: green dot with a soft pulse ring */
+.focus-course-dot.live { position: relative; background: var(--green) !important; vertical-align: 0.06em; }
+.focus-course-dot.live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--green); animation: livePulse 1.8s ease-out infinite; }
+@keyframes livePulse { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(2.8); opacity: 0; } }
+.u-live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-right: 0.25rem; vertical-align: 0.1em; position: relative; }
+.u-live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--green); animation: livePulse 1.8s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .focus-course-dot.live::after, .u-live::after { animation: none; } }
+/* tap a course on Home → it opens in the calendar */
+.course-link { display: block; width: 100%; text-align: left; background: none; border: none; padding: 0; margin: 0; color: inherit; cursor: pointer; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
+.course-link:active { opacity: 0.6; }
+.course-link .open-cal { display: inline-flex; align-items: center; gap: 0.15rem; font-size: 0.78rem; font-weight: 600; color: var(--blue); margin-top: 0.4rem; }
+.upcoming-detail > .course-link { margin: -0.85rem -1rem; padding: 0.85rem 1rem; width: calc(100% + 2rem); }
+.upcoming-detail .ud-row { display: flex; align-items: center; gap: 0.6rem; }
+.upcoming-detail .ud-row > div { flex: 1; min-width: 0; }
+.upcoming-detail .ud-chev { flex: none; color: var(--fg-faint); font-size: 1.25rem; line-height: 1; }
+.event-block.flash { animation: evFlash 1.6s ease-out 1; }
+@keyframes evFlash { 0%, 35% { box-shadow: 0 0 0 3px var(--c, var(--blue)); } 100% { box-shadow: 0 0 0 0 transparent; } }
 
 /* "Folgende Kurse" interactive tile strip */
 .upcoming-strip { display: flex; gap: 0.55rem; overflow-x: auto; padding: 0.1rem 0.1rem 0.5rem; }
@@ -185,6 +207,19 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 .swipe-bg-delete { background: var(--red); justify-content: flex-end; }
 @keyframes rowCompleteOut { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(26px); } }
 .row-completing .swipe-fg { animation: rowCompleteOut .26s ease forwards; }
+/* task / exam lists: every entry its own rounded card (clipped, so swiping never shows square corners) */
+.row-list { display: flex; flex-direction: column; gap: 0.55rem; }
+.row-list .swipe-wrap { border-top: none; border-radius: 18px; background: var(--card); isolation: isolate; -webkit-mask-image: -webkit-radial-gradient(white, black); box-shadow: inset 0 0 0 0.5px var(--separator); }
+.row-list .swipe-fg { border-radius: inherit; }
+.row-list .swipe-bg { opacity: 0; transition: opacity .12s; }
+.row-list .swipe-wrap.sw-on .swipe-bg { opacity: 1; }
+.row-list .row { padding: 0.85rem 0.9rem 0.85rem 1rem; align-items: center; gap: 0.75rem; }
+.row-list .check { margin-top: 0; }
+.row-list .row-title { font-size: 0.97rem; font-weight: 550; line-height: 1.3; }
+.row-list .row-tags { margin-top: 0.4rem; gap: 0.35rem; }
+.row-list .tag { border-radius: 999px; }
+.row-list .row-del { width: 30px; height: 30px; background: var(--fill); }
+.row-list .empty-row { background: var(--card); border-radius: 18px; text-align: center; padding: 1.2rem 1rem; }
 
 .row {
   display: flex; align-items: flex-start; gap: 0.65rem;
@@ -1669,7 +1704,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<button class="sheet-secondary sheet-danger" id="deleteAllBtn" style="margin-top:0.9rem;">Alle Daten löschen</button>' +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.45<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.46<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2189,7 +2224,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var todays = scheduleOn(d);
     var current = todays.filter(function (s) { return toMinutes(s.start) <= nowMin && nowMin < toMinutes(s.end); })[0];
     var items = [];
-    if (current) items.push({ s: current, label: "Jetzt", isNow: true });
+    if (current) items.push({ s: current, label: "Jetzt", isNow: true, off: 0 });
     for (var off = 0; off <= 7 && items.length < 8; off++) {
       var di = (dayIdx + off) % 7;
       var list = scheduleOn(addDays(d, off));
@@ -2197,7 +2232,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         if (items.length >= 8) return;
         if (current && s.id === current.id) return;
         if (off === 0 && toMinutes(s.end) <= nowMin) return;
-        items.push({ s: s, label: DAY_NAMES[di], isNow: false });
+        items.push({ s: s, label: DAY_NAMES[di], isNow: false, off: off });
       });
     }
     return items;
@@ -2212,11 +2247,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var todays = scheduleOn(d);
     var current = todays.filter(function (s) { return toMinutes(s.start) <= nowMin && nowMin < toMinutes(s.end); })[0];
     var next = todays.filter(function (s) { return toMinutes(s.start) > nowMin; })[0];
+    var nextOff = 0; // kept local — never written onto the stored entry
     if (!next) {
       for (var i = 1; i <= 7 && !next; i++) {
-        var di2 = (dayIdx + i) % 7;
         var list2 = scheduleOn(addDays(d, i));
-        if (list2.length) { next = list2[0]; next._dayOffset = i; }
+        if (list2.length) { next = list2[0]; nextOff = i; }
       }
     }
 
@@ -2224,8 +2259,10 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (current) {
       var c = courseById(current.courseId);
       body = '<span class="focus-badge live">● Läuft gerade</span>' +
-        '<div class="focus-title"><span class="focus-course-dot" style="background:' + colorCss(c && c.color) + '"></span>' + escapeHtml(c ? c.name : "Kurs") + "</div>" +
-        '<div class="focus-meta">' + current.start + "–" + current.end + (current.room ? " · " + escapeHtml(current.room) : "") + ", noch " + (toMinutes(current.end) - nowMin) + " Min.</div>";
+        '<button type="button" class="course-link" data-open-cal="' + dateStrOf(d) + '" data-entry="' + current.id + '" aria-label="' + escapeHtml(c ? c.name : "Kurs") + ' im Kalender öffnen">' +
+        '<div class="focus-title"><span class="focus-course-dot live"></span>' + escapeHtml(c ? c.name : "Kurs") + "</div>" +
+        '<div class="focus-meta">' + current.start + "–" + current.end + (current.room ? " · " + escapeHtml(current.room) : "") + ", noch " + (toMinutes(current.end) - nowMin) + " Min.</div>" +
+        '<span class="open-cal">Im Kalender ansehen ›</span></button>';
       var linkedTasks = state.tasks.filter(function (t) { return !t.done && t.courseId === current.courseId; });
       var linkedExams = state.exams.filter(function (ex) { return !ex.done && ex.courseId === current.courseId; });
       if (linkedTasks.length || linkedExams.length) {
@@ -2236,10 +2273,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       }
     } else if (next) {
       var c2 = courseById(next.courseId);
-      var when = next._dayOffset ? DAY_NAMES_LONG[(dayIdx + next._dayOffset) % 7] : "heute";
+      var when = nextOff ? DAY_NAMES_LONG[(dayIdx + nextOff) % 7] : "heute";
       body = '<span class="focus-badge next">Nächster Kurs</span>' +
+        '<button type="button" class="course-link" data-open-cal="' + dateStrOf(addDays(d, nextOff)) + '" data-entry="' + next.id + '" aria-label="' + escapeHtml(c2 ? c2.name : "Kurs") + ' im Kalender öffnen">' +
         '<div class="focus-title"><span class="focus-course-dot" style="background:' + colorCss(c2 && c2.color) + '"></span>' + escapeHtml(c2 ? c2.name : "Kurs") + "</div>" +
-        '<div class="focus-meta">' + when + ", " + next.start + "–" + next.end + (next.room ? " · " + escapeHtml(next.room) : "") + "</div>";
+        '<div class="focus-meta">' + when + ", " + next.start + "–" + next.end + (next.room ? " · " + escapeHtml(next.room) : "") + "</div>" +
+        '<span class="open-cal">Im Kalender ansehen ›</span></button>';
     } else {
       body = '<span class="focus-badge none">Frei</span><div class="focus-title">Kein Kurs geplant</div><div class="focus-meta">Genieß die Pause.</div>';
     }
@@ -2274,15 +2313,30 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       stripEl.innerHTML = upcoming.map(function (it, i) {
         var c = courseById(it.s.courseId);
         return '<button type="button" class="u-tile' + (i === selectedUpcomingIndex ? " active" : "") + (it.isNow ? " now" : "") + '" data-idx="' + i + '" style="--c:' + colorCss(c && c.color) + '">' +
-          '<span class="u-day">' + escapeHtml(it.label) + '</span><span class="u-time tabular">' + it.s.start + "</span></button>";
+          '<span class="u-day">' + (it.isNow ? '<span class="u-live"></span>' : "") + escapeHtml(it.label) + '</span><span class="u-time tabular">' + it.s.start + "</span></button>";
       }).join("");
       var sel = upcoming[selectedUpcomingIndex];
       var sc = courseById(sel.s.courseId);
       var dur = toMinutes(sel.s.end) - toMinutes(sel.s.start);
-      detailEl.innerHTML = '<div class="ud-title"><span class="focus-course-dot" style="background:' + colorCss(sc && sc.color) + '"></span>' + escapeHtml(sc ? sc.name : "Kurs") + "</div>" +
-        '<div class="ud-meta">' + (sel.isNow ? "Läuft jetzt · " : sel.label + " · ") + sel.s.start + "–" + sel.s.end + " (" + dur + " Min.)" + (sel.s.room ? " · " + escapeHtml(sel.s.room) : "") + "</div>";
+      detailEl.innerHTML = '<button type="button" class="course-link" data-open-cal="' + dateStrOf(addDays(new Date(), sel.off || 0)) + '" data-entry="' + sel.s.id + '" aria-label="' + escapeHtml(sc ? sc.name : "Kurs") + ' im Kalender öffnen"><div class="ud-row"><div>' +
+        '<div class="ud-title"><span class="focus-course-dot' + (sel.isNow ? ' live"' : '" style="background:' + colorCss(sc && sc.color) + '"') + "></span>" + escapeHtml(sc ? sc.name : "Kurs") + "</div>" +
+        '<div class="ud-meta">' + (sel.isNow ? "Läuft jetzt · " : sel.label + " · ") + sel.s.start + "–" + sel.s.end + " (" + dur + " Min.)" + (sel.s.room ? " · " + escapeHtml(sel.s.room) : "") + "</div>" +
+        '</div><span class="ud-chev" aria-hidden="true">›</span></div></button>';
     }
   }
+  // Home → calendar: open that day in the day view and briefly highlight the entry
+  var pendingFlashEntryId = null;
+  function openCourseInCalendar(dateStr, entryId) {
+    var dObj = parseDateStr(dateStr); if (!dObj) return;
+    haptic(8);
+    setSchedDate(dObj); scheduleMode = "day";
+    pendingFlashEntryId = entryId || null;
+    if (currentView() === "schedule") renderRoute(); else goto("schedule");
+  }
+  document.getElementById("view-home").addEventListener("click", function (e) {
+    var l = e.target.closest("[data-open-cal]"); if (!l) return;
+    openCourseInCalendar(l.getAttribute("data-open-cal"), l.getAttribute("data-entry"));
+  });
   document.getElementById("upcomingStrip").addEventListener("click", function (e) {
     var t = e.target.closest(".u-tile"); if (!t) return;
     selectedUpcomingIndex = +t.getAttribute("data-idx");
@@ -2451,6 +2505,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       block.innerHTML = '<div class="ev-title">' + escapeHtml(c ? c.name : "Kurs") + '</div><div class="ev-meta">' + COURSE_TYPES[entryType(it)] + " · " + it.start + "–" + it.end + (it.room ? " · " + escapeHtml(it.room) : "") + "</div>";
       block.addEventListener("click", function () { openLectureDetailSheet(it.id); });
       tl.appendChild(block);
+      if (pendingFlashEntryId && it.id === pendingFlashEntryId) {
+        pendingFlashEntryId = null;
+        block.classList.add("flash");
+        requestAnimationFrame(function () { try { block.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { block.scrollIntoView(); } });
+      }
     });
 
     if (dateStrOf(schedDate) === dateStrOf(new Date())) {
@@ -3664,6 +3723,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         }
         if (locked !== "x") return;
         if (e.cancelable) e.preventDefault();
+        wrap.classList.add("sw-on");
         dx = ddx;
         var base = openState === -1 ? -REVEAL : 0;
         var x = base + dx;
@@ -3690,13 +3750,17 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
           setX(-REVEAL, true); openState = -1;
         } else {
           setX(0, true); openState = 0;
+          setTimeout(function () { if (openState === 0 && !dragging) wrap.classList.remove("sw-on"); }, 240);
         }
         locked = null;
       }
       fg.addEventListener("touchstart", onStart, { passive: true });
       fg.addEventListener("touchmove", onMove, { passive: false });
       fg.addEventListener("touchend", onEnd);
-      fg.addEventListener("touchcancel", function () { dragging = false; locked = null; setX(openState === -1 ? -REVEAL : 0, true); });
+      fg.addEventListener("touchcancel", function () {
+        dragging = false; locked = null; setX(openState === -1 ? -REVEAL : 0, true);
+        if (openState === 0) setTimeout(function () { if (!dragging) wrap.classList.remove("sw-on"); }, 240);
+      });
       var bgDel = wrap.querySelector(".swipe-bg-delete"), bgOk = wrap.querySelector(".swipe-bg-complete");
       if (bgDel) bgDel.addEventListener("click", function () { deleteWithUndo(kind, id); });
       if (bgOk) bgOk.addEventListener("click", function () { kind === "task" ? toggleTaskDone(id) : toggleExamDone(id); });
@@ -3846,7 +3910,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button type="button" data-s="open" class="' + (tasksStatusFilter === "open" ? "active" : "") + '">Offen</button>' +
         '<button type="button" data-s="done" class="' + (tasksStatusFilter === "done" ? "active" : "") + '">Erledigt</button>' +
         "</div>" +
-        '<div class="card" id="taskList"></div>';
+        '<div class="row-list" id="taskList"></div>';
       var filtered = state.tasks.filter(function (t) {
         var statusOk = tasksStatusFilter === "open" ? !t.done : t.done;
         return statusOk && (!tasksCourseFilter || t.courseId === tasksCourseFilter);
@@ -3856,7 +3920,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       body.innerHTML = pills + '<div id="tasksMonthHolder"></div>' +
         '<div class="sec-row" style="margin-top:1rem"><h2 class="sec" id="tasksCalDetailTitle"></h2>' +
         (selectedTaskDate ? '<button class="link" id="tasksCalReset">Alle anzeigen</button>' : "") + "</div>" +
-        '<div class="card" id="tasksCalDetail"></div>';
+        '<div class="row-list" id="tasksCalDetail"></div>';
       renderMonthCalendarGeneric(document.getElementById("tasksMonthHolder"), tasksMonthCursor, "tasks", tasksDateMarkers, selectedTaskDate);
       var list = (selectedTaskDate
         ? state.tasks.filter(function (t) { return t.due === selectedTaskDate; })
@@ -4016,7 +4080,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button type="button" data-s="open" class="' + (examsStatusFilter === "open" ? "active" : "") + '">Offen</button>' +
         '<button type="button" data-s="done" class="' + (examsStatusFilter === "done" ? "active" : "") + '">Erledigt</button>' +
         "</div>" +
-        '<div class="card" id="examList"></div>';
+        '<div class="row-list" id="examList"></div>';
       var filtered = state.exams.filter(function (ex) {
         var statusOk = examsStatusFilter === "open" ? !ex.done : ex.done;
         return statusOk && (!examsCourseFilter || ex.courseId === examsCourseFilter);
@@ -4026,7 +4090,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       body.innerHTML = pills + '<div id="examsMonthHolder"></div>' +
         '<div class="sec-row" style="margin-top:1rem"><h2 class="sec" id="examsCalDetailTitle"></h2>' +
         (selectedExamDate ? '<button class="link" id="examsCalReset">Alle anzeigen</button>' : "") + "</div>" +
-        '<div class="card" id="examsCalDetail"></div>';
+        '<div class="row-list" id="examsCalDetail"></div>';
       renderMonthCalendarGeneric(document.getElementById("examsMonthHolder"), examsMonthCursor, "exams", examsDateMarkers, selectedExamDate);
       var list = (selectedExamDate ? state.exams.filter(function (ex) { return ex.date === selectedExamDate; }) : state.exams.slice())
         .filter(function (ex) { return !examsCourseFilter || ex.courseId === examsCourseFilter; });
