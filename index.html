@@ -223,15 +223,13 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 .row-list .tag { border-radius: 999px; }
 .row-list .row-del { width: 30px; height: 30px; background: var(--fill); }
 /* lights up when you come from Home (same idea as the course flash in the calendar) */
-.row-list .swipe-wrap.flash { animation: rowFlash 1s ease-out 1; }
-@keyframes rowFlash {
-  0% { box-shadow: inset 0 0 0 0.5px var(--separator), 0 0 0 0 transparent; }
-  18% { box-shadow: inset 0 0 0 2px var(--c, var(--blue)), 0 0 0 3px color-mix(in srgb, var(--c, var(--blue)) 30%, transparent); }
-  100% { box-shadow: inset 0 0 0 0.5px var(--separator), 0 0 0 0 transparent; }
-}
-.row-list .swipe-wrap.flash .swipe-fg { animation: rowFlashBg 1s ease-out 1; }
-@keyframes rowFlashBg { 0% { background: var(--card); } 18% { background: color-mix(in srgb, var(--c, var(--blue)) 14%, var(--card)); } 100% { background: var(--card); } }
-@media (prefers-reduced-motion: reduce) { .row-list .swipe-wrap.flash { animation-duration: .01s; } }
+/* glow = its own layer on top of the card that only fades its opacity in and out:
+   no repaint of the (masked) card itself, so it cannot flicker on iOS */
+.row-list .swipe-wrap::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; opacity: 0;
+  background: color-mix(in srgb, var(--c, var(--blue)) 13%, transparent); box-shadow: inset 0 0 0 2px var(--c, var(--blue)); }
+.row-list .swipe-wrap.flash::after { animation: rowFlash 1s ease-out 1 both; will-change: opacity; }
+@keyframes rowFlash { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .row-list .swipe-wrap.flash::after { animation-duration: .01s; } }
 .lecture-link { display: block; background: none; border: none; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; flex: 1; min-width: 0; -webkit-tap-highlight-color: transparent; }
 .lecture-link:active { opacity: 0.6; }
 .row-list .empty-row { background: var(--card); border-radius: 18px; text-align: center; padding: 1.2rem 1rem; }
@@ -465,6 +463,24 @@ button.week-col-header:active { background: var(--fill); }
 .swatch { box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
 /* colour picker: palette + own colour (system picker + hex field) */
 .cpick .swatches { gap: 0.45rem; }
+/* Einstellungen → Räume */
+.ro-hint { font-size: 0.84rem; color: var(--fg-dim); line-height: 1.5; margin-bottom: 0.9rem; }
+.ro-hint strong { color: var(--fg); }
+.ro-list { background: var(--card-2); border: 1px solid var(--separator); border-radius: 14px; margin-bottom: 0.9rem; position: relative; }
+.ro-row { display: flex; align-items: center; gap: 0.7rem; height: 52px; padding: 0 0.3rem 0 0.85rem; border-top: 1px solid var(--separator); background: var(--card-2); position: relative;
+  transition: transform .18s ease, box-shadow .18s ease; border-radius: 0; }
+.ro-row:first-child { border-top: none; border-radius: 14px 14px 0 0; }
+.ro-row:last-child { border-radius: 0 0 14px 14px; }
+.ro-row:only-child { border-radius: 14px; }
+.ro-list.dragging .ro-row { -webkit-user-select: none; user-select: none; }
+.ro-row.lifting { z-index: 5; transition: box-shadow .18s ease; border-radius: 12px; box-shadow: 0 10px 26px rgba(0,0,0,0.28), 0 0 0 1px var(--separator); }
+.ro-pos { width: 1.3rem; text-align: right; font-size: 0.8rem; color: var(--fg-faint); font-variant-numeric: tabular-nums; flex: none; }
+.ro-name { flex: 1; min-width: 0; font-size: 0.95rem; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; flex-direction: column; }
+.ro-name small { font-size: 0.74rem; color: var(--fg-dim); }
+.ro-handle { flex: none; width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; cursor: grab; touch-action: none; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+.ro-handle span { display: block; width: 18px; height: 2px; border-radius: 1px; background: var(--fg-faint); }
+.ro-handle:focus-visible { box-shadow: inset 0 0 0 2px var(--blue); }
+.ro-msg { font-size: 0.8rem; color: var(--fg-dim); margin-top: 0.5rem; min-height: 1em; }
 /* room wheel (like the iOS time picker) */
 .rp-frame { position: relative; height: 200px; border-radius: 14px; background: var(--fill); overflow: hidden; }
 .rp-band { position: absolute; left: 6px; right: 6px; top: 80px; height: 40px; border-radius: 10px; background: var(--card-2, var(--card)); box-shadow: inset 0 0 0 0.5px var(--separator); pointer-events: none; }
@@ -1186,10 +1202,14 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var ms = mergeCollection(local.schedule, remote.schedule, localDel.schedule, remoteDel.schedule);
     var mt = mergeCollection(local.tasks, remote.tasks, localDel.tasks, remoteDel.tasks);
     var me = mergeCollection(local.exams, remote.exams, localDel.exams, remoteDel.exams);
-    return {
+    var lr = local.roomOrder, rr = remote.roomOrder, ro = null; // room order: the newer list wins
+    if (lr && rr) ro = (rr.updatedAt || 0) > (lr.updatedAt || 0) ? rr : lr; else ro = lr || rr || null;
+    var merged = {
       courses: mc.items, schedule: ms.items, tasks: mt.items, exams: me.items,
       _deleted: { courses: mc.deleted, schedule: ms.deleted, tasks: mt.deleted, exams: me.deleted }
     };
+    if (ro && Array.isArray(ro.list)) merged.roomOrder = { list: ro.list.slice(), updatedAt: ro.updatedAt || 0 };
+    return merged;
   }
   function pullFromSupabase() {
     if (!sb || !currentUser) return;
@@ -1679,6 +1699,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
           tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
           exams: Array.isArray(parsed.exams) ? parsed.exams : []
         };
+        if (parsed.roomOrder && Array.isArray(parsed.roomOrder.list)) state.roomOrder = { list: parsed.roomOrder.list.filter(function (r) { return typeof r === "string"; }), updatedAt: Date.now() };
         state.schedule.forEach(function (s) { if (s.notes == null) s.notes = ""; });
         if (!state._deleted) state._deleted = { courses: {}, schedule: {}, tasks: {}, exams: {} };
         state.tasks.forEach(function (t) { if (t.reminder === undefined) t.reminder = null; if (t.reminderFired === undefined) t.reminderFired = false; });
@@ -1720,6 +1741,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<button class="sheet-secondary" id="enableNotifBtn">Benachrichtigungen aktivieren</button>' +
       '<button class="sheet-secondary" id="testNotifBtn" style="margin-top:0.5rem;">Test-Benachrichtigung senden</button>' +
 
+      '<div class="settings-section-title">Stundenplan</div>' +
+      '<button class="sheet-secondary" id="openRoomsBtn">Räume sortieren</button>' +
+
       '<div class="settings-section-title">Daten</div>' +
       '<button class="sheet-secondary" id="exportBackupBtn">Backup exportieren (.json)</button>' +
       '<button class="sheet-secondary" id="exportIcsBtn" style="margin-top:0.5rem;">Kalender exportieren (.ics)</button>' +
@@ -1732,7 +1756,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.53<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.54<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -1745,6 +1769,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       });
     }
     document.getElementById("aboutCredit").addEventListener("click", secretTapper(function () { closeSheet(); openGame(); }));
+    document.getElementById("openRoomsBtn").addEventListener("click", function () { haptic(6); openRoomsSheet(); });
 
     document.getElementById("themeSeg").addEventListener("click", function (e) {
       var b = e.target.closest("[data-theme-choice]"); if (!b) return;
@@ -2036,13 +2061,21 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
   // ---- Raumauswahl: Drehrad wie die iPhone-Uhrzeitauswahl + "Neuer Raum" ----
   var RP_ROW = 40;
+  function roomSort(a, b) { return a.localeCompare(b, "de", { numeric: true, sensitivity: "base" }); }
+  function hasRoomOrder() { return !!(state.roomOrder && Array.isArray(state.roomOrder.list) && state.roomOrder.list.length); }
+  // rooms used in the plan — in the order set under Einstellungen → Räume, new ones A–Z after them
   function knownRooms() {
-    var seen = {}, out = [];
+    var seen = {}, used = [];
     state.schedule.forEach(function (x) {
       var r = (x.room || "").trim(); if (!r) return;
-      var k = r.toLowerCase(); if (seen[k]) return; seen[k] = true; out.push(r);
+      var k = r.toLowerCase(); if (seen[k]) return; seen[k] = r; used.push(r);
     });
-    return out.sort(function (a, b) { return a.localeCompare(b, "de", { numeric: true, sensitivity: "base" }); });
+    var out = [], taken = {};
+    if (hasRoomOrder()) state.roomOrder.list.forEach(function (r) {
+      var k = String(r).trim().toLowerCase();
+      if (seen[k] && !taken[k]) { taken[k] = true; out.push(seen[k]); }
+    });
+    return out.concat(used.filter(function (r) { return !taken[r.toLowerCase()]; }).sort(roomSort));
   }
   function roomPickerHtml(id, value) {
     value = (value || "").trim();
@@ -2117,7 +2150,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       options.forEach(function (x, i) { if (x && x.toLowerCase() === r.toLowerCase()) at = i; });
       if (at < 0) {
         var list = options.slice(1); list.push(r);
-        list.sort(function (a, b) { return a.localeCompare(b, "de", { numeric: true, sensitivity: "base" }); });
+        if (!hasRoomOrder()) list.sort(roomSort); // with an own order a new room goes to the end
         options = [""].concat(list); build();
         options.forEach(function (x, i) { if (x === r) at = i; });
       }
@@ -2126,6 +2159,98 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     }
     document.getElementById(id + "-ok").addEventListener("click", addRoom);
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addRoom(); } else if (e.key === "Escape") { form.hidden = true; addBtn.hidden = false; } });
+  }
+
+  // ---- Einstellungen → Räume: Reihenfolge per Ziehen (≡) festlegen ----
+  function saveRoomOrder(list) {
+    state.roomOrder = { list: list.slice(), updatedAt: Date.now() };
+    saveState();
+  }
+  function openRoomsSheet() {
+    sheetBack("Einstellungen", openSettingsSheet);
+    var rooms = knownRooms();
+    function rowsHtml() {
+      return rooms.map(function (r, i) {
+        var n = state.schedule.filter(function (x) { return (x.room || "").trim().toLowerCase() === r.toLowerCase(); }).length;
+        return '<div class="ro-row" data-i="' + i + '"><span class="ro-pos">' + (i + 1) + '</span><span class="ro-name">' + escapeHtml(r) + '<small>' + n + (n === 1 ? " Termin" : " Termine") + "</small></span>" +
+          '<button type="button" class="ro-handle" aria-label="' + escapeHtml(r) + ' verschieben"><span></span><span></span><span></span></button></div>';
+      }).join("");
+    }
+    openSheet(
+      '<div class="sheet-title">Räume</div>' +
+      (rooms.length
+        ? '<div class="ro-hint">Halte <strong>≡</strong> gedrückt und zieh einen Raum an seine Stelle. In dieser Reihenfolge erscheinen die Räume im Raum-Drehrad.</div>' +
+          '<div class="ro-list" id="roList" data-no-sheet-drag>' + rowsHtml() + "</div>" +
+          '<button class="sheet-secondary" id="roSortAz">Alphabetisch sortieren</button>' +
+          '<div class="ro-msg" id="roMsg"></div>'
+        : '<div class="ro-hint">Noch keine Räume. Sie erscheinen hier, sobald du einem Termin einen Raum gibst.</div>')
+    );
+    if (!rooms.length) return;
+    var listEl = document.getElementById("roList"), msg = document.getElementById("roMsg");
+    function redraw(note) { listEl.innerHTML = rowsHtml(); msg.textContent = note || ""; }
+    document.getElementById("roSortAz").addEventListener("click", function () {
+      rooms.sort(roomSort); saveRoomOrder(rooms); haptic(8); redraw("Alphabetisch sortiert.");
+    });
+    var drag = null;
+    listEl.addEventListener("pointerdown", function (e) {
+      var h = e.target.closest(".ro-handle"); if (!h || drag) return;
+      e.preventDefault();
+      var row = h.closest(".ro-row"), rows = Array.prototype.slice.call(listEl.children);
+      drag = { id: e.pointerId, row: row, rows: rows, from: +row.getAttribute("data-i"), to: +row.getAttribute("data-i"), y0: e.clientY, y: e.clientY, st0: sheetEl.scrollTop, h: row.offsetHeight, raf: null };
+      try { h.setPointerCapture(e.pointerId); } catch (err) {}
+      row.classList.add("lifting"); listEl.classList.add("dragging"); haptic(10);
+      autoScroll();
+    });
+    // near the top/bottom edge of the sheet the list scrolls along, so long lists work too
+    function autoScroll() {
+      if (!drag) return;
+      var r = sheetEl.getBoundingClientRect(), edge = 70, v = 0;
+      if (drag.y < r.top + edge) v = -Math.ceil((r.top + edge - drag.y) / 6);
+      else if (drag.y > r.bottom - edge) v = Math.ceil((drag.y - (r.bottom - edge)) / 6);
+      if (v) { var before = sheetEl.scrollTop; sheetEl.scrollTop += Math.max(-14, Math.min(14, v)); if (sheetEl.scrollTop !== before) layoutDrag(); }
+      drag.raf = requestAnimationFrame(autoScroll);
+    }
+    function layoutDrag() {
+      var dy = drag.y - drag.y0 + (sheetEl.scrollTop - drag.st0), n = drag.rows.length;
+      dy = Math.max(-drag.from * drag.h, Math.min((n - 1 - drag.from) * drag.h, dy));
+      drag.row.style.transform = "translateY(" + dy + "px) scale(1.02)";
+      var to = Math.max(0, Math.min(n - 1, drag.from + Math.round(dy / drag.h)));
+      if (to !== drag.to) { drag.to = to; haptic(4); }
+      drag.rows.forEach(function (r, i) {
+        if (r === drag.row) return;
+        var shift = 0;
+        if (drag.from < to && i > drag.from && i <= to) shift = -drag.h;
+        if (drag.from > to && i < drag.from && i >= to) shift = drag.h;
+        r.style.transform = shift ? "translateY(" + shift + "px)" : "";
+      });
+    }
+    listEl.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag.y = e.clientY; layoutDrag();
+    });
+    function endDrag(e, cancel) {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      var d = drag; drag = null; cancelAnimationFrame(d.raf);
+      listEl.classList.remove("dragging");
+      if (!cancel && d.to !== d.from) {
+        var moved = rooms.splice(d.from, 1)[0]; rooms.splice(d.to, 0, moved);
+        saveRoomOrder(rooms); haptic(8);
+        redraw("Reihenfolge gespeichert.");
+      } else {
+        d.rows.forEach(function (r) { r.style.transform = ""; }); d.row.classList.remove("lifting");
+      }
+    }
+    listEl.addEventListener("pointerup", function (e) { endDrag(e, false); });
+    listEl.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+    // keyboard: focus a handle, then ↑ / ↓
+    listEl.addEventListener("keydown", function (e) {
+      var h = e.target.closest(".ro-handle"); if (!h || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+      e.preventDefault();
+      var i = +h.closest(".ro-row").getAttribute("data-i"), j = e.key === "ArrowUp" ? i - 1 : i + 1;
+      if (j < 0 || j >= rooms.length) return;
+      var m = rooms.splice(i, 1)[0]; rooms.splice(j, 0, m); saveRoomOrder(rooms); redraw("Reihenfolge gespeichert.");
+      var nh = listEl.querySelector('.ro-row[data-i="' + j + '"] .ro-handle'); if (nh) nh.focus();
+    });
   }
 
   // ---- Farbauswahl: 12 Farben + eigene Farbe (Systemfarbwähler + Hex-Feld) ----
@@ -4480,14 +4605,23 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var it = (pr.kind === "task" ? state.tasks : state.exams).filter(function (x) { return x.id === pr.id; })[0];
     var c = it && courseById(it.courseId);
     row.style.setProperty("--c", c ? colorCss(c.color) : "var(--blue)");
-    row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
-    setTimeout(function () { row.classList.remove("flash"); }, 1100);
-    requestAnimationFrame(function () {
-      var vr = view.getBoundingClientRect(), rr = row.getBoundingClientRect();
-      var target = view.scrollTop + rr.top - vr.top - view.clientHeight * 0.35;
-      target = Math.max(0, Math.min(target, view.scrollHeight - view.clientHeight));
-      try { view.scrollTo({ top: target, behavior: "smooth" }); } catch (e) { view.scrollTop = target; }
-    });
+    var vr = view.getBoundingClientRect(), rr = row.getBoundingClientRect();
+    var target = view.scrollTop + rr.top - vr.top - view.clientHeight * 0.35;
+    target = Math.max(0, Math.min(target, view.scrollHeight - view.clientHeight));
+    var dist = Math.abs(target - view.scrollTop);
+    if (dist > 4) { try { view.scrollTo({ top: target, behavior: "smooth" }); } catch (e) { view.scrollTop = target; } }
+    // light up only once the list has really stopped moving (no scroll event for 90 ms)
+    function glow() {
+      row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
+      setTimeout(function () { row.classList.remove("flash"); }, 1100);
+    }
+    if (dist <= 4) { glow(); return; }
+    var quietT = null, doneT = null, fired = false;
+    function fire() { if (fired) return; fired = true; view.removeEventListener("scroll", onScroll); clearTimeout(quietT); clearTimeout(doneT); glow(); }
+    function onScroll() { clearTimeout(quietT); quietT = setTimeout(fire, 90); }
+    view.addEventListener("scroll", onScroll, { passive: true });
+    quietT = setTimeout(fire, 200);   // in case no scroll event comes at all
+    doneT = setTimeout(fire, 1200);   // safety net
   }
   document.getElementById("view-home").addEventListener("click", function (e) {
     var r = e.target.closest("[data-reveal]"); if (!r) return;
