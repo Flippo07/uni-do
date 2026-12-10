@@ -667,7 +667,19 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   font-size: 0.64rem; font-weight: 500; min-width: 3.9rem; transition: background-color .15s, color .15s;
 }
 .tab-btn svg { width: 22px; height: 22px; display: block; }
-.tab-btn.active { color: var(--fg); background: rgba(255,255,255,0.1); }
+.tab-btn.active { color: var(--fg); }
+/* sliding highlight behind the active tab; drag a finger along the bar to move it (like Instagram) */
+.tabbar { position: relative; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.tab-btn { position: relative; z-index: 1; -webkit-tap-highlight-color: transparent; }
+.tab-pill { position: absolute; top: 0.3rem; bottom: 0.3rem; left: 0; width: 0; border-radius: 999px; z-index: 0; pointer-events: none;
+  background: rgba(255,255,255,0.1); transition: transform .32s cubic-bezier(.3,1.25,.5,1), width .32s cubic-bezier(.3,1.25,.5,1), background-color .2s, box-shadow .2s; }
+.tab-pill.no-anim { transition: none; }
+.tabbar.scrubbing .tab-pill { transition: width .2s ease, background-color .2s, box-shadow .2s; background: rgba(255,255,255,0.17); box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset, 0 4px 14px rgba(0,0,0,0.25); }
+.tabbar.scrubbing .tab-btn.hover { color: var(--fg); }
+.tabbar.scrubbing .tab-btn.active:not(.hover) { color: var(--fg-faint); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .tabbar.scrubbing .tab-pill { background: rgba(255,255,255,0.75); box-shadow: 0 4px 14px rgba(0,0,0,0.12); } }
+:root[data-theme="light"] .tabbar.scrubbing .tab-pill { background: rgba(255,255,255,0.75); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+@media (prefers-reduced-motion: reduce) { .tab-pill { transition: none; } }
 
 /* FAB: sits just above the glass bar on the right, never covering it */
 .fab {
@@ -875,7 +887,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   <button class="fab" id="fab" title="Hinzufügen" aria-label="Hinzufügen">+</button>
 
   <div class="tabbar-wrap">
-    <nav class="tabbar">
+    <nav class="tabbar" id="tabbar">
+      <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
       <button class="tab-btn" data-view="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L12 4l8 7.5"/><path d="M6 10.5V20h12v-9.5"/><path d="M10 20v-5.5h4V20"/></svg>
         <span>Heute</span>
@@ -1677,7 +1690,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.47<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.48<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -1800,15 +1813,98 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     return VIEWS.indexOf(h) !== -1 ? h : "home";
   }
   function goto(view) { location.hash = view; }
+  var lastRouteView = null;
   function renderRoute() {
     var v = currentView();
+    var entering = v !== lastRouteView; lastRouteView = v;
     VIEWS.forEach(function (name) { document.getElementById("view-" + name).classList.toggle("active", name === v); });
     document.querySelectorAll(".tab-btn").forEach(function (btn) { btn.classList.toggle("active", btn.getAttribute("data-view") === v); });
+    if (tabbarEl && !tabScrub) placeTabPill(v, true);
     if (v === "home") renderHome();
-    if (v === "schedule") renderSchedule();
+    if (v === "schedule") {
+      var flashing = !!pendingFlashEntryId;
+      renderSchedule();
+      if (entering && !flashing) scrollPlanToNow();
+    }
     if (v === "tasks") renderTasks();
     if (v === "exams") renderExams();
   }
+  // opening the plan: scroll down so the red "now" line sits a bit above the middle
+  function scrollPlanToNow() {
+    requestAnimationFrame(function () {
+      var view = document.getElementById("view-schedule");
+      var line = view.querySelector(".now-line, .week-now-line");
+      if (!line) return;
+      var target = view.scrollTop + line.getBoundingClientRect().top - view.getBoundingClientRect().top - view.clientHeight * 0.4;
+      target = Math.max(0, Math.min(target, view.scrollHeight - view.clientHeight));
+      if (Math.abs(target - view.scrollTop) < 4) return;
+      try { view.scrollTo({ top: target, behavior: "smooth" }); } catch (e) { view.scrollTop = target; }
+    });
+  }
+
+  // ---------- tab bar: sliding pill + drag-to-switch (Instagram-style) ----------
+  var tabbarEl = document.getElementById("tabbar"), tabPillEl = document.getElementById("tabPill");
+  var tabScrub = null;
+  function tabBtns() { return Array.prototype.slice.call(tabbarEl.querySelectorAll(".tab-btn")); }
+  function placePillAt(left, width, animate) {
+    tabPillEl.classList.toggle("no-anim", !animate);
+    tabPillEl.style.width = width + "px";
+    tabPillEl.style.transform = "translateX(" + left + "px)";
+    if (!animate) { void tabPillEl.offsetWidth; tabPillEl.classList.remove("no-anim"); }
+  }
+  function placeTabPill(view, animate) {
+    var b = tabbarEl.querySelector('.tab-btn[data-view="' + view + '"]');
+    if (!b || !b.offsetWidth) return;
+    placePillAt(b.offsetLeft, b.offsetWidth, animate !== false && tabPillEl.style.width !== "");
+  }
+  function tabAtX(clientX) {
+    var btns = tabBtns(), best = btns[0], bestD = Infinity;
+    btns.forEach(function (b) { var r = b.getBoundingClientRect(), d = Math.abs(clientX - (r.left + r.width / 2)); if (d < bestD) { bestD = d; best = b; } });
+    return best;
+  }
+  tabbarEl.addEventListener("pointerdown", function (e) {
+    if (e.button && e.button !== 0) return;
+    var b = tabAtX(e.clientX);
+    tabScrub = { id: e.pointerId, x0: e.clientX, moved: false, target: b };
+  });
+  tabbarEl.addEventListener("pointermove", function (e) {
+    if (!tabScrub || e.pointerId !== tabScrub.id) return;
+    if (!tabScrub.moved && Math.abs(e.clientX - tabScrub.x0) < 6) return;
+    if (!tabScrub.moved) {
+      tabScrub.moved = true; tabbarEl.classList.add("scrubbing");
+      try { tabbarEl.setPointerCapture(e.pointerId); } catch (err) {} // keep following the finger past the bar's edge
+    }
+    var barR = tabbarEl.getBoundingClientRect(), b = tabAtX(e.clientX);
+    var w = b.offsetWidth, padL = tabBtns()[0].offsetLeft, maxL = tabbarEl.clientWidth - padL - w;
+    var left = Math.max(padL, Math.min(maxL, e.clientX - barR.left - w / 2));
+    placePillAt(left, w, false); // pill follows the finger
+    if (b !== tabScrub.target) { tabScrub.target = b; haptic(5); }
+    tabBtns().forEach(function (x) { x.classList.toggle("hover", x === b); });
+  });
+  function endTabScrub(e, cancel) {
+    if (!tabScrub || (e && e.pointerId !== tabScrub.id)) return;
+    var sc = tabScrub; tabScrub = null;
+    tabbarEl.classList.remove("scrubbing");
+    tabBtns().forEach(function (x) { x.classList.remove("hover"); });
+    suppressTabClick = true; setTimeout(function () { suppressTabClick = false; }, 450);
+    if (!sc.moved) { // a tap (even with a little wobble) switches right away; the click that follows is ignored
+      if (cancel || !e || tabAtX(e.clientX) !== sc.target) return;
+      var tv = sc.target.getAttribute("data-view");
+      haptic(8); if (tv !== currentView()) goto(tv);
+      return;
+    }
+    var v = sc.target.getAttribute("data-view");
+    if (cancel || v === currentView()) { placeTabPill(currentView(), true); return; }
+    placeTabPill(v, true);
+    haptic(8); goto(v);
+  }
+  var suppressTabClick = false;
+  tabbarEl.addEventListener("pointerup", function (e) { endTabScrub(e, false); });
+  tabbarEl.addEventListener("pointercancel", function (e) { endTabScrub(e, true); });
+  // only the bar's own capture counts — a tab button losing its implicit touch capture
+  // (because the bar takes over) bubbles up here too and must not end the drag
+  tabbarEl.addEventListener("lostpointercapture", function (e) { if (e.target === tabbarEl && tabScrub && tabScrub.moved) endTabScrub(e, false); });
+  window.addEventListener("resize", function () { placeTabPill(currentView(), false); });
   window.addEventListener("hashchange", renderRoute);
 
   // ---------- sheet (bottom modal) ----------
@@ -4238,7 +4334,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var g = e.target.closest("[data-goto]");
     if (g) { haptic(8); goto(g.getAttribute("data-goto")); }
     var t = e.target.closest(".tab-btn");
-    if (t) { haptic(8); goto(t.getAttribute("data-view")); }
+    if (t && !suppressTabClick) { haptic(8); goto(t.getAttribute("data-view")); }
   });
 
   // ---------- global haptic: segmented controls, swatches and primary/save
