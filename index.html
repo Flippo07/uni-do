@@ -20,6 +20,7 @@
   --blue: #0a84ff; --red: #ff453a; --orange: #ff9f0a;
   --green: #32d74b; --purple: #bf5af2; --teal: #5ac8e8; --gray: #8e8e93;
   --pink: #ff375f; --indigo: #5e5ce6; --amber: #ffd60a; --mint: #63e6e2; --brown: #ac8e68;
+  --accent: var(--blue);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
@@ -99,7 +100,7 @@ main { flex: 1; min-height: 0; position: relative; }
 
 h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacing: -0.01em; }
 .sec-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; gap: 0.6rem; flex-wrap: wrap; }
-.sec-row .link { font-size: 0.85rem; color: var(--blue); background: none; border: none; cursor: pointer; font-weight: 500; padding: 0; }
+.sec-row .link { font-size: 0.85rem; color: var(--accent); background: none; border: none; cursor: pointer; font-weight: 500; padding: 0; }
 
 .card { background: var(--card); border-radius: 14px; }
 
@@ -110,7 +111,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   padding: 0.32rem 0.65rem; font-size: 0.76rem; font-weight: 500; border-radius: 8px;
   border: 1px solid var(--separator); background: var(--fill); color: var(--fg-dim); cursor: pointer;
 }
-.seg.small button.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.seg.small button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 /* account button in header */
 .account-btn { background: var(--fill); border: 1.5px solid var(--separator); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--fg-dim); cursor: pointer; flex: none; position: relative; padding: 0; overflow: hidden; }
 .account-btn svg { width: 16px; height: 16px; }
@@ -150,7 +151,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   padding: 0.2rem 0.55rem; border-radius: 999px; margin-bottom: 0.55rem;
 }
 .focus-badge.live { background: color-mix(in srgb, var(--green) 20%, transparent); color: var(--green); }
-.focus-badge.next { background: color-mix(in srgb, var(--blue) 20%, transparent); color: var(--blue); }
+.focus-badge.next { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
 .focus-badge.none { background: var(--fill); color: var(--fg-dim); }
 .focus-title { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 0.15rem; }
 .focus-meta { font-size: 0.88rem; color: var(--fg-dim); }
@@ -163,7 +164,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 /* tap a course on Home → it opens in the calendar */
 .course-link { display: block; width: 100%; text-align: left; background: none; border: none; padding: 0; margin: 0; color: inherit; cursor: pointer; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
 .course-link:active { opacity: 0.6; }
-.course-link .open-cal { display: inline-flex; align-items: center; gap: 0.15rem; font-size: 0.78rem; font-weight: 600; color: var(--blue); margin-top: 0.4rem; }
+.course-link .open-cal { display: inline-flex; align-items: center; gap: 0.15rem; font-size: 0.78rem; font-weight: 600; color: var(--accent); margin-top: 0.4rem; }
 .upcoming-detail > .course-link { margin: -0.85rem -1rem; padding: 0.85rem 1rem; width: calc(100% + 2rem); }
 .upcoming-detail .ud-row { display: flex; align-items: center; gap: 0.6rem; }
 .upcoming-detail .ud-row > div { flex: 1; min-width: 0; }
@@ -315,7 +316,7 @@ button.week-col-header { width: 100%; background: none; border: none; border-bot
 button.week-col-header:active { background: var(--fill); }
 .week-col.today .week-col-header { color: var(--red); }
 .week-col.today .wch-num { background: var(--red); color: #fff; }
-.week-col.selected:not(.today) .wch-num { background: var(--fill); outline: 1.5px solid var(--blue); outline-offset: -1.5px; }
+.week-col.selected:not(.today) .wch-num { background: var(--fill); outline: 1.5px solid var(--accent); outline-offset: -1.5px; }
 .week-hour-label { font-size: 0.56rem; color: var(--fg-faint); border-top: 1px solid var(--separator); padding-top: 2px; padding-left: 0.3rem; box-sizing: border-box; white-space: nowrap; }
 .week-hourcol .week-col-header { color: transparent; } /* keeps the header's bottom line → one straight line across */
 .week-hourcol .week-col-header + .week-hour-label { border-top: none; }
@@ -353,14 +354,14 @@ button.week-col-header:active { background: var(--fill); }
   transition: background-color .12s;
 }
 .month-cell.today .mc-num { background: var(--red); color: #fff; font-weight: 700; }
-.month-cell.selected:not(.today) .mc-num { background: var(--fill); outline: 1.5px solid var(--blue); outline-offset: -1.5px; }
+.month-cell.selected:not(.today) .mc-num { background: var(--fill); outline: 1.5px solid var(--accent); outline-offset: -1.5px; }
 .month-cell.selected.today { background: none; }
 .mc-dots { display: flex; gap: 2.5px; min-height: 5px; }
 .mdot { width: 4.5px; height: 4.5px; border-radius: 50%; }
 
 .sched-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.7rem; min-height: 30px; }
 .sched-nav-label { font-size: 0.95rem; font-weight: 700; flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sched-today-btn { background: none; border: none; color: var(--blue); font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 0.2rem 0.3rem; }
+.sched-today-btn { background: none; border: none; color: var(--accent); font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 0.2rem 0.3rem; }
 .sched-today-btn[hidden] { display: none; }
 #scheduleBody { touch-action: pan-y; }
 @keyframes schedInNext { from { transform: translateX(22px); opacity: 0.35; } to { transform: none; opacity: 1; } }
@@ -395,7 +396,7 @@ button.week-col-header:active { background: var(--fill); }
   border: 1px solid var(--separator); background: var(--card); color: var(--fg); font-size: 0.88rem; font-weight: 600; cursor: pointer;
   box-shadow: 0 1px 2px rgba(0,0,0,0.08);
 }
-.plan-manage-btn svg { width: 17px; height: 17px; color: var(--blue); flex: none; }
+.plan-manage-btn svg { width: 17px; height: 17px; color: var(--accent); flex: none; }
 .plan-manage-btn:active { transform: scale(0.97); background: var(--fill); }
 /* iOS-style menu rows */
 .menu-group { background: var(--card-2); border: 1px solid var(--separator); border-radius: 14px; overflow: hidden; }
@@ -408,7 +409,7 @@ button.week-col-header:active { background: var(--fill); }
 .menu-txt strong { font-size: 0.95rem; font-weight: 600; }
 .menu-txt small { font-size: 0.78rem; color: var(--fg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .menu-chev { color: var(--fg-faint); font-size: 1.25rem; line-height: 1; flex: none; }
-.sheet-back { display: inline-flex; align-items: center; gap: 0.15rem; background: none; border: none; color: var(--blue); font-size: 0.9rem; font-weight: 500; padding: 0 0 0.55rem; margin-top: -0.2rem; cursor: pointer; }
+.sheet-back { display: inline-flex; align-items: center; gap: 0.15rem; background: none; border: none; color: var(--accent); font-size: 0.9rem; font-weight: 500; padding: 0 0 0.55rem; margin-top: -0.2rem; cursor: pointer; }
 .sheet-back svg { width: 16px; height: 16px; }
 
 /* ---- module quick-filter pills (tasks / exams) ---- */
@@ -418,7 +419,7 @@ button.week-col-header:active { background: var(--fill); }
   border: 1px solid var(--separator); background: var(--fill); color: var(--fg-dim); font-size: 0.8rem; font-weight: 500; cursor: pointer;
 }
 .pill-filter .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.pill-filter.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.pill-filter.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 /* ---- undo toast (delete confirmation) ---- */
 .undo-toast {
@@ -429,7 +430,7 @@ button.week-col-header:active { background: var(--fill); }
   max-width: calc(100vw - 2.4rem);
 }
 .undo-toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-.undo-toast button { background: none; border: none; color: var(--blue); font-weight: 600; cursor: pointer; font-size: 0.85rem; flex: none; }
+.undo-toast button { background: none; border: none; color: var(--accent); font-weight: 600; cursor: pointer; font-size: 0.85rem; flex: none; }
 
 /* ---- Add row / detail content inside sheets ---- */
 .field { margin-bottom: 0.9rem; }
@@ -456,13 +457,62 @@ button.week-col-header:active { background: var(--fill); }
   flex: 1; min-width: 4.2rem; padding: 0.5rem 0.5rem; border-radius: 10px; border: 1px solid var(--separator);
   background: var(--fill); color: var(--fg-dim); cursor: pointer; font-size: 0.82rem; font-weight: 500;
 }
-.seg-field button.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.seg-field button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 .swatches { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
 .swatch.active { border-color: var(--fg); }
 .swatch { box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
 /* colour picker: palette + own colour (system picker + hex field) */
 .cpick .swatches { gap: 0.45rem; }
+.swatch.fav { position: relative; }
+.swatch.fav::after { content: "★"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.62rem; color: rgba(255,255,255,0.85); text-shadow: 0 0 2px rgba(0,0,0,0.4); }
+.pal-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.6rem; padding: 0.2rem 0; }
+.pal-grid button { aspect-ratio: 1; max-width: 100%; border-radius: 50%; border: none; cursor: pointer; position: relative; transition: opacity .15s, transform .15s; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
+.pal-grid button.off { opacity: 0.22; transform: scale(0.86); }
+.pal-grid button:not(.off)::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 0.9rem; text-shadow: 0 0 3px rgba(0,0,0,0.35); }
+.fav-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.fav-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.3rem 0.3rem 0.35rem; border-radius: 999px; background: var(--fill); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.8rem; color: var(--fg); }
+.fav-chip i { width: 20px; height: 20px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
+.fav-chip button { width: 22px; height: 22px; border-radius: 50%; border: none; background: var(--card); color: var(--fg-dim); cursor: pointer; font-size: 0.75rem; line-height: 1; }
+.fav-add { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.6rem; }
+.fav-add input[type=text] { flex: 1; min-width: 0; background: var(--fill); border: 1px solid var(--separator); border-radius: 10px; padding: 0.55rem 0.7rem; color: var(--fg); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.fav-add input[type=color] { width: 40px; height: 40px; border: none; padding: 0; background: none; border-radius: 10px; flex: none; }
+.ro-add { display: flex; gap: 0.5rem; margin-bottom: 0.9rem; }
+.ro-add input { flex: 1; min-width: 0; background: var(--fill); border: 1px solid var(--separator); border-radius: 10px; padding: 0.6rem 0.75rem; color: var(--fg); }
+.ro-add button { flex: none; background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 0 0.95rem; font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.ro-open { flex: 1; min-width: 0; display: flex; flex-direction: column; background: none; border: none; padding: 0; font: inherit; color: var(--fg); text-align: left; cursor: pointer; }
+.ro-open .ro-nm { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-open small { font-size: 0.74rem; color: var(--fg-dim); }
+.ro-open:active { opacity: 0.6; }
+.cl-count { font-size: 0.84rem; color: var(--fg-dim); margin: 0.6rem 0.2rem 0.2rem; }
+/* ---------- Einstellungen: grouped rows, switches, sub-pages ---------- */
+.set-group { background: var(--card-2); border: 1px solid var(--separator); border-radius: 14px; overflow: hidden; margin-bottom: 0.4rem; }
+.set-row { display: flex; align-items: center; gap: 0.75rem; min-height: 50px; padding: 0.55rem 0.85rem; border-top: 1px solid var(--separator); }
+.set-row:first-child { border-top: none; }
+.set-row.stack { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+.set-label { flex: 1; min-width: 0; font-size: 0.93rem; color: var(--fg); line-height: 1.3; }
+.set-label small { display: block; font-size: 0.75rem; color: var(--fg-dim); margin-top: 0.1rem; }
+.set-nav { width: 100%; background: none; border: none; font: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.set-nav:active { background: var(--fill); }
+.set-nav .set-ic { width: 30px; height: 30px; border-radius: 8px; flex: none; display: grid; place-items: center; color: #fff; }
+.set-nav .set-ic svg { width: 17px; height: 17px; }
+.set-nav .set-val { font-size: 0.84rem; color: var(--fg-dim); flex: none; max-width: 40%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.set-nav .set-chev { color: var(--fg-faint); font-size: 1.2rem; flex: none; }
+.set-row select { flex: none; max-width: 52%; background: var(--fill); border: 1px solid var(--separator); border-radius: 9px; padding: 0.4rem 0.55rem; color: var(--fg); font-size: 0.88rem; }
+.set-row .seg-field button { min-width: 0; padding: 0.45rem 0.3rem; }
+.set-note { font-size: 0.78rem; color: var(--fg-dim); line-height: 1.45; margin: 0.35rem 0.2rem 1rem; }
+.ios-switch { -webkit-appearance: none; appearance: none; flex: none; width: 51px; height: 31px; border-radius: 999px; background: var(--fill); border: 1px solid var(--separator); position: relative; cursor: pointer; transition: background-color .2s; margin: 0; }
+.ios-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25); transition: transform .2s; }
+.ios-switch:checked { background: var(--green); border-color: var(--green); }
+.ios-switch:checked::after { transform: translateX(20px); }
+.ios-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.accent-pick { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.accent-pick button { width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
+.accent-pick button.active { border-color: var(--fg); }
+/* per-device display options */
+html.font-large { font-size: 110%; }
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+
 /* Einstellungen → Räume */
 .ro-hint { font-size: 0.84rem; color: var(--fg-dim); line-height: 1.5; margin-bottom: 0.9rem; }
 .ro-hint strong { color: var(--fg); }
@@ -479,7 +529,7 @@ button.week-col-header:active { background: var(--fill); }
 .ro-name small { font-size: 0.74rem; color: var(--fg-dim); }
 .ro-handle { flex: none; width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; cursor: grab; touch-action: none; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
 .ro-handle span { display: block; width: 18px; height: 2px; border-radius: 1px; background: var(--fg-faint); }
-.ro-handle:focus-visible { box-shadow: inset 0 0 0 2px var(--blue); }
+.ro-handle:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .ro-msg { font-size: 0.8rem; color: var(--fg-dim); margin-top: 0.5rem; min-height: 1em; }
 /* room wheel (like the iOS time picker) */
 .rp-frame { position: relative; height: 200px; border-radius: 14px; background: var(--fill); overflow: hidden; }
@@ -487,17 +537,17 @@ button.week-col-header:active { background: var(--fill); }
 .rp-wheel { position: relative; height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; perspective: 420px; outline: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 70%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 70%, transparent 100%); }
 .rp-wheel::-webkit-scrollbar { display: none; }
-.rp-wheel:focus-visible { box-shadow: inset 0 0 0 2px var(--blue); border-radius: 14px; }
+.rp-wheel:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 14px; }
 .rp-pad { height: 80px; }
 .rp-opt { height: 40px; line-height: 40px; text-align: center; font-size: 1.05rem; color: var(--fg); scroll-snap-align: center; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 1rem; transform-origin: 50% 50%; -webkit-user-select: none; user-select: none; }
 .rp-opt.sel { font-weight: 600; }
 .rp-opt.none { color: var(--fg-dim); }
 .rp-add { margin-top: 0.55rem; }
-.rp-add-btn { background: none; border: none; padding: 0.3rem 0; color: var(--blue); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.rp-add-btn { background: none; border: none; padding: 0.3rem 0; color: var(--accent); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
 .rp-add-form { display: flex; gap: 0.5rem; }
 .rp-add-form[hidden] { display: none; }
 .rp-add-form input { flex: 1; min-width: 0; background: var(--fill); border: 1px solid var(--separator); border-radius: 10px; padding: 0.6rem 0.75rem; color: var(--fg); }
-.rp-add-ok { flex: none; background: var(--blue); color: #fff; border: none; border-radius: 10px; padding: 0 0.9rem; font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.rp-add-ok { flex: none; background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 0 0.9rem; font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
 .cpick-custom { display: flex; align-items: center; gap: 0.55rem; margin-top: 0.6rem; padding: 0.4rem 0.5rem 0.4rem 0.4rem; border-radius: 12px; border: 1.5px solid var(--separator); background: var(--fill); }
 .cpick-custom.active { border-color: var(--fg); }
 .cpick-native { position: relative; width: 32px; height: 32px; border-radius: 50%; flex: none; cursor: pointer; overflow: hidden; border: 3px solid transparent;
@@ -543,10 +593,10 @@ button.week-col-header:active { background: var(--fill); }
 .mod-new input[type="text"] { width: 100%; background: var(--fill); border: 1px solid var(--separator); border-radius: 10px; padding: 0.55rem 0.7rem; margin-bottom: 0.6rem; color: var(--fg); }
 .mod-new-actions { display: flex; gap: 0.5rem; margin-top: 0.65rem; }
 .mod-new-actions button { flex: 1; margin-top: 0; padding: 0.6rem; font-size: 0.86rem; }
-.add-course-inline { margin-top: 0.1rem; background: none; border: none; color: var(--blue); font-weight: 500; font-size: 0.85rem; cursor: pointer; padding: 0.2rem 0; }
+.add-course-inline { margin-top: 0.1rem; background: none; border: none; color: var(--accent); font-weight: 500; font-size: 0.85rem; cursor: pointer; padding: 0.2rem 0; }
 
 .sheet-primary {
-  width: 100%; padding: 0.8rem; border-radius: 12px; border: none; background: var(--blue); color: #fff;
+  width: 100%; padding: 0.8rem; border-radius: 12px; border: none; background: var(--accent); color: #fff;
   font-weight: 600; font-size: 0.95rem; cursor: pointer; margin-top: 0.3rem;
 }
 .sheet-secondary {
@@ -610,7 +660,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 .week-pick .month-nav { width: 30px; height: 30px; flex: none; }
 /* ---- Termine verwalten ---- */
 .mgr-title { justify-content: space-between; gap: 0.6rem; }
-.mgr-mode-btn { background: none; border: none; color: var(--blue); font-size: 0.9rem; font-weight: 600; cursor: pointer; padding: 0.2rem 0; flex: none; }
+.mgr-mode-btn { background: none; border: none; color: var(--accent); font-size: 0.9rem; font-weight: 600; cursor: pointer; padding: 0.2rem 0; flex: none; }
 .mgr-mode-btn[hidden] { display: none; }
 .mgr-summary { font-size: 0.8rem; color: var(--fg-dim); margin: -0.5rem 0 0.9rem; }
 .mgr-sec { margin-bottom: 1.1rem; }
@@ -618,13 +668,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 .mgr-sec-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
 .mgr-sec-title strong { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-dim); display: flex; align-items: center; gap: 0.4rem; }
 .mgr-sec-title small { font-size: 0.76rem; color: var(--fg-faint); }
-.mgr-badge { font-size: 0.62rem; letter-spacing: 0.04em; padding: 0.1rem 0.4rem; border-radius: 999px; background: color-mix(in srgb, var(--blue) 18%, transparent); color: var(--blue); }
+.mgr-badge { font-size: 0.62rem; letter-spacing: 0.04em; padding: 0.1rem 0.4rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
 .mgr-badge.past { background: var(--fill); color: var(--fg-faint); }
 .mgr-week-del { flex: none; background: none; border: none; color: var(--red); font-size: 0.8rem; font-weight: 600; cursor: pointer; padding: 0.15rem 0; }
 .mgr-card { background: var(--card-2); border: 1px solid var(--separator); border-radius: 14px; overflow: hidden; }
 .mgr-row { display: flex; align-items: center; gap: 0.35rem; padding-right: 0.35rem; border-top: 1px solid var(--separator); min-height: 3.5rem; }
 .mgr-row:first-child { border-top: none; }
-.mgr-row.selected { background: color-mix(in srgb, var(--blue) 10%, transparent); }
+.mgr-row.selected { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .mgr-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.7rem; background: none; border: none; color: var(--fg); text-align: left; padding: 0.55rem 0.2rem 0.55rem 0.75rem; cursor: pointer; }
 .mgr-open:active { opacity: 0.6; }
 .mgr-date { width: 2.6rem; flex: none; display: flex; flex-direction: column; align-items: center; gap: 0.05rem; padding: 0.25rem 0; border-radius: 9px; background: var(--card); border: 1px solid var(--separator); }
@@ -642,12 +692,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 .mgr-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; border: none; background: none; color: var(--fg-faint); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .mgr-icon svg { width: 18px; height: 18px; }
 .mgr-icon.del:hover, .mgr-icon.del:active { color: #fff; background: var(--red); }
-.mgr-icon.edit:hover, .mgr-icon.edit:active { color: var(--blue); background: var(--fill); }
+.mgr-icon.edit:hover, .mgr-icon.edit:active { color: var(--accent); background: var(--fill); }
 /* round iOS-style selection checkbox */
 .ios-check { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin: 0 0 0 0.75rem; flex: none; border-radius: 50%; border: 1.8px solid var(--fg-faint); background: transparent; cursor: pointer; display: inline-grid; place-content: center; }
-.ios-check:checked { background: var(--blue); border-color: var(--blue); }
+.ios-check:checked { background: var(--accent); border-color: var(--accent); }
 .ios-check:checked::after { content: ""; width: 10px; height: 6px; border-left: 2.2px solid #fff; border-bottom: 2.2px solid #fff; transform: translateY(-1px) rotate(-45deg); }
-.ios-check:indeterminate { background: var(--blue); border-color: var(--blue); }
+.ios-check:indeterminate { background: var(--accent); border-color: var(--accent); }
 .ios-check:indeterminate::after { content: ""; width: 10px; height: 2.2px; background: #fff; border-radius: 1px; }
 .mgr-sec-head .ios-check { margin: 0 0 0.15rem 0.1rem; }
 .mgr-bar { position: sticky; bottom: calc(-1.3rem - env(safe-area-inset-bottom, 0px)); margin: 0.4rem -0.2rem 0; padding: 0.7rem 0.2rem calc(0.25rem + env(safe-area-inset-bottom, 0px)); background: var(--card); display: flex; gap: 0.6rem; align-items: center; border-top: 1px solid var(--separator); z-index: 2; }
@@ -744,7 +794,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   pointer-events: auto; position: fixed; right: max(18px, env(safe-area-inset-right, 0px));
   bottom: calc(var(--tabbar-gap) + 4.15rem); z-index: 21;
   width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
-  background: var(--blue); color: #fff; font-size: 1.6rem; font-weight: 400; line-height: 1;
+  background: var(--accent); color: #fff; font-size: 1.6rem; font-weight: 400; line-height: 1;
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 6px 18px rgba(10,132,255,0.45); transition: background-color .15s, transform .1s;
 }
@@ -794,11 +844,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 .auth-gate[data-mode="signup"] .auth-signup-only { display: block; }
 .auth-gate[data-mode="signup"] ul.auth-signup-only { display: flex; }
 .auth-gate[data-mode="signup"] .auth-login-only { display: none; }
-.auth-switch-link { display: block; width: 100%; margin-top: 0.7rem; background: none; border: none; color: var(--blue); font-size: 0.84rem; font-weight: 500; cursor: pointer; padding: 0.3rem; text-align: center; }
+.auth-switch-link { display: block; width: 100%; margin-top: 0.7rem; background: none; border: none; color: var(--accent); font-size: 0.84rem; font-weight: 500; cursor: pointer; padding: 0.3rem; text-align: center; }
 .auth-switch-link strong { font-weight: 700; }
 .sheet-primary:disabled { opacity: 0.6; cursor: default; }
 .auth-forgot-link {
-  display: block; margin: 0.4rem 0 0; background: none; border: none; color: var(--blue);
+  display: block; margin: 0.4rem 0 0; background: none; border: none; color: var(--accent);
   font-size: 0.78rem; font-weight: 500; cursor: pointer; padding: 0; text-align: right; width: 100%;
 }
 .auth-gate-divider { display: flex; align-items: center; gap: 0.7rem; margin: 1rem 0 0.7rem; color: var(--fg-faint); font-size: 0.76rem; }
@@ -1027,7 +1077,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (/^#[0-9a-f]{3}$/.test(v)) v = "#" + v.charAt(1) + v.charAt(1) + v.charAt(2) + v.charAt(2) + v.charAt(3) + v.charAt(3);
     return HEX_RE.test(v) ? v : null;
   }
-  function nextAutoColor() { return PALETTE[state.courses.length % (PALETTE.length - 1)]; } // never auto-picks grey
+  function visiblePalette() {
+    var v = S("palette"); v = Array.isArray(v) ? v.filter(function (c) { return PALETTE.indexOf(c) !== -1; }) : [];
+    return v.length ? v : PALETTE.slice();
+  }
+  function favColors() { var f = S("favColors"); return Array.isArray(f) ? f.filter(function (h) { return HEX_RE.test(h); }) : []; }
+  function nextAutoColor() { // never auto-picks grey; only colours you have switched on
+    var pool = visiblePalette().filter(function (c) { return c !== "gray"; }); if (!pool.length) pool = ["blue"];
+    return pool[state.courses.length % pool.length];
+  }
   var DAY_NAMES = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
   var DAY_NAMES_LONG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
   var DAY_ALIASES = { mo:0, montag:0, di:1, dienstag:1, mi:2, mittwoch:2, do:3, donnerstag:3, fr:4, freitag:4, sa:5, samstag:5, so:6, sonntag:6 };
@@ -1043,9 +1101,54 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     { key: "custom", label: "Eigene Zeit" }
   ];
 
+  // "Erledigte ausblenden nach X Tagen": done items whose last change is older stay stored, just hidden
+  function doneHidden(item) {
+    var d = +S("hideDoneDays"); if (!d) return false;
+    return (item.updatedAt || 0) < Date.now() - d * 86400000;
+  }
+  function addMinutesHM(hm, add) {
+    var a = String(hm || "09:00").split(":"), m = Math.min(23 * 60 + 59, (+a[0]) * 60 + (+a[1]) + add);
+    return (m / 60 < 10 ? "0" : "") + Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60);
+  }
+  // ---------- Einstellungen ----------
+  // synced with the account (state.settings, merged per key, newest wins) …
+  var SET_DEFAULTS = {
+    palette: ["blue", "red", "orange", "green", "purple", "teal", "pink", "indigo", "amber", "mint", "brown", "gray"],
+    favColors: [], rooms: [], defType: "lecture",
+    planView: "day", hourStart: 7, hourEnd: 21, weekend: false, defDuration: 90, scrollNow: true,
+    homeTasks: 3, upcomingCount: 8, homeLinked: true,
+    defPriority: "normal", taskSort: "priority", hideDoneDays: 0, defReminder: "none",
+    accent: "blue"
+  };
+  function S(k) {
+    var v = state && state.settings && state.settings.v ? state.settings.v[k] : undefined;
+    return v === undefined ? SET_DEFAULTS[k] : v;
+  }
+  function setS(k, v) {
+    if (!state.settings || !state.settings.v) state.settings = { v: {}, t: {} };
+    if (!state.settings.t) state.settings.t = {};
+    state.settings.v[k] = v; state.settings.t[k] = Date.now();
+    saveState(); applySettings();
+  }
+  // … and per device (only how this phone behaves/looks)
+  var PREFS_KEY = "unido_prefs_v1", PREF_DEFAULTS = { haptics: true, reduceMotion: false, fontLarge: false };
+  var prefs = (function () { try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch (e) { return {}; } })();
+  function P(k) { return prefs[k] === undefined ? PREF_DEFAULTS[k] : prefs[k]; }
+  function setP(k, v) { prefs[k] = v; try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} applySettings(); }
+  function applySettings() {
+    var hs = +S("hourStart"), he = +S("hourEnd");
+    if (!(hs >= 0 && hs <= 22)) hs = 7; if (!(he > hs && he <= 24)) he = Math.max(hs + 2, 21);
+    HOUR_START = hs; HOUR_END = he;
+    var root = document.documentElement, acc = S("accent");
+    root.style.setProperty("--accent", ACCENTS.indexOf(acc) !== -1 ? "var(--" + acc + ")" : "var(--blue)");
+    root.classList.toggle("reduce-motion", !!P("reduceMotion"));
+    root.classList.toggle("font-large", !!P("fontLarge"));
+  }
+  var ACCENTS = ["blue", "indigo", "purple", "pink", "red", "orange", "green", "teal"];
+
   // subtle haptic feedback for key interactions (tab switches, selections,
   // saves, completing/deleting rows) — silently no-ops where unsupported.
-  function haptic(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {} }
+  function haptic(ms) { if (!P("haptics")) return; try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {} }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function escapeHtml(s) {
@@ -1209,6 +1312,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       _deleted: { courses: mc.deleted, schedule: ms.deleted, tasks: mt.deleted, exams: me.deleted }
     };
     if (ro && Array.isArray(ro.list)) merged.roomOrder = { list: ro.list.slice(), updatedAt: ro.updatedAt || 0 };
+    var ls = local.settings || {}, rs = remote.settings || {}, sv = {}, st = {}, keys = {};
+    [ls, rs].forEach(function (x) { Object.keys(x.v || {}).forEach(function (k) { keys[k] = 1; }); });
+    Object.keys(keys).forEach(function (k) { // per setting: the newer value wins
+      var lt = (ls.t || {})[k] || 0, rt = (rs.t || {})[k] || 0, lh = ls.v && k in ls.v, rh = rs.v && k in rs.v;
+      if (rh && (!lh || rt > lt)) { sv[k] = rs.v[k]; st[k] = rt; } else { sv[k] = ls.v[k]; st[k] = lt; }
+    });
+    if (Object.keys(sv).length) merged.settings = { v: sv, t: st };
     return merged;
   }
   function pullFromSupabase() {
@@ -1226,6 +1336,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         var merged = mergeState(state, data.payload);
         state = merged;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        applySettings();
         if (JSON.stringify(merged) !== remoteJson) {
           // this device contributed something the server doesn't have yet
           syncMeta.updatedAt = Date.now();
@@ -1700,12 +1811,22 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
           exams: Array.isArray(parsed.exams) ? parsed.exams : []
         };
         if (parsed.roomOrder && Array.isArray(parsed.roomOrder.list)) state.roomOrder = { list: parsed.roomOrder.list.filter(function (r) { return typeof r === "string"; }), updatedAt: Date.now() };
+        if (parsed.settings && parsed.settings.v && typeof parsed.settings.v === "object") {
+          var nowT = Date.now(), tt = {};
+          Object.keys(parsed.settings.v).forEach(function (k) { if (k in SET_DEFAULTS) tt[k] = nowT; });
+          state.settings = { v: {}, t: tt };
+          Object.keys(tt).forEach(function (k) { state.settings.v[k] = parsed.settings.v[k]; });
+        }
         state.schedule.forEach(function (s) { if (s.notes == null) s.notes = ""; });
         if (!state._deleted) state._deleted = { courses: {}, schedule: {}, tasks: {}, exams: {} };
         state.tasks.forEach(function (t) { if (t.reminder === undefined) t.reminder = null; if (t.reminderFired === undefined) t.reminderFired = false; });
         state.exams.forEach(function (ex) { if (ex.reminder === undefined) ex.reminder = null; if (ex.reminderFired === undefined) ex.reminderFired = false; });
-        saveState();
+        saveState(); applySettings();
         renderRoute();
+        if (sheetEl.classList.contains("open") && document.getElementById("settingsDataMsg")) { // refresh the counts on the settings page
+          var keepTop = sheetEl.scrollTop; openSettingsSheet(); sheetEl.scrollTop = keepTop;
+          msgEl = document.getElementById("settingsDataMsg");
+        }
         if (msgEl) msgEl.textContent = "Backup eingespielt.";
       } catch (e) {
         if (msgEl) msgEl.textContent = "Diese Datei konnte nicht gelesen werden.";
@@ -1741,8 +1862,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<button class="sheet-secondary" id="enableNotifBtn">Benachrichtigungen aktivieren</button>' +
       '<button class="sheet-secondary" id="testNotifBtn" style="margin-top:0.5rem;">Test-Benachrichtigung senden</button>' +
 
-      '<div class="settings-section-title">Stundenplan</div>' +
-      '<button class="sheet-secondary" id="openRoomsBtn">Räume sortieren</button>' +
+      '<div class="settings-section-title">Anpassen</div>' +
+      '<div class="set-group">' +
+        setNavRow("openSetPlanBtn", "calendar", "accent", "Stundenplan", PLAN_VIEW_LABEL[S("planView")] || "Tag") +
+        setNavRow("openRoomsBtn", "room", "teal", "Räume", knownRooms().length + (knownRooms().length === 1 ? " Raum" : " Räume")) +
+        setNavRow("openSetColorsBtn", "palette", "pink", "Module & Farben", state.courses.length + (state.courses.length === 1 ? " Modul" : " Module")) +
+        setNavRow("openSetHomeBtn", "home", "orange", "Heute", "") +
+        setNavRow("openSetTasksBtn", "check", "green", "Aufgaben & Prüfungen", "") +
+        setNavRow("openSetDisplayBtn", "sliders", "indigo", "Darstellung & Bedienung", "") +
+      "</div>" +
 
       '<div class="settings-section-title">Daten</div>' +
       '<button class="sheet-secondary" id="exportBackupBtn">Backup exportieren (.json)</button>' +
@@ -1750,13 +1878,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<label class="sheet-secondary" for="importBackupInput" style="display:block; text-align:center; margin-top:0.5rem; cursor:pointer;">Backup importieren …</label>' +
       '<input type="file" accept="application/json" id="importBackupInput" style="display:none;">' +
       '<div id="settingsDataMsg" style="margin-top:0.5rem; font-size:0.8rem; color:var(--fg-dim);"></div>' +
+      '<button class="sheet-secondary" id="openCleanupBtn" style="margin-top:0.5rem;">Aufräumen …</button>' +
+      '<button class="sheet-secondary" id="openResetBtn" style="margin-top:0.5rem;">Einstellungen zurücksetzen …</button>' +
       '<button class="sheet-secondary sheet-danger" id="deleteAllBtn" style="margin-top:0.9rem;">Alle Daten löschen</button>' +
 
       (currentUser ? '<div class="settings-section-title">Account</div>' +
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.54<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.55<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -1769,7 +1899,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       });
     }
     document.getElementById("aboutCredit").addEventListener("click", secretTapper(function () { closeSheet(); openGame(); }));
-    document.getElementById("openRoomsBtn").addEventListener("click", function () { haptic(6); openRoomsSheet(); });
+    [["openRoomsBtn", function () { openRoomsSheet(); }], ["openSetPlanBtn", openSetPlanSheet], ["openSetColorsBtn", openSetColorsSheet],
+     ["openSetHomeBtn", openSetHomeSheet], ["openSetTasksBtn", openSetTasksSheet], ["openSetDisplayBtn", openSetDisplaySheet],
+     ["openCleanupBtn", openCleanupSheet], ["openResetBtn", openResetSheet]].forEach(function (x) {
+      document.getElementById(x[0]).addEventListener("click", function () { haptic(6); x[1](); });
+    });
 
     document.getElementById("themeSeg").addEventListener("click", function (e) {
       var b = e.target.closest("[data-theme-choice]"); if (!b) return;
@@ -1843,6 +1977,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   state.tasks.forEach(function (t) { if (t.reminder === undefined) t.reminder = null; if (t.reminderFired === undefined) t.reminderFired = false; });
   state.exams.forEach(function (ex) { if (ex.reminder === undefined) ex.reminder = null; if (ex.reminderFired === undefined) ex.reminderFired = false; });
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  applySettings();
 
   // touch(item): stamp an item as changed right now — call this at the exact
   // moment something is created, edited or toggled (never in bulk, never for
@@ -1864,7 +1999,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
   // view-local UI state (not persisted)
   var selectedUpcomingIndex = 0;
-  var scheduleMode = "day";
+  var scheduleMode = ["day", "week", "month"].indexOf(S("planView")) !== -1 ? S("planView") : "day";
   // the schedule always works on a real calendar date (not only a weekday index),
   // so jumping from the month view to e.g. the 15th keeps that exact date
   var schedDate = startOfDay(new Date());
@@ -1891,7 +2026,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (v === "schedule") {
       var flashing = !!pendingFlashEntryId;
       renderSchedule();
-      if (entering && !flashing) scrollPlanToNow();
+      if (entering && !flashing && S("scrollNow")) scrollPlanToNow();
     }
     if (v === "tasks") { renderTasks(); applyPendingReveal("tasks"); }
     if (v === "exams") { renderExams(); applyPendingReveal("exams"); }
@@ -2070,6 +2205,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var r = (x.room || "").trim(); if (!r) return;
       var k = r.toLowerCase(); if (seen[k]) return; seen[k] = r; used.push(r);
     });
+    (Array.isArray(S("rooms")) ? S("rooms") : []).forEach(function (r) { // rooms created in Einstellungen, not yet used
+      r = String(r || "").trim(); if (!r) return; var k = r.toLowerCase(); if (seen[k]) return; seen[k] = r; used.push(r);
+    });
     var out = [], taken = {};
     if (hasRoomOrder()) state.roomOrder.list.forEach(function (r) {
       var k = String(r).trim().toLowerCase();
@@ -2161,6 +2299,326 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addRoom(); } else if (e.key === "Escape") { form.hidden = true; addBtn.hidden = false; } });
   }
 
+  // ======================================================================
+  // Einstellungen: Unterseiten
+  // ======================================================================
+  var PLAN_VIEW_LABEL = { day: "Tag", week: "Woche", month: "Monat" };
+  var SET_ICONS = {
+    calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    room: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+    palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-1.3-1.1-1.6-1.1-2.7 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19.5z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+    sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'
+  };
+  function setNavRow(id, icon, color, label, value) {
+    return '<button type="button" class="set-row set-nav" id="' + id + '"><span class="set-ic" style="background:' + (color === "accent" ? "var(--accent)" : colorCss(color)) + '">' + SET_ICONS[icon] + "</span>" +
+      '<span class="set-label">' + label + "</span>" + (value ? '<span class="set-val">' + escapeHtml(value) + "</span>" : "") + '<span class="set-chev" aria-hidden="true">›</span></button>';
+  }
+  // controls bound to a setting (data-set) or a per-device pref (data-pref)
+  function ctlSeg(key, opts, pref) {
+    var cur = pref ? P(key) : S(key);
+    return '<div class="seg-field" ' + (pref ? "data-pref" : "data-set") + '="' + key + '">' + opts.map(function (o) {
+      return '<button type="button" data-v="' + escapeHtml(JSON.stringify(o[0])) + '"' + (String(o[0]) === String(cur) ? ' class="active"' : "") + ">" + o[1] + "</button>";
+    }).join("") + "</div>";
+  }
+  function ctlSwitch(key, label, pref) {
+    var cur = pref ? P(key) : S(key);
+    return '<input type="checkbox" class="ios-switch" role="switch" ' + (pref ? "data-pref" : "data-set") + '="' + key + '" aria-label="' + escapeHtml(label) + '"' + (cur ? " checked" : "") + ">";
+  }
+  function ctlSelect(key, opts) {
+    var cur = S(key);
+    return '<select data-set="' + key + '" aria-label="' + key + '">' + opts.map(function (o) { return '<option value="' + escapeHtml(JSON.stringify(o[0])) + '"' + (String(o[0]) === String(cur) ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>";
+  }
+  function rowSwitch(key, label, sub, pref) { return '<div class="set-row"><span class="set-label">' + label + (sub ? "<small>" + sub + "</small>" : "") + "</span>" + ctlSwitch(key, label, pref) + "</div>"; }
+  function rowSeg(key, label, opts, pref) { return '<div class="set-row stack"><span class="set-label">' + label + "</span>" + ctlSeg(key, opts, pref) + "</div>"; }
+  function rowSelect(key, label, opts, sub) { return '<div class="set-row"><span class="set-label">' + label + (sub ? "<small>" + sub + "</small>" : "") + "</span>" + ctlSelect(key, opts) + "</div>"; }
+  function wireSetControls(root, onChange) {
+    root.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-set] button, [data-pref] button"); if (!b) return;
+      var g = b.parentElement, v = JSON.parse(b.getAttribute("data-v"));
+      g.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
+      haptic(6);
+      if (g.hasAttribute("data-pref")) setP(g.getAttribute("data-pref"), v); else setS(g.getAttribute("data-set"), v);
+      if (onChange) onChange(g.getAttribute("data-set") || g.getAttribute("data-pref"), v);
+    });
+    root.addEventListener("change", function (e) {
+      var el = e.target, key, v;
+      if (el.matches("input.ios-switch")) { v = el.checked; haptic(6); }
+      else if (el.matches("select[data-set]")) v = JSON.parse(el.value);
+      else return;
+      if (el.hasAttribute("data-pref")) { key = el.getAttribute("data-pref"); setP(key, v); }
+      else { key = el.getAttribute("data-set"); setS(key, v); }
+      if (onChange) onChange(key, v);
+    });
+  }
+  function settingsSubPage(title, html, onChange) {
+    sheetBack("Einstellungen", openSettingsSheet);
+    openSheet('<div class="sheet-title">' + title + "</div>" + html);
+    wireSetControls(sheetContentEl, function (k, v) { renderRoute(); if (onChange) onChange(k, v); });
+  }
+  function hourOpts(from, to) { var o = []; for (var h = from; h <= to; h++) o.push([h, (h < 10 ? "0" : "") + h + ":00"]); return o; }
+  function openSetPlanSheet() {
+    settingsSubPage("Stundenplan",
+      '<div class="set-group">' +
+        rowSeg("planView", "Ansicht beim Start", [["day", "Tag"], ["week", "Woche"], ["month", "Monat"]]) +
+        rowSelect("hourStart", "Tag beginnt um", hourOpts(0, 12)) +
+        rowSelect("hourEnd", "Tag endet um", hourOpts(14, 24)) +
+        rowSwitch("weekend", "Wochenende anzeigen", "Sa und So in der Wochenansicht") +
+        rowSwitch("scrollNow", "Zum Jetzt-Strich springen", "Beim Öffnen des Plans") +
+      "</div>" +
+      '<div class="set-group" style="margin-top:0.9rem;">' +
+        rowSeg("defDuration", "Standarddauer neuer Termine", [[45, "45 Min."], [60, "60 Min."], [90, "90 Min."], [120, "2 Std."]]) +
+        rowSeg("defType", "Standard-Art neuer Termine", COURSE_TYPE_KEYS.map(function (k) { return [k, COURSE_TYPES[k]]; })) +
+      "</div>" +
+      '<div class="set-note">Die Endzeit wird beim Anlegen automatisch aus der Startzeit und der Standarddauer berechnet, bis du sie selbst änderst.</div>',
+      function (k, v) {
+        if (k === "planView") { scheduleMode = v; }
+        if ((k === "hourStart" || k === "hourEnd") && +S("hourEnd") <= +S("hourStart")) { setS("hourEnd", Math.min(24, +S("hourStart") + 2)); openSetPlanSheet(); }
+      });
+  }
+  function openSetHomeSheet() {
+    settingsSubPage("Heute",
+      '<div class="set-group">' +
+        rowSeg("homeTasks", "Offene Aufgaben auf „Heute“", [[3, "3"], [5, "5"], [10, "10"], [0, "Alle"]]) +
+        rowSeg("upcomingCount", "Kurse unter „Folgende Kurse“", [[4, "4"], [6, "6"], [8, "8"], [12, "12"]]) +
+        rowSwitch("homeLinked", "„Für diesen Kurs offen“", "Aufgaben & Prüfungen zum laufenden Kurs") +
+      "</div>");
+  }
+  function openSetTasksSheet() {
+    settingsSubPage("Aufgaben & Prüfungen",
+      '<div class="set-group">' +
+        rowSeg("defPriority", "Standard-Priorität", [["low", "Niedrig"], ["normal", "Normal"], ["high", "Hoch"]]) +
+        rowSeg("taskSort", "Aufgaben sortieren nach", [["priority", "Priorität"], ["due", "Fälligkeit"], ["module", "Modul"]]) +
+        rowSelect("defReminder", "Standard-Erinnerung", REMINDER_OPTIONS.filter(function (o) { return o.key !== "custom"; }).map(function (o) { return [o.key, o.label]; }), "Für neue Aufgaben & Prüfungen mit Datum") +
+        rowSelect("hideDoneDays", "Erledigte ausblenden", [[0, "Nie"], [1, "Nach 1 Tag"], [7, "Nach 1 Woche"], [30, "Nach 30 Tagen"]], "Bleiben gespeichert, nur unsichtbar") +
+      "</div>");
+  }
+  function openSetDisplaySheet() {
+    settingsSubPage("Darstellung & Bedienung",
+      '<div class="set-group">' +
+        '<div class="set-row stack"><span class="set-label">Akzentfarbe<small>Knöpfe, Links und Auswahl in der App</small></span><div class="accent-pick" id="accentPick">' +
+          ACCENTS.map(function (a) { return '<button type="button" data-accent="' + a + '" style="background:var(--' + a + ')" aria-label="' + COLOR_NAMES_DE[a] + '"' + (S("accent") === a ? ' class="active"' : "") + "></button>"; }).join("") +
+        "</div></div>" +
+      "</div>" +
+      '<div class="set-note">Akzentfarbe wird mit deinem Konto synchronisiert. Die folgenden Optionen gelten nur für dieses Gerät.</div>' +
+      '<div class="set-group">' +
+        rowSwitch("haptics", "Vibration", "Leichtes Feedback beim Tippen (Android)", true) +
+        rowSwitch("reduceMotion", "Animationen reduzieren", "Kein Leuchten, Puls oder Gleiten", true) +
+        rowSwitch("fontLarge", "Größere Schrift", "", true) +
+      "</div>");
+    document.getElementById("accentPick").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-accent]"); if (!b) return;
+      this.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
+      setS("accent", b.getAttribute("data-accent")); haptic(6);
+    });
+  }
+  // ---- Einstellungen zurücksetzen: keeps all entries, tasks, exams, modules and rooms ----
+  function openResetSheet() {
+    sheetBack("Einstellungen", openSettingsSheet);
+    openSheet('<div class="sheet-title">Einstellungen zurücksetzen</div>' +
+      '<div class="ro-hint">Alle Einstellungen gehen auf den Standard zurück: Plan-Ansicht, Zeiten, Standards, Heute, Sortierung, Akzentfarbe, Farbpalette und die Optionen dieses Geräts. <strong>Termine, Aufgaben, Prüfungen, Module und Räume bleiben erhalten.</strong></div>' +
+      '<div class="set-group">' +
+        '<div class="set-row"><span class="set-label">Modulfarben auf Standard<small>Module bekommen wieder die Standardfarben der Reihe nach</small></span><input type="checkbox" class="ios-switch" id="resetCourseColors" checked aria-label="Modulfarben zurücksetzen"></div>' +
+        '<div class="set-row"><span class="set-label">Raum-Reihenfolge auf A–Z</span><input type="checkbox" class="ios-switch" id="resetRoomOrder" checked aria-label="Raum-Reihenfolge zurücksetzen"></div>' +
+      "</div>" +
+      '<button class="sheet-primary" id="doResetBtn" style="margin-top:1rem;">Zurücksetzen</button>' +
+      '<div class="field-error" id="resetMsg"></div>');
+    var armed = false;
+    document.getElementById("doResetBtn").addEventListener("click", function () {
+      if (!armed) { armed = true; haptic(10); this.textContent = "Wirklich zurücksetzen?"; this.classList.add("sheet-danger"); return; }
+      resetSettings(document.getElementById("resetCourseColors").checked, document.getElementById("resetRoomOrder").checked);
+      haptic(14);
+      openSettingsSheet();
+      showToast("Einstellungen zurückgesetzt");
+    });
+  }
+  function resetSettings(courseColors, roomOrder) {
+    var keepRooms = S("rooms"); // pre-created rooms are data, not a setting
+    var t = {}; Object.keys(SET_DEFAULTS).forEach(function (k) { t[k] = Date.now(); });
+    var v = JSON.parse(JSON.stringify(SET_DEFAULTS)); v.rooms = keepRooms;
+    state.settings = { v: v, t: t };
+    if (courseColors) state.courses.forEach(function (c, i) { c.color = SET_DEFAULTS.palette[i % (SET_DEFAULTS.palette.length - 1)]; touch(c); });
+    if (roomOrder) state.roomOrder = { list: [], updatedAt: Date.now() };
+    prefs = {}; try { localStorage.removeItem(PREFS_KEY); } catch (e) {}
+    scheduleMode = "day";
+    saveState(); applySettings(); renderRoute();
+  }
+
+  // ---- Raum bearbeiten: umbenennen (= zusammenführen, wenn es den Namen schon gibt) oder löschen ----
+  function roomUses(name) { var k = name.toLowerCase(); return state.schedule.filter(function (x) { return (x.room || "").trim().toLowerCase() === k; }); }
+  function renameRoomEverywhere(from, to) {
+    var k = from.toLowerCase();
+    roomUses(from).forEach(function (x) { x.room = to; touch(x); });
+    var list = (Array.isArray(S("rooms")) ? S("rooms") : []).filter(function (r) { return r.toLowerCase() !== k; });
+    if (!knownRoomExists(to, list)) list.push(to);
+    if (state.roomOrder && Array.isArray(state.roomOrder.list)) {
+      var seen = {}, ol = [];
+      state.roomOrder.list.forEach(function (r) { var v = r.toLowerCase() === k ? to : r; if (!seen[v.toLowerCase()]) { seen[v.toLowerCase()] = 1; ol.push(v); } });
+      state.roomOrder = { list: ol, updatedAt: Date.now() };
+    }
+    setS("rooms", list.filter(function (r) { return roomUses(r).length === 0; })); // only rooms without entries need to be kept here
+  }
+  function knownRoomExists(name, list) { return list.some(function (r) { return r.toLowerCase() === name.toLowerCase(); }); }
+  function deleteRoomEverywhere(name) {
+    var k = name.toLowerCase();
+    roomUses(name).forEach(function (x) { x.room = ""; touch(x); });
+    setS("rooms", (Array.isArray(S("rooms")) ? S("rooms") : []).filter(function (r) { return r.toLowerCase() !== k; }));
+    if (state.roomOrder && Array.isArray(state.roomOrder.list)) state.roomOrder = { list: state.roomOrder.list.filter(function (r) { return r.toLowerCase() !== k; }), updatedAt: Date.now() };
+    saveState();
+  }
+  function openRoomEditSheet(name) {
+    var uses = roomUses(name).length;
+    sheetBack("Räume", openRoomsSheet);
+    openSheet('<div class="sheet-title">Raum bearbeiten</div>' +
+      '<div class="mod-usage">' + (uses ? uses + (uses === 1 ? " Termin hat" : " Termine haben") + " diesen Raum. Änderungen gelten sofort überall." : "Noch kein Termin hat diesen Raum.") + "</div>" +
+      '<div class="field"><label>Name</label><input type="text" id="roomEditName" value="' + escapeHtml(name) + '" maxlength="40" autocomplete="off"></div>' +
+      '<div class="ro-hint" id="roomMergeHint" hidden></div>' +
+      '<button class="sheet-primary" id="roomSaveBtn">Speichern</button>' +
+      '<div class="field-error" id="roomEditMsg"></div>' +
+      '<button class="sheet-secondary sheet-danger" id="roomDeleteBtn">Raum löschen</button>');
+    var inp = document.getElementById("roomEditName"), hint = document.getElementById("roomMergeHint"), save = document.getElementById("roomSaveBtn");
+    function target() {
+      var v = inp.value.trim().replace(/\s+/g, " ");
+      var other = knownRooms().filter(function (r) { return r.toLowerCase() === v.toLowerCase() && r.toLowerCase() !== name.toLowerCase(); })[0];
+      return { v: v, other: other };
+    }
+    function upd() {
+      var t = target(); document.getElementById("roomEditMsg").textContent = "";
+      hint.hidden = !t.other;
+      if (t.other) hint.innerHTML = "„" + escapeHtml(t.other) + "“ gibt es schon. Beim Speichern werden beide Räume <strong>zusammengeführt</strong>.";
+      save.textContent = t.other ? "Zusammenführen" : "Speichern";
+    }
+    inp.addEventListener("input", upd);
+    save.addEventListener("click", function () {
+      var t = target();
+      if (!t.v) { document.getElementById("roomEditMsg").textContent = "Bitte einen Namen eingeben."; inp.focus(); return; }
+      if (t.v === name) { openRoomsSheet(); return; }
+      renameRoomEverywhere(name, t.other || t.v);
+      saveState(); renderRoute(); haptic(10);
+      openRoomsSheet();
+      showToast(t.other ? "Zusammengeführt mit „" + t.other + "“" : "Umbenannt in „" + t.v + "“");
+    });
+    var armed = false;
+    document.getElementById("roomDeleteBtn").addEventListener("click", function () {
+      if (!armed) { armed = true; haptic(12); this.textContent = uses ? "Wirklich löschen? " + uses + (uses === 1 ? " Termin verliert" : " Termine verlieren") + " den Raum" : "Wirklich löschen?"; this.classList.add("sheet-primary"); this.classList.remove("sheet-secondary"); return; }
+      deleteRoomEverywhere(name); renderRoute(); openRoomsSheet(); showToast("Raum gelöscht");
+    });
+  }
+
+  // ---- Einstellungen → Module & Farben ----
+  function openSetColorsSheet() {
+    sheetBack("Einstellungen", openSettingsSheet);
+    var vis = visiblePalette();
+    openSheet('<div class="sheet-title">Module &amp; Farben</div>' +
+      '<div class="set-group">' + setNavRow("setOpenCourses", "palette", "pink", "Module &amp; Kurse bearbeiten", state.courses.length + (state.courses.length === 1 ? " Modul" : " Module")) + "</div>" +
+      '<div class="set-note">Namen und Farben einzelner Module ändern, Module löschen oder neu anlegen.</div>' +
+      '<div class="settings-section-title">Farbauswahl</div>' +
+      '<div class="set-group"><div class="set-row stack"><span class="set-label">Diese Farben erscheinen in der Farbauswahl<small>Antippen zum Ein- und Ausblenden · mindestens 3</small></span>' +
+        '<div class="pal-grid" id="palGrid">' + PALETTE.map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (vis.indexOf(c) === -1 ? "off" : "") + '" style="background:var(--' + c + ')" aria-pressed="' + (vis.indexOf(c) !== -1) + '" aria-label="' + COLOR_NAMES_DE[c] + '"></button>'; }).join("") + "</div>" +
+      "</div></div>" +
+      '<div class="field-error" id="palMsg"></div>' +
+      '<div class="settings-section-title">Lieblingsfarben</div>' +
+      '<div class="set-group"><div class="set-row stack"><span class="set-label">Eigene Farben, die immer in der Auswahl stehen<small>Bis zu 8 · mit ★ markiert</small></span>' +
+        '<div class="fav-list" id="favList"></div>' +
+        '<div class="fav-add"><input type="color" id="favNative" value="#ff8800" aria-label="Farbe wählen"><input type="text" id="favHex" placeholder="#ff8800" maxlength="7" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Farbcode"><button type="button" class="rp-add-ok" id="favAddBtn">Hinzufügen</button></div>' +
+        '<div class="field-error" id="favMsg"></div>' +
+      "</div></div>");
+    document.getElementById("setOpenCourses").addEventListener("click", function () { haptic(6); openCourseSheet(true); });
+    document.getElementById("palGrid").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-c]"); if (!b) return;
+      var c = b.getAttribute("data-c"), cur = visiblePalette().slice(), i = cur.indexOf(c);
+      if (i !== -1) {
+        if (cur.length <= 3) { document.getElementById("palMsg").textContent = "Mindestens 3 Farben müssen sichtbar bleiben."; haptic(20); return; }
+        cur.splice(i, 1);
+      } else cur = PALETTE.filter(function (x) { return x === c || cur.indexOf(x) !== -1; });
+      document.getElementById("palMsg").textContent = "";
+      b.classList.toggle("off", i !== -1); b.setAttribute("aria-pressed", String(i === -1));
+      haptic(6); setS("palette", cur);
+    });
+    function drawFavs() {
+      var f = favColors();
+      document.getElementById("favList").innerHTML = f.length ? f.map(function (h) { return '<span class="fav-chip"><i style="background:' + h + '"></i>' + h + '<button type="button" data-del-fav="' + h + '" aria-label="' + h + ' entfernen">✕</button></span>'; }).join("") : '<span class="set-label" style="color:var(--fg-dim);font-size:0.84rem;">Noch keine.</span>';
+    }
+    drawFavs();
+    var nat = document.getElementById("favNative"), hx = document.getElementById("favHex");
+    nat.addEventListener("input", function () { hx.value = nat.value; document.getElementById("favMsg").textContent = ""; });
+    hx.addEventListener("input", function () { var v = normalizeHex(hx.value); if (v) nat.value = v; document.getElementById("favMsg").textContent = ""; });
+    document.getElementById("favAddBtn").addEventListener("click", function () {
+      var v = normalizeHex(hx.value || nat.value), f = favColors(), m = document.getElementById("favMsg");
+      if (!v) { m.textContent = "Ungültiger Farbcode – bitte im Format #RRGGBB."; return; }
+      if (f.indexOf(v) !== -1) { m.textContent = "Diese Farbe ist schon dabei."; return; }
+      if (f.length >= 8) { m.textContent = "Höchstens 8 Lieblingsfarben."; return; }
+      f = f.concat([v]); setS("favColors", f); hx.value = ""; haptic(8); drawFavs();
+    });
+    document.getElementById("favList").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-del-fav]"); if (!b) return;
+      var h = b.getAttribute("data-del-fav"); setS("favColors", favColors().filter(function (x) { return x !== h; })); haptic(8); drawFavs();
+    });
+  }
+
+  // ---- Aufräumen: vergangene Termine / Importe entfernen ----
+  function openCleanupSheet() {
+    sheetBack("Einstellungen", openSettingsSheet);
+    var today = dateStrOf(new Date());
+    var bySrc = { pdf: 0, ics: 0, text: 0 };
+    state.schedule.forEach(function (x) { if (bySrc[x.src] != null) bySrc[x.src]++; });
+    var SRC_LABEL = { pdf: "aus PDF-Stundenplan", ics: "aus Kalenderdatei (.ics)", text: "aus Text-Import" };
+    openSheet('<div class="sheet-title">Aufräumen</div>' +
+      '<div class="settings-section-title">Vergangenes entfernen</div>' +
+      '<div class="set-group">' +
+        '<div class="set-row"><span class="set-label">Alles vor dem</span><input type="date" id="clDate" value="' + today + '" style="flex:none; background:var(--fill); border:1px solid var(--separator); border-radius:9px; padding:0.4rem 0.5rem; color:var(--fg);"></div>' +
+        '<div class="set-row"><span class="set-label">Termine mit Datum</span><input type="checkbox" class="ios-switch" id="clSched" checked aria-label="Termine"></div>' +
+        '<div class="set-row"><span class="set-label">Erledigte Aufgaben</span><input type="checkbox" class="ios-switch" id="clTasks" aria-label="Erledigte Aufgaben"></div>' +
+        '<div class="set-row"><span class="set-label">Vergangene Prüfungen &amp; Abgaben</span><input type="checkbox" class="ios-switch" id="clExams" aria-label="Prüfungen"></div>' +
+      "</div>" +
+      '<div class="cl-count" id="clCount"></div>' +
+      '<button class="sheet-secondary sheet-danger" id="clRunBtn" style="margin-top:0.4rem;">Entfernen</button>' +
+      '<div class="set-note">Wöchentliche Termine ohne Datum bleiben immer erhalten.</div>' +
+      '<div class="settings-section-title">Importe rückgängig machen</div>' +
+      '<div class="set-group" id="clImports">' +
+        Object.keys(SRC_LABEL).map(function (k) {
+          return '<div class="set-row"><span class="set-label">' + bySrc[k] + (bySrc[k] === 1 ? " Termin " : " Termine ") + SRC_LABEL[k] + '</span><button type="button" class="mgr-mode-btn" data-undo-src="' + k + '"' + (bySrc[k] ? "" : " disabled style=\"opacity:.35\"") + ">Löschen</button></div>";
+        }).join("") +
+      "</div>" +
+      '<div class="set-note">Erfasst werden Importe ab Version 1.55.</div>');
+    function picks() {
+      var d = document.getElementById("clDate").value || today;
+      return {
+        sched: document.getElementById("clSched").checked ? state.schedule.filter(function (x) { return x.date && x.date < d; }) : [],
+        tasks: document.getElementById("clTasks").checked ? state.tasks.filter(function (t) { return t.done && (!t.due || t.due < d) && (t.updatedAt || 0) < new Date(d + "T00:00:00").getTime(); }) : [],
+        exams: document.getElementById("clExams").checked ? state.exams.filter(function (ex) { return ex.date < d; }) : []
+      };
+    }
+    var armed = false, btn = document.getElementById("clRunBtn");
+    function count() {
+      var p = picks(), n = p.sched.length + p.tasks.length + p.exams.length;
+      document.getElementById("clCount").textContent = n ? "Würde entfernen: " + [p.sched.length ? p.sched.length + " Termine" : "", p.tasks.length ? p.tasks.length + " Aufgaben" : "", p.exams.length ? p.exams.length + " Prüfungen/Abgaben" : ""].filter(Boolean).join(", ") : "Nichts zu entfernen.";
+      btn.disabled = !n; btn.style.opacity = n ? "" : ".4";
+      armed = false; btn.textContent = "Entfernen"; btn.classList.add("sheet-secondary"); btn.classList.remove("sheet-primary");
+    }
+    ["clDate", "clSched", "clTasks", "clExams"].forEach(function (id) { document.getElementById(id).addEventListener("change", count); });
+    count();
+    btn.addEventListener("click", function () {
+      var p = picks(), n = p.sched.length + p.tasks.length + p.exams.length; if (!n) return;
+      if (!armed) { armed = true; haptic(12); btn.textContent = "Wirklich " + n + " Einträge entfernen?"; btn.classList.add("sheet-primary"); btn.classList.remove("sheet-secondary"); return; }
+      [["schedule", p.sched], ["tasks", p.tasks], ["exams", p.exams]].forEach(function (x) {
+        var ids = {}; x[1].forEach(function (it) { ids[it.id] = 1; markDeleted(x[0], it.id); });
+        state[x[0]] = state[x[0]].filter(function (it) { return !ids[it.id]; });
+      });
+      saveState(); renderRoute(); haptic(14); openCleanupSheet(); showToast(n + " Einträge entfernt");
+    });
+    document.getElementById("clImports").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-undo-src]"); if (!b || b.disabled) return;
+      var k = b.getAttribute("data-undo-src");
+      if (b.getAttribute("data-armed") !== "1") { b.setAttribute("data-armed", "1"); b.textContent = "Sicher?"; b.style.color = "var(--red)"; haptic(12); return; }
+      var gone = state.schedule.filter(function (x) { return x.src === k; });
+      gone.forEach(function (x) { markDeleted("schedule", x.id); });
+      state.schedule = state.schedule.filter(function (x) { return x.src !== k; });
+      saveState(); renderRoute(); haptic(14); openCleanupSheet(); showToast(gone.length + " importierte Termine gelöscht");
+    });
+  }
+
   // ---- Einstellungen → Räume: Reihenfolge per Ziehen (≡) festlegen ----
   function saveRoomOrder(list) {
     state.roomOrder = { list: list.slice(), updatedAt: Date.now() };
@@ -2172,22 +2630,38 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     function rowsHtml() {
       return rooms.map(function (r, i) {
         var n = state.schedule.filter(function (x) { return (x.room || "").trim().toLowerCase() === r.toLowerCase(); }).length;
-        return '<div class="ro-row" data-i="' + i + '"><span class="ro-pos">' + (i + 1) + '</span><span class="ro-name">' + escapeHtml(r) + '<small>' + n + (n === 1 ? " Termin" : " Termine") + "</small></span>" +
+        return '<div class="ro-row" data-i="' + i + '"><span class="ro-pos">' + (i + 1) + '</span><button type="button" class="ro-open ro-name" data-room="' + escapeHtml(r) + '"><span class="ro-nm">' + escapeHtml(r) + "</span><small>" + (n ? n + (n === 1 ? " Termin" : " Termine") : "noch nicht verwendet") + " · bearbeiten ›</small></button>" +
           '<button type="button" class="ro-handle" aria-label="' + escapeHtml(r) + ' verschieben"><span></span><span></span><span></span></button></div>';
       }).join("");
     }
     openSheet(
       '<div class="sheet-title">Räume</div>' +
+      '<div class="ro-add"><input type="text" id="roNew" placeholder="Neuen Raum anlegen, z. B. A1.12" maxlength="40" autocomplete="off" enterkeyhint="done"><button type="button" id="roNewBtn">Anlegen</button></div>' +
+      '<div class="field-error" id="roNewMsg" style="margin:-0.5rem 0 0.6rem;"></div>' +
       (rooms.length
-        ? '<div class="ro-hint">Halte <strong>≡</strong> gedrückt und zieh einen Raum an seine Stelle. In dieser Reihenfolge erscheinen die Räume im Raum-Drehrad.</div>' +
+        ? '<div class="ro-hint">Tippe einen Raum an, um ihn umzubenennen, zusammenzuführen oder zu löschen. Halte <strong>≡</strong> gedrückt und zieh ihn an seine Stelle — so erscheinen die Räume im Raum-Drehrad.</div>' +
           '<div class="ro-list" id="roList" data-no-sheet-drag>' + rowsHtml() + "</div>" +
           '<button class="sheet-secondary" id="roSortAz">Alphabetisch sortieren</button>' +
           '<div class="ro-msg" id="roMsg"></div>'
-        : '<div class="ro-hint">Noch keine Räume. Sie erscheinen hier, sobald du einem Termin einen Raum gibst.</div>')
+        : '<div class="ro-hint">Noch keine Räume. Leg oben einen an oder gib einem Termin einen Raum.</div>')
     );
+    function addNew() {
+      var inp = document.getElementById("roNew"), r = inp.value.trim().replace(/\s+/g, " "), m = document.getElementById("roNewMsg");
+      if (!r) { m.textContent = "Bitte einen Raumnamen eingeben."; inp.focus(); return; }
+      if (knownRooms().some(function (x) { return x.toLowerCase() === r.toLowerCase(); })) { m.textContent = "Diesen Raum gibt es schon."; return; }
+      var list = (Array.isArray(S("rooms")) ? S("rooms") : []).slice(); list.push(r); setS("rooms", list);
+      if (hasRoomOrder()) saveRoomOrder(state.roomOrder.list.concat([r]));
+      haptic(8); openRoomsSheet(); showToast("Raum „" + r + "“ angelegt");
+    }
+    document.getElementById("roNewBtn").addEventListener("click", addNew);
+    document.getElementById("roNew").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addNew(); } });
     if (!rooms.length) return;
     var listEl = document.getElementById("roList"), msg = document.getElementById("roMsg");
     function redraw(note) { listEl.innerHTML = rowsHtml(); msg.textContent = note || ""; }
+    listEl.addEventListener("click", function (e) {
+      var o = e.target.closest(".ro-open"); if (!o || drag) return;
+      haptic(6); openRoomEditSheet(o.getAttribute("data-room"));
+    });
     document.getElementById("roSortAz").addEventListener("click", function () {
       rooms.sort(roomSort); saveRoomOrder(rooms); haptic(8); redraw("Alphabetisch sortiert.");
     });
@@ -2258,9 +2732,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (!(PALETTE.indexOf(value) !== -1 || HEX_RE.test(value || ""))) value = PALETTE[0];
     var isHex = HEX_RE.test(value), hex = isHex ? value.toLowerCase() : "#2563eb";
     return '<div class="cpick" id="' + id + '" data-value="' + escapeHtml(value) + '">' +
-      '<div class="swatches">' + PALETTE.map(function (pc) {
-        return '<button type="button" class="swatch' + (pc === value ? " active" : "") + '" data-color="' + pc + '" style="background:var(--' + pc + ')" title="' + COLOR_NAMES_DE[pc] + '" aria-label="' + COLOR_NAMES_DE[pc] + '"></button>';
-      }).join("") + "</div>" +
+      '<div class="swatches">' + (function () {
+        var list = visiblePalette().slice(), favs = favColors();
+        if (PALETTE.indexOf(value) !== -1 && list.indexOf(value) === -1) list.push(value); // a hidden colour that is in use stays choosable
+        return list.map(function (pc) {
+          return '<button type="button" class="swatch' + (pc === value ? " active" : "") + '" data-color="' + pc + '" style="background:var(--' + pc + ')" title="' + COLOR_NAMES_DE[pc] + '" aria-label="' + COLOR_NAMES_DE[pc] + '"></button>';
+        }).concat(favs.map(function (h) {
+          return '<button type="button" class="swatch fav' + (h === value ? " active" : "") + '" data-color="' + h + '" style="background:' + h + '" title="Lieblingsfarbe ' + h + '" aria-label="Lieblingsfarbe ' + h + '"></button>';
+        })).join("");
+      })() + "</div>" +
       '<div class="cpick-custom' + (isHex ? " active" : "") + '">' +
         '<label class="cpick-native" style="--cp:' + hex + '" title="Eigene Farbe wählen"><input type="color" id="' + id + '-native" value="' + hex + '" aria-label="Eigene Farbe wählen"></label>' +
         '<span class="cpick-label">Eigene Farbe</span>' +
@@ -2294,7 +2774,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     root.querySelector(".swatches").addEventListener("click", function (e) {
       var sw = e.target.closest(".swatch"); if (!sw) return;
       err.textContent = ""; hexIn.classList.remove("invalid");
-      setValue(sw.getAttribute("data-color"));
+      var cv = sw.getAttribute("data-color");
+      if (HEX_RE.test(cv)) { hexIn.value = cv; native.value = cv; } // favourite colour
+      setValue(cv);
     });
     native.addEventListener("input", function () {
       var v = normalizeHex(native.value); if (!v) return;
@@ -2563,11 +3045,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var current = todays.filter(function (s) { return toMinutes(s.start) <= nowMin && nowMin < toMinutes(s.end); })[0];
     var items = [];
     if (current) items.push({ s: current, label: "Jetzt", isNow: true, off: 0 });
-    for (var off = 0; off <= 7 && items.length < 8; off++) {
+    var maxUp = Math.max(1, +S("upcomingCount") || 8);
+    for (var off = 0; off <= 7 && items.length < maxUp; off++) {
       var di = (dayIdx + off) % 7;
       var list = scheduleOn(addDays(d, off));
       list.forEach(function (s) {
-        if (items.length >= 8) return;
+        if (items.length >= maxUp) return;
         if (current && s.id === current.id) return;
         if (off === 0 && toMinutes(s.end) <= nowMin) return;
         items.push({ s: s, label: DAY_NAMES[di], isNow: false, off: off });
@@ -2603,7 +3086,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<span class="open-cal">Im Kalender ansehen ›</span></button>';
       var linkedTasks = state.tasks.filter(function (t) { return !t.done && t.courseId === current.courseId; });
       var linkedExams = state.exams.filter(function (ex) { return !ex.done && ex.courseId === current.courseId; });
-      if (linkedTasks.length || linkedExams.length) {
+      if (S("homeLinked") && (linkedTasks.length || linkedExams.length)) {
         body += '<div class="focus-linked"><div class="focus-linked-label">Für diesen Kurs offen</div>' +
           linkedTasks.map(function (t) { return '<button type="button" class="focus-linked-item" data-reveal="task" data-id="' + t.id + '"><span class="fl-text">' + escapeHtml(t.text) + '</span><span class="fl-chev" aria-hidden="true">›</span></button>'; }).join("") +
           linkedExams.map(function (ex) { return '<button type="button" class="focus-linked-item" data-reveal="exam" data-id="' + ex.id + '"><span class="fl-text">' + escapeHtml(ex.title) + ' <span class="tag type ' + (ex.type === "exam" ? "exam" : "submission") + '">' + (ex.type === "exam" ? "Prüfung" : "Abgabe") + '</span></span><span class="fl-chev" aria-hidden="true">›</span></button>'; }).join("") +
@@ -2628,7 +3111,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var pa = pr[a.priority] || 1, pb = pr[b.priority] || 1;
       if (pa !== pb) return pa - pb;
       return (a.due || "9999").localeCompare(b.due || "9999");
-    }).slice(0, 3);
+    }).slice(0, +S("homeTasks") > 0 ? +S("homeTasks") : 9999);
     var th = "";
     if (!openTasks.length) th = '<div class="empty-row">Alles erledigt. Gut gemacht.</div>';
     openTasks.forEach(function (t) {
@@ -2708,7 +3191,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       return l.charAt(0).toUpperCase() + l.slice(1);
     }
     if (scheduleMode === "week") {
-      var mo = mondayOf(schedDate), fr = addDays(mo, 4);
+      var mo = mondayOf(schedDate), fr = addDays(mo, S("weekend") ? 6 : 4);
       return "KW " + isoWeek(mo).week + " · " + mo.getDate() + ". " + (mo.getMonth() !== fr.getMonth() ? MONTHS_SHORT[mo.getMonth()] + " " : "") +
         "– " + fr.getDate() + ". " + MONTHS_SHORT[fr.getMonth()] + " " + fr.getFullYear();
     }
@@ -2824,8 +3307,18 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     document.getElementById("weekStrip").innerHTML = html;
   }
 
+  // the chosen day range grows by itself when an entry starts earlier / ends later
+  function fitHours(items) {
+    applySettings();
+    items.forEach(function (it) {
+      var a = Math.floor(toMinutes(it.start) / 60), b = Math.ceil(toMinutes(it.end) / 60);
+      if (a >= 0 && a < HOUR_START) HOUR_START = a;
+      if (b <= 24 && b > HOUR_END) HOUR_END = b;
+    });
+  }
   function renderTimeline() {
     var tl = document.getElementById("timeline");
+    fitHours(scheduleOn(schedDate));
     var html = "";
     for (var h = HOUR_START; h < HOUR_END; h++) html += '<div class="hour-row"><span class="hour-label">' + h + ":00</span></div>";
     tl.innerHTML = html;
@@ -2883,7 +3376,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var monday = mondayOf(schedDate);
     var todayStr = dateStrOf(new Date());
     var selStr = dateStrOf(schedDate);
-    var WEEK_DAYS = 5;
+    var WEEK_DAYS = S("weekend") ? 7 : 5;
+    var weekItems = []; for (var wd = 0; wd < WEEK_DAYS; wd++) weekItems = weekItems.concat(scheduleOn(addDays(monday, wd)));
+    fitHours(weekItems);
     var html = '<div class="week-grid-wrap"><div class="week-grid"><div class="week-hourcol"><div class="week-col-header">—</div>';
     for (var h = HOUR_START; h < HOUR_END; h++) html += '<div class="week-hour-label" style="height:' + HOUR_PX + 'px">' + h + ":00</div>";
     html += "</div>";
@@ -3092,8 +3587,10 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (u.exams) parts.push(u.exams + (u.exams === 1 ? " Prüfung" : " Prüfungen"));
     return parts.length ? parts.join(" · ") : "Noch nicht verwendet";
   }
-  function openCourseSheet() {
-    sheetBack("Plan verwalten", openPlanMenu);
+  var courseSheetFromSettings = false;
+  function openCourseSheet(fromSettings) {
+    if (fromSettings === true) courseSheetFromSettings = true; else if (fromSettings === false) courseSheetFromSettings = false;
+    if (courseSheetFromSettings) sheetBack("Module & Farben", openSetColorsSheet); else sheetBack("Plan verwalten", openPlanMenu);
     var rows = state.courses.map(function (c) {
       return '<div class="mod-item">' +
         '<button type="button" class="mod-open" data-edit-course="' + c.id + '" aria-label="' + escapeHtml(c.name) + ' bearbeiten">' +
@@ -3187,7 +3684,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   // -------- "Neue Vorlesung" sheet: inline module add + swipe/icon delete --------
   function openLectureSheet() {
     var chosenCourseId = state.courses[0] ? state.courses[0].id : null;
-    var chosenType = "lecture";
+    var chosenType = COURSE_TYPES[S("defType")] ? S("defType") : "lecture";
     var preDate = parseDateStr(selectedDateFor("schedule"));            // selected day in the Plan view
     var preDay = weekdayIdx(preDate);
     var weekMon = mondayOf(preDate);                                       // the lecture only exists in this week
@@ -3198,12 +3695,19 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     html += '<div class="field"><label>Woche</label><div class="week-pick"><button type="button" class="month-nav" id="lecWeekPrev" aria-label="Woche zurück">‹</button>' +
       '<div class="wp-label" id="lecWeekLabel"></div><button type="button" class="month-nav" id="lecWeekNext" aria-label="Woche weiter">›</button></div></div>';
     html += '<div class="field"><label>Tag</label><select id="lecDay"></select></div>';
-    html += '<div class="field" style="display:flex; gap:0.6rem;"><div style="flex:1; min-width:0;"><label>Start</label><input type="time" id="lecStart" value="09:00"></div><div style="flex:1; min-width:0;"><label>Ende</label><input type="time" id="lecEnd" value="10:30"></div></div>';
+    html += '<div class="field" style="display:flex; gap:0.6rem;"><div style="flex:1; min-width:0;"><label>Start</label><input type="time" id="lecStart" value="09:00"></div><div style="flex:1; min-width:0;"><label>Ende</label><input type="time" id="lecEnd" value="' + addMinutesHM("09:00", +S("defDuration") || 90) + '"></div></div>';
     html += '<div class="field"><label>Raum (optional)</label>' + roomPickerHtml("lecRoom", "") + "</div>";
     html += '<button class="sheet-primary" id="saveLecBtn">Hinzufügen</button>';
     html += '<div class="field-error" id="lecSheetMsg"></div>';
     openSheet(html);
     wireRoomPicker("lecRoom");
+    // end time follows the start by the default duration until you set the end yourself
+    var endTouched = false;
+    document.getElementById("lecEnd").addEventListener("input", function () { endTouched = true; });
+    document.getElementById("lecStart").addEventListener("input", function () {
+      var st = this.value; if (!st || endTouched) return;
+      document.getElementById("lecEnd").value = addMinutesHM(st, +S("defDuration") || 90);
+    });
 
     wireModulePicker("lecCourse", function (v) {
       chosenCourseId = v;
@@ -3267,7 +3771,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       }
       // like new lectures: only for the week that is selected in the Plan
       var dDate = dateStrOf(addDays(mondayOf(schedDate), dayIdx));
-      state.schedule.push(touch({ id: uid(), courseId: course.id, date: dDate, day: dayIdx, start: start, end: end, room: room, notes: "" }));
+      state.schedule.push(touch({ id: uid(), courseId: course.id, date: dDate, day: dayIdx, start: start, end: end, room: room, notes: "", src: "text" }));
       added++;
     });
     return { added: added, failed: failed };
@@ -3337,7 +3841,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       }
       dayIdxs.forEach(function (dayIdx) {
         // only explicit weekly series (RRULE) repeat; single events stay on their own date
-        var item = { id: uid(), courseId: course.id, day: dayIdx, start: start, end: end, room: location, notes: "" };
+        var item = { id: uid(), courseId: course.id, day: dayIdx, start: start, end: end, room: location, notes: "", src: "ics" };
         if (!ev.RRULE) item.date = dtStart.dateStr;
         state.schedule.push(touch(item));
         added++;
@@ -3760,7 +4264,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         var c = ttCourseFor(ev.title, true);
         if (ttIsDuplicate(ev, c.id)) { skipped++; return; }
         var item = touch({ id: uid(), courseId: c.id, type: ev.type, date: ev.date, day: weekdayIdx(parseDateStr(ev.date)),
-          start: ev.start, end: ev.end, room: ev.room, notes: ev.people });
+          start: ev.start, end: ev.end, room: ev.room, notes: ev.people, src: "pdf" });
         state.schedule.push(item); added.push(item.id);
       });
       haptic(12);
@@ -3817,7 +4321,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       row("manageScheduleBtn", "entries", "orange", "Termine verwalten", nE ? nE + (nE === 1 ? " Termin" : " Termine") + " in " + nW + (nW === 1 ? " Woche" : " Wochen") + " · bearbeiten &amp; löschen" : "Noch keine Termine") +
       "</div>");
     document.getElementById("importScheduleBtn").addEventListener("click", function () { haptic(6); openImportSheet(); });
-    document.getElementById("courseMgmtBtn").addEventListener("click", function () { haptic(6); openCourseSheet(); });
+    document.getElementById("courseMgmtBtn").addEventListener("click", function () { haptic(6); openCourseSheet(false); });
     document.getElementById("manageScheduleBtn").addEventListener("click", function () { haptic(6); openScheduleManager(); });
   }
 
@@ -4137,9 +4641,20 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     el.hidden = false;
     requestAnimationFrame(function () { el.classList.add("show"); });
     var btn = document.getElementById("undoToastBtn");
+    btn.hidden = false;
     function cleanup() { el.classList.remove("show"); setTimeout(function () { el.hidden = true; }, 200); }
     btn.onclick = function () { cleanup(); clearTimeout(undoToastTimer); onUndo(); };
     undoToastTimer = setTimeout(cleanup, 4500);
+  }
+
+  function showToast(msg) { // same pill as the undo toast, just without the button
+    var el = document.getElementById("undoToast"); if (!el) return;
+    clearTimeout(undoToastTimer);
+    document.getElementById("undoToastMsg").textContent = msg;
+    document.getElementById("undoToastBtn").hidden = true;
+    el.hidden = false;
+    requestAnimationFrame(function () { el.classList.add("show"); });
+    undoToastTimer = setTimeout(function () { el.classList.remove("show"); setTimeout(function () { el.hidden = true; }, 200); }, 2600);
   }
 
   // ---------- shared complete/delete mutators (used by tap, swipe and the Undo toast) ----------
@@ -4219,11 +4734,18 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="swipe-fg">' + row + "</div></div>";
   }
   function renderTaskListInto(el, items) {
+    var mode = S("taskSort");
     items = items.slice().sort(function (a, b) {
       if (!!a.done !== !!b.done) return a.done ? 1 : -1;
       var pr = { high: 0, normal: 1, low: 2 };
-      var pa = pr[a.priority] || 1, pb = pr[b.priority] || 1;
-      if (pa !== pb) return pa - pb;
+      var pa = pr[a.priority] == null ? 1 : pr[a.priority], pb = pr[b.priority] == null ? 1 : pr[b.priority];
+      var da = a.due || "9999-99-99", db = b.due || "9999-99-99";
+      if (mode === "due") { if (da !== db) return da.localeCompare(db); if (pa !== pb) return pa - pb; }
+      else if (mode === "module") {
+        var ca = courseById(a.courseId), cb = courseById(b.courseId);
+        var na = ca ? ca.name : "\uffff", nb = cb ? cb.name : "\uffff";
+        if (na !== nb) return na.localeCompare(nb, "de"); if (da !== db) return da.localeCompare(db);
+      } else if (pa !== pb) return pa - pb;
       return (b.createdAt || 0) - (a.createdAt || 0);
     });
     el.innerHTML = items.length ? items.map(taskRowHtml).join("") : '<div class="empty-row">Keine Einträge.</div>';
@@ -4272,6 +4794,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "</div>" +
         '<div class="row-list" id="taskList"></div>';
       var filtered = state.tasks.filter(function (t) {
+        if (t.done && doneHidden(t)) return false;
         var statusOk = tasksStatusFilter === "open" ? !t.done : t.done;
         return statusOk && (!tasksCourseFilter || t.courseId === tasksCourseFilter);
       });
@@ -4303,19 +4826,20 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
   function openTaskSheet() {
     var preDue = selectedDateFor(currentView()); // selected calendar day → prefilled due date
+    var defPrio = ["low", "normal", "high"].indexOf(S("defPriority")) !== -1 ? S("defPriority") : "normal";
     openSheet(
       '<div class="sheet-title">Neue Aufgabe</div>' +
       '<div class="field"><label>Was ist zu tun?</label><input type="text" id="taskText" placeholder="Aufgabe eingeben"></div>' +
       '<div class="field"><label>Modul (optional)</label>' + modulePickerHtml("taskCourse", null, true) + "</div>" +
       '<div class="field"><label>Art (optional)</label>' + courseTypeSegHtml("taskType", null, true) + "</div>" +
       '<div class="field"><label>Fällig (optional)</label>' + dateFieldBtnHtml("taskDue", preDue, "Datum wählen") + "</div>" +
-      reminderFieldHtml("taskReminder", "none", "", !!preDue) +
+      reminderFieldHtml("taskReminder", S("defReminder"), "", !!preDue) +
       '<div class="field"><label>Priorität</label><div class="seg-field" id="taskPriority">' +
-      '<button type="button" data-p="low">Niedrig</button><button type="button" data-p="normal" class="active">Normal</button><button type="button" data-p="high">Hoch</button></div></div>' +
+      ["low", "normal", "high"].map(function (pk) { return '<button type="button" data-p="' + pk + '"' + (pk === defPrio ? ' class="active"' : "") + ">" + (pk === "low" ? "Niedrig" : pk === "normal" ? "Normal" : "Hoch") + "</button>"; }).join("") + "</div></div>" +
       '<button class="sheet-primary" id="saveTaskBtn">Hinzufügen</button>' +
       '<div class="field-error" id="taskSheetMsg"></div>'
     );
-    var priority = "normal", taskType = null;
+    var priority = defPrio, taskType = null;
     wireCourseTypeSeg("taskType", function (t) { taskType = t; }, true);
     wireModulePicker("taskCourse");
     var seg = document.getElementById("taskPriority");
@@ -4442,6 +4966,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "</div>" +
         '<div class="row-list" id="examList"></div>';
       var filtered = state.exams.filter(function (ex) {
+        if (ex.done && doneHidden(ex)) return false;
         var statusOk = examsStatusFilter === "open" ? !ex.done : ex.done;
         return statusOk && (!examsCourseFilter || ex.courseId === examsCourseFilter);
       });
@@ -4478,7 +5003,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="field"><label>Titel</label><input type="text" id="examTitle" placeholder="z. B. Klausur Statistik"></div>' +
       '<div class="field"><label>Art</label><div class="seg-field" id="examType"><button type="button" data-t="exam" class="active">Prüfung</button><button type="button" data-t="submission">Abgabe</button></div></div>' +
       '<div class="field"><label>Datum</label>' + dateFieldBtnHtml("examDate", preDate, "Datum wählen") + "</div>" +
-      reminderFieldHtml("examReminder", "none", "", !!preDate) +
+      reminderFieldHtml("examReminder", S("defReminder"), "", !!preDate) +
       '<div class="field"><label>Modul (optional)</label>' + modulePickerHtml("examCourse", null, true) + "</div>" +
       '<button class="sheet-primary" id="saveExamBtn">Hinzufügen</button>' +
       '<div class="field-error" id="examSheetMsg"></div>'
