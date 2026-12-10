@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Uni Do</title>
@@ -634,6 +633,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   border-radius: 20px 20px 0 0;
   padding: 0.6rem max(18px, env(safe-area-inset-right, 0px)) calc(1.3rem + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
   max-height: 82vh; overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   transform: translateY(105%) translateZ(0);
   transition: transform .26s cubic-bezier(.32,.72,0,1);
   box-shadow: 0 -8px 30px rgba(0,0,0,0.3);
@@ -641,6 +641,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   backface-visibility: hidden;
 }
 .sheet.open { transform: translateY(0) translateZ(0); }
+.sheet.dragging { overflow-y: hidden; }
 .sheet-handle { width: 36px; height: 4px; border-radius: 3px; background: var(--separator); margin: 0.3rem auto 0.9rem; }
 .sheet-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.9rem; display: flex; align-items: center; }
 
@@ -1693,7 +1694,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.49<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.50<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -1944,55 +1945,49 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
   function closeSheet2() { sheet2El.classList.remove("open"); backdrop2El.classList.remove("open"); }
   backdrop2El.addEventListener("click", closeSheet2);
-  var sheet2DragStartY = null, sheet2IsDragging = false;
-  sheet2El.addEventListener("touchstart", function (e) {
-    if (sheet2El.scrollTop > 0) { sheet2DragStartY = null; return; }
-    sheet2DragStartY = e.touches[0].clientY;
-    sheet2IsDragging = false;
-  }, { passive: true });
-  sheet2El.addEventListener("touchmove", function (e) {
-    if (sheet2DragStartY == null) return;
-    var dy = e.touches[0].clientY - sheet2DragStartY;
-    if (dy > 4) {
-      sheet2IsDragging = true;
-      sheet2El.style.transition = "none";
-      sheet2El.style.transform = "translateY(" + dy + "px)";
+  // swipe-down-to-close for both sheets. Engages only when the sheet's content is at the top,
+  // so it never fights normal scrolling. While dragging, the native scroll/rubber-band of the
+  // sheet is blocked (non-passive touchmove + preventDefault) — otherwise iOS bounces the content
+  // inside the sheet at the same time and the grey sheet area above it grows.
+  function wireSheetDrag(el, backdrop, close) {
+    var startY = null, lastY = 0, lastT = 0, vel = 0, dragging = false, dy = 0;
+    function reset() {
+      el.style.transition = ""; el.style.transform = "";
+      backdrop.style.transition = ""; backdrop.style.opacity = "";
+      el.classList.remove("dragging");
+      startY = null; dragging = false; dy = 0;
     }
-  }, { passive: true });
-  sheet2El.addEventListener("touchend", function (e) {
-    if (sheet2DragStartY == null) return;
-    var dy = e.changedTouches[0].clientY - sheet2DragStartY;
-    sheet2El.style.transition = "";
-    sheet2El.style.transform = "";
-    if (sheet2IsDragging && dy > 90) closeSheet2();
-    sheet2DragStartY = null; sheet2IsDragging = false;
-  });
-
-  // swipe-down-to-close: only engages when the sheet's own content is scrolled to the top,
-  // so it never fights normal scrolling inside a long sheet.
-  var sheetDragStartY = null, sheetIsDragging = false;
-  sheetEl.addEventListener("touchstart", function (e) {
-    if (sheetEl.scrollTop > 0) { sheetDragStartY = null; return; }
-    sheetDragStartY = e.touches[0].clientY;
-    sheetIsDragging = false;
-  }, { passive: true });
-  sheetEl.addEventListener("touchmove", function (e) {
-    if (sheetDragStartY == null) return;
-    var dy = e.touches[0].clientY - sheetDragStartY;
-    if (dy > 4) {
-      sheetIsDragging = true;
-      sheetEl.style.transition = "none";
-      sheetEl.style.transform = "translateY(" + dy + "px)";
+    el.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1 || el.scrollTop > 0) { startY = null; return; }
+      startY = lastY = e.touches[0].clientY; lastT = e.timeStamp || Date.now(); vel = 0; dragging = false; dy = 0;
+    }, { passive: true });
+    el.addEventListener("touchmove", function (e) {
+      if (startY == null) return;
+      var y = e.touches[0].clientY, d = y - startY;
+      if (!dragging) {
+        if (d < -4 || el.scrollTop > 0) { startY = null; return; } // scrolling up → normal scroll
+        if (d <= 4) return;
+        dragging = true; el.classList.add("dragging");
+        el.style.transition = "none"; backdrop.style.transition = "none";
+        startY = y - 1; d = 1; // start from the finger, no jump
+      }
+      if (e.cancelable) e.preventDefault(); // stop the in-sheet bounce
+      var now = e.timeStamp || Date.now(); if (now > lastT) vel = (y - lastY) / (now - lastT); lastY = y; lastT = now;
+      dy = Math.max(0, d);
+      el.style.transform = "translateY(" + dy + "px)";
+      backdrop.style.opacity = String(Math.max(0.15, 1 - dy / Math.max(320, el.offsetHeight)));
+    }, { passive: false });
+    function end() {
+      if (startY == null) return;
+      var wasDragging = dragging, d = dy, flick = vel > 0.45;
+      reset();
+      if (wasDragging && (d > Math.min(120, el.offsetHeight * 0.28) || (flick && d > 24))) close();
     }
-  }, { passive: true });
-  sheetEl.addEventListener("touchend", function (e) {
-    if (sheetDragStartY == null) return;
-    var dy = e.changedTouches[0].clientY - sheetDragStartY;
-    sheetEl.style.transition = "";
-    sheetEl.style.transform = "";
-    if (sheetIsDragging && dy > 90) closeSheet();
-    sheetDragStartY = null; sheetIsDragging = false;
-  });
+    el.addEventListener("touchend", end);
+    el.addEventListener("touchcancel", end);
+  }
+  wireSheetDrag(sheet2El, backdrop2El, closeSheet2);
+  wireSheetDrag(sheetEl, document.getElementById("sheetBackdrop"), closeSheet);
 
   // ---- Farbauswahl: 12 Farben + eigene Farbe (Systemfarbwähler + Hex-Feld) ----
   function colorPickerHtml(id, value) {
@@ -4544,5 +4539,3 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   setInterval(checkReminders, 60000);
 })();
 </script>
-
-</body></html>
