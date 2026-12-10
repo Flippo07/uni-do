@@ -150,13 +150,11 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 .focus-title { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 0.15rem; }
 .focus-meta { font-size: 0.88rem; color: var(--fg-dim); }
 .focus-course-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 0.4rem; }
-/* running course: green dot with a soft pulse ring */
-.focus-course-dot.live { position: relative; background: var(--green) !important; vertical-align: 0.06em; }
-.focus-course-dot.live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--green); animation: livePulse 1.8s ease-out infinite; }
-@keyframes livePulse { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(2.8); opacity: 0; } }
-.u-live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-right: 0.25rem; vertical-align: 0.1em; position: relative; }
-.u-live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--green); animation: livePulse 1.8s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { .focus-course-dot.live::after, .u-live::after { animation: none; } }
+/* running course: the dot in the green "Läuft gerade" badge pulses */
+.focus-badge .live-dot { position: relative; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
+.focus-badge .live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--green); animation: livePulse 1.6s ease-out infinite; }
+@keyframes livePulse { 0% { transform: scale(1); opacity: 0.75; } 100% { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .focus-badge .live-dot::after { animation: none; } }
 /* tap a course on Home → it opens in the calendar */
 .course-link { display: block; width: 100%; text-align: left; background: none; border: none; padding: 0; margin: 0; color: inherit; cursor: pointer; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
 .course-link:active { opacity: 0.6; }
@@ -808,7 +806,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       <span>Uni Do</span>
     </div>
     <div class="header-actions">
-      <button class="account-btn" id="settingsBtn" title="Profil" aria-label="Profil">
+      <button class="account-btn" id="settingsBtn" title="Einstellungen" aria-label="Einstellungen">
         <span class="account-btn-icon" id="accountBtnIcon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.8 4.2-6 7-6s5.8 2.2 7 6"/></svg>
         </span>
@@ -1487,45 +1485,17 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       }, function (e) { msg.textContent = "Nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
     });
   }
-  // Account management lives in the Settings sheet once signed in — the
-  // sign-in/sign-up form itself lives on the full-screen auth gate the app
-  // shows before any data is revealed (see AUTH GATE below), so this sheet
-  // only ever needs to show "signed in" + sign-out. The else-branch is a
-  // defensive fallback in case it's ever reached while signed out.
-  function openAccountSheet() {
-    var avatarHtml = (currentUser && currentUser.avatarUrl)
-      ? '<img src="' + escapeHtml(currentUser.avatarUrl) + '" alt="" referrerpolicy="no-referrer">'
-      : DEFAULT_ACCOUNT_ICON;
-    var html = '<div class="sheet-title">Account</div>';
-    if (currentUser) {
-      html += '<div class="settings-profile-row" style="margin-bottom:0.9rem;">' +
-        '<div class="settings-avatar">' + avatarHtml + "</div>" +
-        '<div class="settings-profile-text"><div style="font-size:0.88rem;">Angemeldet als <strong style="color:var(--fg)">' + escapeHtml(currentUser.email || currentUser.id) + "</strong></div></div>" +
-      "</div>";
-    } else {
-      html += '<p style="color:var(--fg-dim); font-size:0.88rem; margin-top:0;">Nicht angemeldet — Daten bleiben lokal auf diesem Gerät.</p>';
-    }
-    html +=
-      '<button type="button" class="sheet-secondary" id="openSettingsFromAccount" style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">' +
-        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.8 7.8 0 0 0-1.7-1l-.4-2.4H9.9l-.4 2.4a7.8 7.8 0 0 0-1.7 1l-2.3-.9-2 3.4 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.1.8 1.7 1l.4 2.4h4.2l.4-2.4c.6-.2 1.2-.6 1.7-1l2.3.9 2-3.4-2-1.5z"/></svg>' +
-        "<span>Einstellungen</span>" +
-      "</button>";
-    if (currentUser) html += '<button class="sheet-secondary sheet-danger" id="signOutBtn" style="margin-top:0.5rem;">Abmelden</button>';
-    openSheet(html);
-    document.getElementById("openSettingsFromAccount").addEventListener("click", function () { haptic(8); openSettingsSheet(); });
-    if (currentUser) {
-      document.getElementById("signOutBtn").addEventListener("click", function () {
-        if (sb) sb.auth.signOut().then(function () {}, function () {});
-        currentUser = null; renderAccountStatus(); closeSheet();
-        // clear the on-screen data too, so a shared device doesn't keep
-        // showing the previous account's courses/tasks behind the gate
-        state = buildEmptyState();
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-        syncMeta = { updatedAt: 0, pending: false }; saveSyncMeta();
-        renderRoute();
-        showAuthGate();
-      });
-    }
+  // Tapping the profile icon opens Settings directly; signing out lives there.
+  function signOutNow() {
+    if (sb) sb.auth.signOut().then(function () {}, function () {});
+    currentUser = null; renderAccountStatus(); closeSheet();
+    // clear the on-screen data too, so a shared device doesn't keep
+    // showing the previous account's courses/tasks behind the gate
+    state = buildEmptyState();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    syncMeta = { updatedAt: 0, pending: false }; saveSyncMeta();
+    renderRoute();
+    showAuthGate();
   }
   window.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && currentUser) pullFromSupabase(); });
   window.addEventListener("focus", function () { if (currentUser) pullFromSupabase(); });
@@ -1680,7 +1650,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
             ? '<img src="' + escapeHtml(currentUser.avatarUrl) + '" alt="" referrerpolicy="no-referrer">'
             : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.8 4.2-6 7-6s5.8 2.2 7 6"/></svg>') +
         "</div>" +
-        '<div class="settings-profile-text"><div style="font-size:0.88rem;">' + accountLine + '</div><div class="link" id="openAccountFromSettings" style="margin-top:0.2rem;">Account &amp; Sync verwalten</div></div>' +
+        '<div class="settings-profile-text"><div style="font-size:0.88rem;">' + accountLine + "</div></div>" +
       "</div>" +
 
       '<div class="settings-section-title">Darstellung</div>' +
@@ -1703,12 +1673,22 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div id="settingsDataMsg" style="margin-top:0.5rem; font-size:0.8rem; color:var(--fg-dim);"></div>' +
       '<button class="sheet-secondary sheet-danger" id="deleteAllBtn" style="margin-top:0.9rem;">Alle Daten löschen</button>' +
 
+      (currentUser ? '<div class="settings-section-title">Account</div>' +
+        '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
+
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.46<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.47<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
-    document.getElementById("openAccountFromSettings").addEventListener("click", function () { openAccountSheet(); });
+    var so = document.getElementById("signOutBtn");
+    if (so) {
+      var soArmed = false;
+      so.addEventListener("click", function () {
+        if (!soArmed) { soArmed = true; haptic(10); so.textContent = "Wirklich abmelden?"; return; } // two-step, like the other risky buttons
+        signOutNow();
+      });
+    }
     document.getElementById("aboutCredit").addEventListener("click", secretTapper(function () { closeSheet(); openGame(); }));
 
     document.getElementById("themeSeg").addEventListener("click", function (e) {
@@ -1764,7 +1744,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       });
     });
   }
-  document.getElementById("settingsBtn").addEventListener("click", openAccountSheet);
+  document.getElementById("settingsBtn").addEventListener("click", function () { haptic(6); openSettingsSheet(); });
 
   // Load + normalize WITHOUT marking anything as a pending local change: this
   // runs on every app start, so touching syncMeta here would make a device
@@ -2258,9 +2238,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var body = "";
     if (current) {
       var c = courseById(current.courseId);
-      body = '<span class="focus-badge live">● Läuft gerade</span>' +
+      body = '<span class="focus-badge live"><span class="live-dot" aria-hidden="true"></span>Läuft gerade</span>' +
         '<button type="button" class="course-link" data-open-cal="' + dateStrOf(d) + '" data-entry="' + current.id + '" aria-label="' + escapeHtml(c ? c.name : "Kurs") + ' im Kalender öffnen">' +
-        '<div class="focus-title"><span class="focus-course-dot live"></span>' + escapeHtml(c ? c.name : "Kurs") + "</div>" +
+        '<div class="focus-title"><span class="focus-course-dot" style="background:' + colorCss(c && c.color) + '"></span>' + escapeHtml(c ? c.name : "Kurs") + "</div>" +
         '<div class="focus-meta">' + current.start + "–" + current.end + (current.room ? " · " + escapeHtml(current.room) : "") + ", noch " + (toMinutes(current.end) - nowMin) + " Min.</div>" +
         '<span class="open-cal">Im Kalender ansehen ›</span></button>';
       var linkedTasks = state.tasks.filter(function (t) { return !t.done && t.courseId === current.courseId; });
@@ -2313,13 +2293,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       stripEl.innerHTML = upcoming.map(function (it, i) {
         var c = courseById(it.s.courseId);
         return '<button type="button" class="u-tile' + (i === selectedUpcomingIndex ? " active" : "") + (it.isNow ? " now" : "") + '" data-idx="' + i + '" style="--c:' + colorCss(c && c.color) + '">' +
-          '<span class="u-day">' + (it.isNow ? '<span class="u-live"></span>' : "") + escapeHtml(it.label) + '</span><span class="u-time tabular">' + it.s.start + "</span></button>";
+          '<span class="u-day">' + escapeHtml(it.label) + '</span><span class="u-time tabular">' + it.s.start + "</span></button>";
       }).join("");
       var sel = upcoming[selectedUpcomingIndex];
       var sc = courseById(sel.s.courseId);
       var dur = toMinutes(sel.s.end) - toMinutes(sel.s.start);
       detailEl.innerHTML = '<button type="button" class="course-link" data-open-cal="' + dateStrOf(addDays(new Date(), sel.off || 0)) + '" data-entry="' + sel.s.id + '" aria-label="' + escapeHtml(sc ? sc.name : "Kurs") + ' im Kalender öffnen"><div class="ud-row"><div>' +
-        '<div class="ud-title"><span class="focus-course-dot' + (sel.isNow ? ' live"' : '" style="background:' + colorCss(sc && sc.color) + '"') + "></span>" + escapeHtml(sc ? sc.name : "Kurs") + "</div>" +
+        '<div class="ud-title"><span class="focus-course-dot" style="background:' + colorCss(sc && sc.color) + '"></span>' + escapeHtml(sc ? sc.name : "Kurs") + "</div>" +
         '<div class="ud-meta">' + (sel.isNow ? "Läuft jetzt · " : sel.label + " · ") + sel.s.start + "–" + sel.s.end + " (" + dur + " Min.)" + (sel.s.room ? " · " + escapeHtml(sel.s.room) : "") + "</div>" +
         '</div><span class="ud-chev" aria-hidden="true">›</span></div></button>';
     }
@@ -3189,12 +3169,27 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var labelRight = Math.max.apply(null, semKeys.map(function (k3) { return seminars[k3].c1; }));
 
       // ---- time per grid column, read from the header cells above the body ----
+      // A header like "16:45 - 18:15" can sit above a column that is split below it
+      // (e.g. a 90-min block halved into 2 × 45 min). Its time range is then shared
+      // across the grid columns it spans, in proportion to their width and rounded to
+      // whole quarter hours, so a course in one half gets 16:45–17:30, not 16:45–18:15.
       var colTimes = [];
+      function toMin(hm) { var a = hm.split(":"); return +a[0] * 60 + +a[1]; }
+      function fromMin(m) { return pad2(Math.floor(m / 60)) + ":" + pad2(m % 60); }
       cellList.forEach(function (cell) {
         if (cell.r1 >= bodyTop) return;
         var tm = ttParseTimes(cellText(cell, " "));
         if (!tm) return;
-        for (var cc = cell.c0; cc <= cell.c1; cc++) colTimes[cc] = tm;
+        var t0 = toMin(tm.start), t1 = toMin(tm.end);
+        if (!(t1 > t0)) return;
+        var span = xs[cell.c1 + 1] - xs[cell.c0], step = (t1 - t0) % 15 === 0 ? 15 : 5;
+        var prev = t0;
+        for (var cc = cell.c0; cc <= cell.c1; cc++) {
+          var b = cc === cell.c1 ? t1 : t0 + Math.round(((xs[cc + 1] - xs[cell.c0]) / span) * (t1 - t0) / step) * step;
+          b = Math.max(prev, Math.min(t1, b));
+          colTimes[cc] = { s: prev, e: b };
+          prev = b;
+        }
       });
 
       // ---- course cells ----
@@ -3206,8 +3201,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         if (/^mittag\W*essen$/i.test(flat.replace(/[\s-]/g, ""))) return;
         if (/^(mittag-?\s*essen|pause)$/i.test(flat)) return;
         var first = null, last = null;
-        for (var cc2 = cell.c0; cc2 <= cell.c1; cc2++) if (colTimes[cc2]) { if (!first) first = colTimes[cc2]; last = colTimes[cc2]; }
-        if (!first) return;
+        for (var cc2 = cell.c0; cc2 <= cell.c1; cc2++) {
+          var ct = colTimes[cc2];
+          if (!ct || ct.e <= ct.s) continue; // skip zero-width slivers
+          if (first === null) first = ct.s;
+          last = ct.e;
+        }
+        if (first === null) return;
         var room = "", people = [], titleParts = [], inRoom = false;
         // room codes like "E001", "D301", "E001 / E002" (also when wrapped onto the next line)
         var ROOM_RE = /^[\/\s,]*[A-Z]{0,3}\s?\d{1,4}[a-z]?(\s*[\/,]\s*[A-Z]{0,3}\s?\d{1,4}[a-z]?)*\s*\/?$/;
@@ -3228,7 +3228,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         semKeys.forEach(function (k4) { var s = seminars[k4]; if (s.r0 <= rows.r1 && s.r1 >= rows.r0) semCovered.push(+k4); });
         Object.keys(uebungen).forEach(function (k5) { var u = uebungen[k5]; if (u.r0 <= rows.r1 && u.r1 >= rows.r0) uebCovered.push(+k5); });
         events.push({
-          date: dateStr, start: first.start, end: last.end,
+          date: dateStr, start: fromMin(first), end: fromMin(last),
           title: title || "Termin", type: ttTypeFromLetter(letter), letter: letter.toUpperCase(),
           room: room, people: people.join(" ").replace(/\s+/g, " ").trim(),
           seminars: semCovered, uebungen: uebCovered,
