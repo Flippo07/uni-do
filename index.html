@@ -530,6 +530,10 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .ro-handle { flex: none; width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; cursor: grab; touch-action: none; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
 .ro-handle span { display: block; width: 18px; height: 2px; border-radius: 1px; background: var(--fg-faint); }
 .ro-handle:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.dur-pick { display: flex; gap: 0.5rem; margin: -0.35rem 0 1rem; }
+.dur-pick button { flex: 1; padding: 0.55rem 0.4rem; border-radius: 10px; border: 1px solid var(--separator); background: var(--fill); color: var(--fg-dim); font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s, color .15s; }
+.dur-pick button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dur-pick button:active { transform: scale(0.97); }
 .ro-msg { font-size: 0.8rem; color: var(--fg-dim); margin-top: 0.5rem; min-height: 1em; }
 /* room wheel (like the iOS time picker) */
 .rp-frame { position: relative; height: 200px; border-radius: 14px; background: var(--fill); overflow: hidden; }
@@ -1886,7 +1890,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.55<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.56<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -3696,17 +3700,35 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="wp-label" id="lecWeekLabel"></div><button type="button" class="month-nav" id="lecWeekNext" aria-label="Woche weiter">›</button></div></div>';
     html += '<div class="field"><label>Tag</label><select id="lecDay"></select></div>';
     html += '<div class="field" style="display:flex; gap:0.6rem;"><div style="flex:1; min-width:0;"><label>Start</label><input type="time" id="lecStart" value="09:00"></div><div style="flex:1; min-width:0;"><label>Ende</label><input type="time" id="lecEnd" value="' + addMinutesHM("09:00", +S("defDuration") || 90) + '"></div></div>';
+    // quick duration: one tap sets the end from the start (45 = half a block, 90 = a full block)
+    html += '<div class="dur-pick" id="lecDur" role="group" aria-label="Dauer">' + [45, 90].map(function (m) {
+      return '<button type="button" data-min="' + m + '"' + ((+S("defDuration") || 90) === m ? ' class="active" aria-pressed="true"' : ' aria-pressed="false"') + ">" + m + " Min.</button>";
+    }).join("") + "</div>";
     html += '<div class="field"><label>Raum (optional)</label>' + roomPickerHtml("lecRoom", "") + "</div>";
     html += '<button class="sheet-primary" id="saveLecBtn">Hinzufügen</button>';
     html += '<div class="field-error" id="lecSheetMsg"></div>';
     openSheet(html);
     wireRoomPicker("lecRoom");
     // end time follows the start by the default duration until you set the end yourself
-    var endTouched = false;
-    document.getElementById("lecEnd").addEventListener("input", function () { endTouched = true; });
+    var endTouched = false, durMin = +S("defDuration") || 90;
+    var durEl = document.getElementById("lecDur");
+    function markDur(m) { durEl.querySelectorAll("button").forEach(function (b) { var on = +b.getAttribute("data-min") === m; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); }); }
+    durEl.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-min]"); if (!b) return;
+      durMin = +b.getAttribute("data-min"); endTouched = false; markDur(durMin); haptic(6);
+      var st = document.getElementById("lecStart").value || "09:00";
+      document.getElementById("lecEnd").value = addMinutesHM(st, durMin);
+      document.getElementById("lecSheetMsg").textContent = "";
+    });
+    document.getElementById("lecEnd").addEventListener("input", function () {
+      endTouched = true;
+      // keep a chip lit only if the typed end matches it exactly
+      var st = document.getElementById("lecStart").value, en = this.value, d = st && en ? toMinutes(en) - toMinutes(st) : -1;
+      markDur(d === 45 || d === 90 ? d : -1);
+    });
     document.getElementById("lecStart").addEventListener("input", function () {
       var st = this.value; if (!st || endTouched) return;
-      document.getElementById("lecEnd").value = addMinutesHM(st, +S("defDuration") || 90);
+      document.getElementById("lecEnd").value = addMinutesHM(st, durMin);
     });
 
     wireModulePicker("lecCourse", function (v) {
