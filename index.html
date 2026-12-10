@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Uni Do</title>
@@ -624,7 +625,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 /* ---- Bottom sheet + backdrop ---- */
 .sheet-backdrop {
   position: fixed; inset: 0; background: rgba(0,0,0,0.45); opacity: 0; pointer-events: none;
-  transition: opacity .22s ease; z-index: 30;
+  transition: opacity .22s ease; z-index: 30; will-change: opacity;
 }
 .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
 .sheet {
@@ -633,11 +634,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   border-radius: 20px 20px 0 0;
   padding: 0.6rem max(18px, env(safe-area-inset-right, 0px)) calc(1.3rem + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
   max-height: 82vh; overflow-y: auto;
-  transform: translateY(105%);
+  transform: translateY(105%) translateZ(0);
   transition: transform .26s cubic-bezier(.32,.72,0,1);
   box-shadow: 0 -8px 30px rgba(0,0,0,0.3);
+  will-change: transform; /* promote to its own layer so the slide-up doesn't repaint/blur the whole screen behind it each frame */
+  backface-visibility: hidden;
 }
-.sheet.open { transform: translateY(0); }
+.sheet.open { transform: translateY(0) translateZ(0); }
 .sheet-handle { width: 36px; height: 4px; border-radius: 3px; background: var(--separator); margin: 0.3rem auto 0.9rem; }
 .sheet-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.9rem; display: flex; align-items: center; }
 
@@ -1690,7 +1693,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.48<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.49<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -4541,3 +4544,5 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   setInterval(checkReminders, 60000);
 })();
 </script>
+
+</body></html>
