@@ -231,6 +231,9 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 .row-list .swipe-wrap.flash::after { animation: rowFlash 1s ease-out 1 both; will-change: opacity; }
 @keyframes rowFlash { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .row-list .swipe-wrap.flash::after { animation-duration: .01s; } }
+.home-more { display: block; width: 100%; background: none; border: none; border-top: 1px solid var(--separator); padding: 0.6rem 0.9rem; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--accent); text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.home-more:active { opacity: 0.6; }
+.home-more span { font-size: 0.7rem; }
 .lecture-link { display: block; background: none; border: none; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; flex: 1; min-width: 0; -webkit-tap-highlight-color: transparent; }
 .lecture-link:active { opacity: 0.6; }
 .row-list .empty-row { background: var(--card); border-radius: 18px; text-align: center; padding: 1.2rem 1rem; }
@@ -501,6 +504,9 @@ button.week-col-header:active { background: var(--fill); }
 .set-row select { flex: none; max-width: 52%; background: var(--fill); border: 1px solid var(--separator); border-radius: 9px; padding: 0.4rem 0.55rem; color: var(--fg); font-size: 0.88rem; }
 .set-row .seg-field button { min-width: 0; padding: 0.45rem 0.3rem; }
 .set-note { font-size: 0.78rem; color: var(--fg-dim); line-height: 1.45; margin: 0.35rem 0.2rem 1rem; }
+.set-sub { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-faint); margin: 0.7rem 0.2rem 0.35rem; }
+label.set-nav { cursor: pointer; }
+.set-danger .set-label { color: var(--red); font-weight: 600; }
 .ios-switch { -webkit-appearance: none; appearance: none; flex: none; width: 51px; height: 31px; border-radius: 999px; background: var(--fill); border: 1px solid var(--separator); position: relative; cursor: pointer; transition: background-color .2s; margin: 0; }
 .ios-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25); transition: transform .2s; }
 .ios-switch:checked { background: var(--green); border-color: var(--green); }
@@ -1877,20 +1883,32 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       "</div>" +
 
       '<div class="settings-section-title">Daten</div>' +
-      '<button class="sheet-secondary" id="exportBackupBtn">Backup exportieren (.json)</button>' +
-      '<button class="sheet-secondary" id="exportIcsBtn" style="margin-top:0.5rem;">Kalender exportieren (.ics)</button>' +
-      '<label class="sheet-secondary" for="importBackupInput" style="display:block; text-align:center; margin-top:0.5rem; cursor:pointer;">Backup importieren …</label>' +
+      '<div class="set-sub">Backup</div>' +
+      '<div class="set-group">' +
+        dataRow("label", "importBackupInput", "upload", "blue", "Backup importieren", ".json") +
+        dataRow("button", "exportBackupBtn", "download", "blue", "Backup exportieren", ".json") +
+      "</div>" +
       '<input type="file" accept="application/json" id="importBackupInput" style="display:none;">' +
-      '<div id="settingsDataMsg" style="margin-top:0.5rem; font-size:0.8rem; color:var(--fg-dim);"></div>' +
-      '<button class="sheet-secondary" id="openCleanupBtn" style="margin-top:0.5rem;">Aufräumen …</button>' +
-      '<button class="sheet-secondary" id="openResetBtn" style="margin-top:0.5rem;">Einstellungen zurücksetzen …</button>' +
-      '<button class="sheet-secondary sheet-danger" id="deleteAllBtn" style="margin-top:0.9rem;">Alle Daten löschen</button>' +
+      '<div class="set-sub">Kalender</div>' +
+      '<div class="set-group">' +
+        dataRow("button", "importCalBtn", "calIn", "teal", "Kalender importieren", ".ics · PDF · Text") +
+        dataRow("button", "exportIcsBtn", "calOut", "teal", "Kalender exportieren", ".ics") +
+      "</div>" +
+      '<div class="set-sub">Weiteres</div>' +
+      '<div class="set-group">' +
+        dataRow("button", "openCleanupBtn", "broom", "orange", "Aufräumen", "") +
+        dataRow("button", "openResetBtn", "reset", "gray", "Einstellungen zurücksetzen", "") +
+      "</div>" +
+      '<div id="settingsDataMsg" style="margin:0.3rem 0.2rem 0; font-size:0.8rem; color:var(--fg-dim);"></div>' +
+      '<div class="set-group" style="margin-top:0.9rem;">' +
+        '<button type="button" class="set-row set-nav set-danger" id="deleteAllBtn"><span class="set-ic" style="background:var(--red)">' + SET_ICONS.trash + '</span><span class="set-label">Alle Daten löschen</span></button>' +
+      "</div>" +
 
       (currentUser ? '<div class="settings-section-title">Account</div>' +
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.56<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.57<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -1933,6 +1951,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       catch (e) { if (line) line.textContent = "Test fehlgeschlagen: " + ((e && e.message) || "unbekannter Fehler"); }
     });
 
+    document.getElementById("importCalBtn").addEventListener("click", function () { haptic(6); openImportSheet(true); });
+    document.getElementById("importBackupInputLabel").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("importBackupInput").click(); } });
     document.getElementById("exportBackupBtn").addEventListener("click", function () {
       var msg = document.getElementById("settingsDataMsg");
       msg.textContent = downloadBackup() ? "Backup wird heruntergeladen …" : "Export hier nicht möglich — funktioniert, sobald die Seite extern gehostet ist.";
@@ -2003,6 +2023,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
   // view-local UI state (not persisted)
   var selectedUpcomingIndex = 0;
+  var homeTasksExpanded = false; // "X weitere anzeigen" on Heute
   var scheduleMode = ["day", "week", "month"].indexOf(S("planView")) !== -1 ? S("planView") : "day";
   // the schedule always works on a real calendar date (not only a weekday index),
   // so jumping from the month view to e.g. the 15th keeps that exact date
@@ -2050,7 +2071,17 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
   // tapping the tab you're already on scrolls that page back to the top (like iOS apps)
   function scrollViewToTop(v) {
-    var view = document.getElementById("view-" + v); if (!view || view.scrollTop <= 0) return;
+    var view = document.getElementById("view-" + v); if (!view) return;
+    if (v === "home") { // "Folgende Kurse" back to the first course, and that one selected
+      var strip = document.getElementById("upcomingStrip");
+      if (selectedUpcomingIndex !== 0) {
+        selectedUpcomingIndex = 0;
+        strip.querySelectorAll(".u-tile").forEach(function (t, i) { t.classList.toggle("active", i === 0); });
+        var keep = strip.scrollLeft; renderHome(); strip.scrollLeft = keep; // re-render detail, then glide back
+      }
+      if (strip.scrollLeft > 0) { try { strip.scrollTo({ left: 0, behavior: "smooth" }); } catch (e) { strip.scrollLeft = 0; } }
+    }
+    if (view.scrollTop <= 0) return;
     try { view.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { view.scrollTop = 0; }
   }
 
@@ -2313,8 +2344,21 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-1.3-1.1-1.6-1.1-2.7 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19.5z"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 14.5v3a2.5 2.5 0 0 0 2.5 2.5h10a2.5 2.5 0 0 0 2.5-2.5v-3"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 14.5v3a2.5 2.5 0 0 0 2.5 2.5h10a2.5 2.5 0 0 0 2.5-2.5v-3"/></svg>',
+    calIn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4.5M10 15.5l2 2 2-2"/></svg>',
+    calOut: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 17.5V13M10 15l2-2 2 2"/></svg>',
+    broom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5 10 12M6.5 12h8l1.5 8.5H5z"/><path d="M9 16.5v4M12.5 16.5v4"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg>',
     sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'
   };
+  // row for the Daten group: a button or (for the file picker) a label
+  function dataRow(tag, id, icon, color, label, value) {
+    var open = tag === "label" ? '<label class="set-row set-nav" for="' + id + '" id="' + id + 'Label" role="button" tabindex="0">' : '<button type="button" class="set-row set-nav" id="' + id + '">';
+    return open + '<span class="set-ic" style="background:' + colorCss(color) + '">' + SET_ICONS[icon] + "</span>" +
+      '<span class="set-label">' + label + "</span>" + (value ? '<span class="set-val">' + value + "</span>" : "") + '<span class="set-chev" aria-hidden="true">›</span>' + (tag === "label" ? "</label>" : "</button>");
+  }
   function setNavRow(id, icon, color, label, value) {
     return '<button type="button" class="set-row set-nav" id="' + id + '"><span class="set-ic" style="background:' + (color === "accent" ? "var(--accent)" : colorCss(color)) + '">' + SET_ICONS[icon] + "</span>" +
       '<span class="set-label">' + label + "</span>" + (value ? '<span class="set-val">' + escapeHtml(value) + "</span>" : "") + '<span class="set-chev" aria-hidden="true">›</span></button>';
@@ -3110,12 +3154,14 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     document.getElementById("focusBody").innerHTML = body;
 
     // open tasks (top 3), whole row (minus checkbox) jumps to the Aufgaben view
-    var openTasks = state.tasks.filter(function (t) { return !t.done; }).sort(function (a, b) {
+    var allOpen = state.tasks.filter(function (t) { return !t.done; }).sort(function (a, b) {
       var pr = { high: 0, normal: 1, low: 2 };
       var pa = pr[a.priority] || 1, pb = pr[b.priority] || 1;
       if (pa !== pb) return pa - pb;
       return (a.due || "9999").localeCompare(b.due || "9999");
-    }).slice(0, +S("homeTasks") > 0 ? +S("homeTasks") : 9999);
+    });
+    var homeLimit = +S("homeTasks") > 0 ? +S("homeTasks") : 9999;
+    var openTasks = homeTasksExpanded ? allOpen : allOpen.slice(0, homeLimit);
     var th = "";
     if (!openTasks.length) th = '<div class="empty-row">Alles erledigt. Gut gemacht.</div>';
     openTasks.forEach(function (t) {
@@ -3124,6 +3170,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button type="button" class="lecture-main lecture-link" data-reveal="task" data-id="' + t.id + '"><span class="lecture-title">' + escapeHtml(t.text) + "</span>" +
         (c ? '<div class="lecture-sub">' + escapeHtml(c.name) + "</div>" : "") + "</button></div>";
     });
+    var hidden = allOpen.length - openTasks.length;
+    if (hidden > 0) th += '<button type="button" class="home-more" data-home-more="1">' + hidden + (hidden === 1 ? " weitere Aufgabe" : " weitere Aufgaben") + ' anzeigen <span aria-hidden="true">▾</span></button>';
+    else if (homeTasksExpanded && allOpen.length > homeLimit) th += '<button type="button" class="home-more" data-home-more="0">Weniger anzeigen <span aria-hidden="true">▴</span></button>';
     document.getElementById("homeTasks").innerHTML = th;
 
     // "Folgende Kurse": interactive tile strip (Jetzt + upcoming, day-abbrev + time)
@@ -4484,8 +4533,10 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     updateMgrBar();
   }
 
-  function openImportSheet() {
-    sheetBack("Plan verwalten", openPlanMenu);
+  var importFromSettings = false;
+  function openImportSheet(fromSettings) {
+    importFromSettings = fromSettings === true;
+    if (importFromSettings) sheetBack("Einstellungen", openSettingsSheet); else sheetBack("Plan verwalten", openPlanMenu);
     openSheet(
       '<div class="sheet-title">Stundenplan importieren</div>' +
       '<div class="field" style="position:relative;">' +
@@ -5171,6 +5222,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     doneT = setTimeout(fire, 1200);   // safety net
   }
   document.getElementById("view-home").addEventListener("click", function (e) {
+    var mb = e.target.closest("[data-home-more]");
+    if (mb) { homeTasksExpanded = mb.getAttribute("data-home-more") === "1"; haptic(6); renderHome(); return; }
     var r = e.target.closest("[data-reveal]"); if (!r) return;
     revealItem(r.getAttribute("data-reveal"), r.getAttribute("data-id"));
   });
