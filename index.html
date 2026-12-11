@@ -504,7 +504,6 @@ button.week-col-header:active { background: var(--fill); }
 .set-row select { flex: none; max-width: 52%; background: var(--fill); border: 1px solid var(--separator); border-radius: 9px; padding: 0.4rem 0.55rem; color: var(--fg); font-size: 0.88rem; }
 .set-row .seg-field button { min-width: 0; padding: 0.45rem 0.3rem; }
 .set-note { font-size: 0.78rem; color: var(--fg-dim); line-height: 1.45; margin: 0.35rem 0.2rem 1rem; }
-.set-sub { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-faint); margin: 0.7rem 0.2rem 0.35rem; }
 label.set-nav { cursor: pointer; }
 .set-danger .set-label { color: var(--red); font-weight: 600; }
 .ios-switch { -webkit-appearance: none; appearance: none; flex: none; width: 51px; height: 31px; border-radius: 999px; background: var(--fill); border: 1px solid var(--separator); position: relative; cursor: pointer; transition: background-color .2s; margin: 0; }
@@ -782,17 +781,21 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   pointer-events: auto; background: none; border: none; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
   padding: 0.42rem 0.85rem; border-radius: 999px; color: var(--fg-faint);
-  font-size: 0.64rem; font-weight: 500; min-width: 3.9rem; transition: background-color .15s, color .15s;
+  font-size: 0.64rem; font-weight: 500; min-width: 3.9rem; transition: background-color .2s ease, color .25s ease;
 }
-.tab-btn svg { width: 22px; height: 22px; display: block; }
+.tab-btn svg { width: 22px; height: 22px; display: block; transition: transform .28s cubic-bezier(.22,1,.36,1); }
+.tab-btn:active svg { transform: scale(0.86); transition-duration: .12s; }
+.tab-btn.active svg { transform: scale(1.04); }
 .tab-btn.active { color: var(--fg); }
 /* sliding highlight behind the active tab; drag a finger along the bar to move it (like Instagram) */
 .tabbar { position: relative; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .tab-btn { position: relative; z-index: 1; -webkit-tap-highlight-color: transparent; }
 .tab-pill { position: absolute; top: 0.3rem; bottom: 0.3rem; left: 0; width: 0; border-radius: 999px; z-index: 0; pointer-events: none;
-  background: rgba(255,255,255,0.1); transition: transform .32s cubic-bezier(.3,1.25,.5,1), width .32s cubic-bezier(.3,1.25,.5,1), background-color .2s, box-shadow .2s; }
+  background: rgba(255,255,255,0.1); will-change: transform, width; backface-visibility: hidden;
+  /* soft spring: glides in and settles without overshooting */
+  transition: transform .46s cubic-bezier(.22,1,.36,1), width .46s cubic-bezier(.22,1,.36,1), background-color .25s, box-shadow .25s; }
 .tab-pill.no-anim { transition: none; }
-.tabbar.scrubbing .tab-pill { transition: width .2s ease, background-color .2s, box-shadow .2s; background: rgba(255,255,255,0.17); box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset, 0 4px 14px rgba(0,0,0,0.25); }
+.tabbar.scrubbing .tab-pill { transition: transform .06s linear, width .22s cubic-bezier(.22,1,.36,1), background-color .2s, box-shadow .2s; background: rgba(255,255,255,0.17); box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset, 0 4px 14px rgba(0,0,0,0.25); }
 .tabbar.scrubbing .tab-btn.hover { color: var(--fg); }
 .tabbar.scrubbing .tab-btn.active:not(.hover) { color: var(--fg-faint); }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .tabbar.scrubbing .tab-pill { background: rgba(255,255,255,0.75); box-shadow: 0 4px 14px rgba(0,0,0,0.12); } }
@@ -806,7 +809,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
   background: var(--accent); color: #fff; font-size: 1.6rem; font-weight: 400; line-height: 1;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 6px 18px rgba(10,132,255,0.45); transition: background-color .15s, transform .1s;
+  /* glow follows the accent colour (fallback for very old browsers: soft neutral shadow) */
+  box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 45%, transparent); transition: background-color .25s, box-shadow .25s, transform .1s;
 }
 .fab:active { transform: scale(0.94); }
 
@@ -1882,19 +1887,18 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         setNavRow("openSetDisplayBtn", "sliders", "indigo", "Darstellung & Bedienung", "") +
       "</div>" +
 
-      '<div class="settings-section-title">Daten</div>' +
-      '<div class="set-sub">Backup</div>' +
+      '<div class="settings-section-title">Backup</div>' +
       '<div class="set-group">' +
         dataRow("label", "importBackupInput", "upload", "blue", "Backup importieren", ".json") +
         dataRow("button", "exportBackupBtn", "download", "blue", "Backup exportieren", ".json") +
       "</div>" +
       '<input type="file" accept="application/json" id="importBackupInput" style="display:none;">' +
-      '<div class="set-sub">Kalender</div>' +
+      '<div class="settings-section-title">Kalender</div>' +
       '<div class="set-group">' +
         dataRow("button", "importCalBtn", "calIn", "teal", "Kalender importieren", ".ics · PDF · Text") +
         dataRow("button", "exportIcsBtn", "calOut", "teal", "Kalender exportieren", ".ics") +
       "</div>" +
-      '<div class="set-sub">Weiteres</div>' +
+      '<div class="settings-section-title">Verwaltung</div>' +
       '<div class="set-group">' +
         dataRow("button", "openCleanupBtn", "broom", "orange", "Aufräumen", "") +
         dataRow("button", "openResetBtn", "reset", "gray", "Einstellungen zurücksetzen", "") +
@@ -1908,7 +1912,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.57<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.58<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2081,6 +2085,10 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       }
       if (strip.scrollLeft > 0) { try { strip.scrollTo({ left: 0, behavior: "smooth" }); } catch (e) { strip.scrollLeft = 0; } }
     }
+    if (v === "schedule" && view.scrollTop <= 2) { // already at the top → next tap jumps to today, in the current view
+      if (!schedIsAtToday()) jumpSchedToToday();
+      return;
+    }
     if (view.scrollTop <= 0) return;
     try { view.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { view.scrollTop = 0; }
   }
@@ -2090,10 +2098,10 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   var tabScrub = null;
   function tabBtns() { return Array.prototype.slice.call(tabbarEl.querySelectorAll(".tab-btn")); }
   function placePillAt(left, width, animate) {
-    tabPillEl.classList.toggle("no-anim", !animate);
+    if (!animate) tabPillEl.classList.add("no-anim");
     tabPillEl.style.width = width + "px";
-    tabPillEl.style.transform = "translateX(" + left + "px)";
-    if (!animate) { void tabPillEl.offsetWidth; tabPillEl.classList.remove("no-anim"); }
+    tabPillEl.style.transform = "translate3d(" + left + "px,0,0)"; // GPU layer, no layout per frame
+    if (!animate) requestAnimationFrame(function () { requestAnimationFrame(function () { tabPillEl.classList.remove("no-anim"); }); });
   }
   function placeTabPill(view, animate) {
     var b = tabbarEl.querySelector('.tab-btn[data-view="' + view + '"]');
@@ -2117,16 +2125,21 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       tabScrub.moved = true; tabbarEl.classList.add("scrubbing");
       try { tabbarEl.setPointerCapture(e.pointerId); } catch (err) {} // keep following the finger past the bar's edge
     }
-    var barR = tabbarEl.getBoundingClientRect(), b = tabAtX(e.clientX);
-    var w = b.offsetWidth, padL = tabBtns()[0].offsetLeft, maxL = tabbarEl.clientWidth - padL - w;
-    var left = Math.max(padL, Math.min(maxL, e.clientX - barR.left - w / 2));
-    placePillAt(left, w, false); // pill follows the finger
-    if (b !== tabScrub.target) { tabScrub.target = b; haptic(5); }
-    tabBtns().forEach(function (x) { x.classList.toggle("hover", x === b); });
+    tabScrub.x = e.clientX;
+    if (!tabScrub.raf) tabScrub.raf = requestAnimationFrame(scrubFrame); // at most one update per screen frame
   });
+  function scrubFrame() {
+    var sc = tabScrub; if (!sc) return; sc.raf = null;
+    var barR = tabbarEl.getBoundingClientRect(), b = tabAtX(sc.x);
+    var w = b.offsetWidth, padL = tabBtns()[0].offsetLeft, maxL = tabbarEl.clientWidth - padL - w;
+    var left = Math.max(padL, Math.min(maxL, sc.x - barR.left - w / 2));
+    placePillAt(left, w, true); // pill follows the finger (smoothed by a very short CSS glide)
+    if (b !== sc.target) { sc.target = b; haptic(5); tabBtns().forEach(function (x) { x.classList.toggle("hover", x === b); }); }
+    else if (!b.classList.contains("hover")) b.classList.add("hover");
+  }
   function endTabScrub(e, cancel) {
     if (!tabScrub || (e && e.pointerId !== tabScrub.id)) return;
-    var sc = tabScrub; tabScrub = null;
+    var sc = tabScrub; tabScrub = null; if (sc.raf) cancelAnimationFrame(sc.raf);
     tabbarEl.classList.remove("scrubbing");
     tabBtns().forEach(function (x) { x.classList.remove("hover"); });
     suppressTabClick = true; setTimeout(function () { suppressTabClick = false; }, 450);
@@ -2137,6 +2150,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (tv !== currentView()) goto(tv); else scrollViewToTop(tv);
       return;
     }
+    if (e && e.type === "pointerup") sc.target = tabAtX(e.clientX); // the very last finger position counts, even between frames
     var v = sc.target.getAttribute("data-view");
     if (cancel || v === currentView()) { placeTabPill(currentView(), true); return; }
     placeTabPill(v, true);
@@ -3251,6 +3265,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var ml = scheduleMonthCursor.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
     return ml.charAt(0).toUpperCase() + ml.slice(1);
   }
+  // same as the "Heute" button: keep day/week/month, slide in from the right direction
+  function jumpSchedToToday() {
+    var t = startOfDay(new Date());
+    var dir = t < (scheduleMode === "month" ? scheduleMonthCursor : schedDate) ? -1 : 1;
+    setSchedDate(t); haptic(8); renderSchedule(dir);
+  }
   function schedIsAtToday() {
     var t = startOfDay(new Date());
     if (scheduleMode === "day") return dateStrOf(schedDate) === dateStrOf(t);
@@ -3305,11 +3325,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   document.getElementById("scheduleBody").addEventListener("click", function (e) {
     var step = e.target.closest("[data-sched-step]");
     if (step) { schedStep(+step.getAttribute("data-sched-step")); return; }
-    if (e.target.closest("[data-sched-today]")) {
-      var t = startOfDay(new Date());
-      var dir = t < (scheduleMode === "month" ? scheduleMonthCursor : schedDate) ? -1 : 1;
-      setSchedDate(t); haptic(8); renderSchedule(dir); return;
-    }
+    if (e.target.closest("[data-sched-today]")) { jumpSchedToToday(); return; }
     var wd = e.target.closest(".week-day[data-date]");
     if (wd) { setSchedDate(parseDateStr(wd.getAttribute("data-date"))); renderSchedule(); return; }
     var wh = e.target.closest(".week-col-header[data-date]");
@@ -5208,18 +5224,21 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     target = Math.max(0, Math.min(target, view.scrollHeight - view.clientHeight));
     var dist = Math.abs(target - view.scrollTop);
     if (dist > 4) { try { view.scrollTo({ top: target, behavior: "smooth" }); } catch (e) { view.scrollTop = target; } }
-    // light up only once the list has really stopped moving (no scroll event for 90 ms)
+    // light up only once the list has really stopped: checked every frame — it has reached its
+    // target, or it has not moved for several frames in a row (robust even when the phone is busy)
     function glow() {
       row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
       setTimeout(function () { row.classList.remove("flash"); }, 1100);
     }
     if (dist <= 4) { glow(); return; }
-    var quietT = null, doneT = null, fired = false;
-    function fire() { if (fired) return; fired = true; view.removeEventListener("scroll", onScroll); clearTimeout(quietT); clearTimeout(doneT); glow(); }
-    function onScroll() { clearTimeout(quietT); quietT = setTimeout(fire, 90); }
-    view.addEventListener("scroll", onScroll, { passive: true });
-    quietT = setTimeout(fire, 200);   // in case no scroll event comes at all
-    doneT = setTimeout(fire, 1200);   // safety net
+    var last = view.scrollTop, still = 0, t0 = Date.now();
+    (function watch() {
+      var y = view.scrollTop;
+      still = Math.abs(y - last) < 0.5 ? still + 1 : 0; last = y;
+      var arrived = Math.abs(y - target) < 1.5 || (target >= view.scrollHeight - view.clientHeight - 1 && y >= view.scrollHeight - view.clientHeight - 1.5);
+      if ((arrived && still >= 2) || still >= 12 || Date.now() - t0 > 1500) { glow(); return; }
+      requestAnimationFrame(watch);
+    })();
   }
   document.getElementById("view-home").addEventListener("click", function (e) {
     var mb = e.target.closest("[data-home-more]");
