@@ -1258,6 +1258,19 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   var currentUser = null;
   var syncTimer = null;
 
+  // ---- Aktivitäts-Protokoll → public.user_activity_log (insert-only per RLS) ----
+  // Fire-and-forget: never awaited by the UI, all errors swallowed, so being offline,
+  // a missing table or missing rights can never block or break the app.
+  function logActivity(action, detail) {
+    if (!sb || !currentUser || !currentUser.id || !action) return null;
+    try {
+      var d = detail == null ? null : String(detail).replace(/\s+/g, " ").trim().slice(0, 300);
+      var p = sb.from("user_activity_log").insert({ user_id: currentUser.id, user_email: currentUser.email || null, action: String(action).slice(0, 60), detail: d || null });
+      return Promise.resolve(p).then(function () {}, function () {});
+    } catch (e) { return null; }
+  }
+  function shortText(t) { t = String(t || "").trim(); return t.length > 80 ? t.slice(0, 79) + "…" : t; }
+
   // Offline queue: saveState() always marks the local copy "pending". A push
   // only succeeds in clearing that flag, so a change made while offline (or
   // before signing in, or while the sandbox blocks the request) simply stays
@@ -1271,7 +1284,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function attemptPush() {
     if (!sb || !currentUser || !syncMeta.pending) return;
     var ts = syncMeta.updatedAt;
-    sb.from("user_state").upsert({ user_id: currentUser.id, payload: state, updated_at: new Date(ts).toISOString() }, { onConflict: "user_id" })
+    var payload = Object.assign({}, state, { email: currentUser.email || null }); // e-mail only for the admin overview; ignored when merging
+    sb.from("user_state").upsert({ user_id: currentUser.id, payload: payload, updated_at: new Date(ts).toISOString() }, { onConflict: "user_id" })
       .then(function (res) {
         if (res && res.error) return; // keep pending, retry later
         syncMeta.pending = false;
@@ -1340,15 +1354,17 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (!sb || !currentUser) return;
     sb.from("user_state").select("payload, updated_at").eq("user_id", currentUser.id).maybeSingle()
       .then(function (res) {
-        var data = res && res.data;
+        if (!res || res.error) return; // couldn't read the server (offline, rights, table missing): never mistake that for "no data yet" — that push would overwrite the server copy
+        var data = res.data;
         if (!data || !data.payload) {
           // no server row yet for this account — this device's copy becomes the seed
           syncMeta.pending = true; saveSyncMeta();
           attemptPush();
           return;
         }
-        var remoteJson = JSON.stringify(data.payload);
-        var merged = mergeState(state, data.payload);
+        var remotePayload = Object.assign({}, data.payload); delete remotePayload.email;
+        var remoteJson = JSON.stringify(remotePayload);
+        var merged = mergeState(state, remotePayload);
         state = merged;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         applySettings();
@@ -1537,16 +1553,37 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (event === "PASSWORD_RECOVERY" && session && session.user) {
         currentUser = userFromSession(session);
         renderAccountStatus(); hideAuthGate();
+        logActivity("auth_password_reset", "Link aus der E-Mail geöffnet");
         openPasswordRecoverySheet();
         return;
       }
       if (session && session.user) {
         currentUser = userFromSession(session);
+        if (event === "SIGNED_IN") noteSignIn(session.user); // not on TOKEN_REFRESHED / INITIAL_SESSION
         renderAccountStatus(); hideAuthGate(); pullFromSupabase();
       } else {
         currentUser = null; renderAccountStatus();
       }
     });
+    // auth_login only for a real sign-in started on this device (password / Google), never for a
+    // token refresh or a tab that re-validates its session; auth_signup once for a brand-new account
+    var LOGIN_FLAG = "unido_login_pending";
+    function markLoginIntent(method) { try { sessionStorage.setItem(LOGIN_FLAG, method); localStorage.setItem(LOGIN_FLAG, method + "|" + Date.now()); } catch (e) {} }
+    function noteSignIn(user) {
+      var method = null;
+      try {
+        method = sessionStorage.getItem(LOGIN_FLAG);
+        if (!method) { var l = (localStorage.getItem(LOGIN_FLAG) || "").split("|"); if (l[0] && Date.now() - (+l[1] || 0) < 15 * 60000) method = l[0]; } // OAuth redirect / e-mail link opened in a new tab
+        sessionStorage.removeItem(LOGIN_FLAG); localStorage.removeItem(LOGIN_FLAG);
+      } catch (e) {}
+      var created = user.created_at ? Date.parse(user.created_at) : 0, key = "unido_signup_logged_" + user.id, seen = false;
+      try { seen = !!localStorage.getItem(key); } catch (e) {}
+      if (created && Date.now() - created < 48 * 3600000 && !seen) {
+        try { localStorage.setItem(key, "1"); } catch (e) {}
+        logActivity("auth_signup", "Neues Konto" + (method ? " (" + method + ")" : ""));
+      } else { try { localStorage.setItem(key, "1"); } catch (e) {} }
+      if (method) logActivity("auth_login", method === "google" ? "Google" : "E-Mail & Passwort");
+    }
     function submitAuth() {
       if (document.getElementById("authLoginBtn").disabled) return; // no double submits
       var email = document.getElementById("authEmail").value.trim();
@@ -1554,6 +1591,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (!email || !password) { setAuthMsg("Bitte E-Mail und Passwort eingeben.", "error"); return; }
       if (authMode === "login") {
         setAuthMsg("Melde an …"); setAuthBusy(true);
+        markLoginIntent("passwort");
         sb.auth.signInWithPassword({ email: email, password: password }).then(function (res) {
           setAuthBusy(false);
           if (res && res.error) setAuthMsg(friendlyAuthError(res.error), "error");
@@ -1570,6 +1608,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         document.getElementById("authPassword2").focus(); return;
       }
       setAuthMsg("Erstelle Konto …"); setAuthBusy(true);
+      markLoginIntent("passwort");
       sb.auth.signUp({ email: email, password: password, options: { emailRedirectTo: window.location.origin + window.location.pathname } }).then(function (res) {
         setAuthBusy(false);
         if (res && res.error) { setAuthMsg(friendlyAuthError(res.error), "error"); return; }
@@ -1619,6 +1658,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     // primarily for the real hosted deployment.
     function startOAuth(provider) {
       setAuthMsg("Weiterleitung zu Google …");
+      markLoginIntent("google");
       sb.auth.signInWithOAuth({
         provider: provider,
         options: { redirectTo: window.location.origin + window.location.pathname }
@@ -1682,13 +1722,19 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       sb.auth.updateUser({ password: pw }).then(function (res) {
         if (res && res.error) { msg.textContent = "Fehler: " + res.error.message; return; }
         msg.textContent = "Passwort aktualisiert.";
+        logActivity("auth_password_updated", null);
         setTimeout(function () { closeSheet2(); pullFromSupabase(); }, 600);
       }, function (e) { msg.textContent = "Nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
     });
   }
   // Tapping the profile icon opens Settings directly; signing out lives there.
   function signOutNow() {
-    if (sb) sb.auth.signOut().then(function () {}, function () {});
+    // log first (needs the session), then sign out — at most ~1.2 s wait, never blocking on errors
+    if (sb) {
+      var lp = logActivity("auth_logout", null), done = false;
+      var out = function () { if (done) return; done = true; sb.auth.signOut().then(function () {}, function () {}); };
+      if (lp) { lp.then(out, out); setTimeout(out, 1200); } else out();
+    }
     currentUser = null; renderAccountStatus(); closeSheet();
     // clear the on-screen data too, so a shared device doesn't keep
     // showing the previous account's courses/tasks behind the gate
@@ -1843,6 +1889,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
           msgEl = document.getElementById("settingsDataMsg");
         }
         if (msgEl) msgEl.textContent = "Backup eingespielt.";
+        logActivity("backup_import", state.courses.length + " Module, " + state.schedule.length + " Termine, " + state.tasks.length + " Aufgaben, " + state.exams.length + " Prüfungen");
       } catch (e) {
         if (msgEl) msgEl.textContent = "Diese Datei konnte nicht gelesen werden.";
       }
@@ -1912,7 +1959,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.58<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.59<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -1959,11 +2006,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     document.getElementById("importBackupInputLabel").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("importBackupInput").click(); } });
     document.getElementById("exportBackupBtn").addEventListener("click", function () {
       var msg = document.getElementById("settingsDataMsg");
-      msg.textContent = downloadBackup() ? "Backup wird heruntergeladen …" : "Export hier nicht möglich — funktioniert, sobald die Seite extern gehostet ist.";
+      var okB = downloadBackup();
+      msg.textContent = okB ? "Backup wird heruntergeladen …" : "Export hier nicht möglich — funktioniert, sobald die Seite extern gehostet ist.";
+      if (okB) logActivity("backup_export", state.courses.length + " Module, " + state.schedule.length + " Termine, " + state.tasks.length + " Aufgaben, " + state.exams.length + " Prüfungen");
     });
     document.getElementById("exportIcsBtn").addEventListener("click", function () {
       var msg = document.getElementById("settingsDataMsg");
-      msg.textContent = downloadIcs() ? "Kalender wird heruntergeladen …" : "Export hier nicht möglich — funktioniert, sobald die Seite extern gehostet ist.";
+      var okI = downloadIcs();
+      msg.textContent = okI ? "Kalender wird heruntergeladen …" : "Export hier nicht möglich — funktioniert, sobald die Seite extern gehostet ist.";
+      if (okI) logActivity("ics_export", state.schedule.length + " Termine");
     });
     document.getElementById("importBackupInput").addEventListener("change", function (e) {
       var file = e.target.files && e.target.files[0];
@@ -1981,7 +2032,14 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       );
       document.getElementById("cancelReset").addEventListener("click", closeSheet);
       document.getElementById("confirmReset").addEventListener("click", function () {
-        state = buildEmptyState();
+        logActivity("reset_all", state.courses.length + " Module, " + state.schedule.length + " Termine, " + state.tasks.length + " Aufgaben, " + state.exams.length + " Prüfungen gelöscht");
+        // keep a tombstone for every deleted item, so another device can't bring them back on its next sync
+        var now = Date.now(), tomb = { courses: {}, schedule: {}, tasks: {}, exams: {} };
+        ["courses", "schedule", "tasks", "exams"].forEach(function (k) {
+          Object.keys((state._deleted || {})[k] || {}).forEach(function (id) { tomb[k][id] = state._deleted[k][id]; });
+          (state[k] || []).forEach(function (x) { if (x && x.id) tomb[k][x.id] = now; });
+        });
+        state = buildEmptyState(); state._deleted = tomb;
         saveState(); closeSheet(); renderRoute();
       });
     });
@@ -2018,6 +2076,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
   function courseById(id) { return state.courses.filter(function (c) { return c.id === id; })[0]; }
   function removeCourseEverywhere(id) {
+    var rc = courseById(id);
+    if (rc) { var nRc = state.schedule.filter(function (s) { return s.courseId === id; }).length; logActivity("course_delete", rc.name + " (" + nRc + (nRc === 1 ? " Termin" : " Termine") + " mit entfernt)"); }
     state.courses = state.courses.filter(function (c) { return c.id !== id; });
     markDeleted("courses", id);
     state.schedule.filter(function (s) { return s.courseId === id; }).forEach(function (s) { markDeleted("schedule", s.id); });
@@ -2664,6 +2724,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     btn.addEventListener("click", function () {
       var p = picks(), n = p.sched.length + p.tasks.length + p.exams.length; if (!n) return;
       if (!armed) { armed = true; haptic(12); btn.textContent = "Wirklich " + n + " Einträge entfernen?"; btn.classList.add("sheet-primary"); btn.classList.remove("sheet-secondary"); return; }
+      logActivity("schedule_delete", "Aufräumen vor " + (document.getElementById("clDate").value || today) + ": " + p.sched.length + " Termine, " + p.tasks.length + " Aufgaben, " + p.exams.length + " Prüfungen");
       [["schedule", p.sched], ["tasks", p.tasks], ["exams", p.exams]].forEach(function (x) {
         var ids = {}; x[1].forEach(function (it) { ids[it.id] = 1; markDeleted(x[0], it.id); });
         state[x[0]] = state[x[0]].filter(function (it) { return !ids[it.id]; });
@@ -2675,6 +2736,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var k = b.getAttribute("data-undo-src");
       if (b.getAttribute("data-armed") !== "1") { b.setAttribute("data-armed", "1"); b.textContent = "Sicher?"; b.style.color = "var(--red)"; haptic(12); return; }
       var gone = state.schedule.filter(function (x) { return x.src === k; });
+      logActivity("schedule_delete", gone.length + " importierte Termine (" + k + ") gelöscht");
       gone.forEach(function (x) { markDeleted("schedule", x.id); });
       state.schedule = state.schedule.filter(function (x) { return x.src !== k; });
       saveState(); renderRoute(); haptic(14); openCleanupSheet(); showToast(gone.length + " importierte Termine gelöscht");
@@ -2900,7 +2962,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (colorPickerInvalid(id + "-newColor")) return;
       var existing = state.courses.filter(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })[0];
       var c = existing || touch({ id: uid(), name: name, color: pickedColor(id + "-newColor") });
-      if (!existing) { state.courses.push(c); saveState(); renderRoute(); }
+      if (!existing) { state.courses.push(c); saveState(); renderRoute(); logActivity("course_add", c.name); }
       haptic(10);
       closeForm();
       setValue(c.id); // the new module is selected right away
@@ -3594,10 +3656,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       item.room = pickedRoom("editLecRoom");
       item.notes = document.getElementById("editLecNotes").value;
       touch(item);
+      logActivity("schedule_edit", ((courseById(item.courseId) || {}).name || "Modul") + ", " + (item.date || "wöchentlich") + " " + item.start + "–" + item.end);
       finish();
     });
     document.getElementById("deleteLecBtn").textContent = (LECTURE_TITLES[entryType(item)] || "Vorlesung") + " löschen";
     document.getElementById("deleteLecBtn").addEventListener("click", function () {
+      logActivity("schedule_delete", ((courseById(item.courseId) || {}).name || "Modul") + ", " + (item.date || "wöchentlich") + " " + item.start + "–" + item.end);
       state.schedule = state.schedule.filter(function (s) { return s.id !== id; });
       markDeleted("schedule", id);
       finish();
@@ -3694,6 +3758,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (colorPickerInvalid("newCourseColor")) return;
       state.courses.push(touch({ id: uid(), name: name, color: pickedColor("newCourseColor") }));
       saveState(); openCourseSheet(); renderRoute();
+      logActivity("course_add", name);
     });
   }
   // rename + recolour a module; everything that shows it reads the course at render time,
@@ -3728,7 +3793,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (state.courses.some(function (x) { return x.id !== id && x.name.toLowerCase() === name.toLowerCase(); })) { msg.textContent = "Ein anderes Modul heißt schon so."; return; }
       if (colorPickerInvalid("editCourseColor")) return;
       var cur = courseById(id); if (!cur) { openCourseSheet(); return; }
+      var before = cur.name + " (" + cur.color + ")";
       cur.name = name; cur.color = pickedColor("editCourseColor");
+      if (before !== cur.name + " (" + cur.color + ")") logActivity("course_edit", before + " → " + cur.name + " (" + cur.color + ")");
       touch(cur); haptic(10);
       saveState(); renderRoute();
       openCourseSheet();
@@ -3815,6 +3882,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         return;
       }
       state.schedule.push(touch({ id: uid(), courseId: chosenCourseId, type: chosenType, date: lecDate, day: day, start: start, end: end, room: pickedRoom("lecRoom"), notes: "" }));
+      logActivity("schedule_add", ((courseById(chosenCourseId) || {}).name || "Modul") + ", " + lecDate + " " + start + "–" + end);
       setSchedDate(parseDateStr(lecDate)); // keep the Plan on the week the lecture was created for
       saveState(); closeSheet(); renderRoute();
     });
@@ -3861,6 +3929,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       state.schedule.push(touch({ id: uid(), courseId: course.id, date: dDate, day: dayIdx, start: start, end: end, room: room, notes: "", src: "text" }));
       added++;
     });
+    var nFailed = Array.isArray(failed) ? failed.length : (+failed || 0);
+    if (added) logActivity("schedule_import_text", added + (added === 1 ? " Termin" : " Termine") + (nFailed ? ", " + nFailed + (nFailed === 1 ? " Zeile" : " Zeilen") + " nicht erkannt" : ""));
     return { added: added, failed: failed };
   }
 
@@ -3934,6 +4004,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         added++;
       });
     });
+    if (added) logActivity("schedule_import_ics", added + (added === 1 ? " Termin" : " Termine"));
     return { added: added, failed: failed };
   }
 
@@ -4360,6 +4431,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (added.length) { setSchedDate(parseDateStr(cur.list[0].date)); scheduleMode = "week"; }
       closeSheet();
       if (currentView() !== "schedule") goto("schedule"); else renderRoute();
+      logActivity("schedule_import_pdf", added.length + " Termine" + (removed.length ? ", " + removed.length + " alte ersetzt" : "") + (skipped ? ", " + skipped + " schon vorhanden" : ""));
       showUndoToast(added.length + (added.length === 1 ? " Termin" : " Termine") + " übernommen" + (removed.length ? ", " + removed.length + " alte ersetzt" : "") + (skipped ? " (" + skipped + " waren schon da)" : "") + ".", function () {
         state.schedule = state.schedule.filter(function (x) {
           if (added.indexOf(x.id) !== -1) { markDeleted("schedule", x.id); return false; }
@@ -4377,6 +4449,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   // TERMINE VERWALTEN – Wochen entfernen, einzeln oder mehrere löschen
   // ======================================================================
   function deleteScheduleItems(items, label) {
+    if (items && items.length) logActivity("schedule_delete", items.length + (items.length === 1 ? " Termin" : " Termine") + " (Terminverwaltung)");
     if (!items.length) return;
     var ids = items.map(function (x) { return x.id; });
     state.schedule = state.schedule.filter(function (x) { return ids.indexOf(x.id) === -1; });
@@ -4748,10 +4821,14 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
   // ---------- shared complete/delete mutators (used by tap, swipe and the Undo toast) ----------
   function toggleTaskDone(id) {
+    var tt = state.tasks.filter(function (t) { return t.id === id; })[0];
+    if (tt) logActivity("task_toggle", (tt.done ? "wieder offen: " : "erledigt: ") + shortText(tt.text));
     state.tasks = state.tasks.map(function (t) { return t.id === id ? Object.assign({}, t, { done: !t.done, updatedAt: Date.now() }) : t; });
     saveState(); renderRoute();
   }
   function toggleExamDone(id) {
+    var ee = state.exams.filter(function (x) { return x.id === id; })[0];
+    if (ee) logActivity("exam_toggle", (ee.done ? "wieder offen: " : "erledigt: ") + shortText(ee.title));
     state.exams = state.exams.map(function (ex) { return ex.id === id ? Object.assign({}, ex, { done: !ex.done, updatedAt: Date.now() }) : ex; });
     saveState(); renderRoute();
   }
@@ -4787,6 +4864,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       markDeleted("exams", id);
     }
     haptic(14);
+    logActivity(kind === "task" ? "task_delete" : "exam_delete", shortText(kind === "task" ? item.text : item.title));
     saveState(); renderRoute();
     showUndoToast(kind === "task" ? "Aufgabe gelöscht." : "Eintrag gelöscht.", function () {
       touch(item);
@@ -4958,6 +5036,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         priority: priority, done: false, createdAt: Date.now(),
         reminder: readReminderFromField("taskReminder", dueVal), reminderFired: false
       }));
+      logActivity("task_add", shortText(text) + (dueVal ? " · fällig " + dueVal : ""));
       saveState(); closeSheet(); renderRoute();
     });
   }
@@ -5003,6 +5082,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       t.reminder = readReminderFromField("editTaskReminder", t.due);
       t.reminderFired = false;
       touch(t);
+      logActivity("task_edit", shortText(t.text));
       saveState(); closeSheet(); renderRoute();
     });
     document.getElementById("deleteEditTaskBtn").addEventListener("click", function () {
@@ -5126,6 +5206,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         id: uid(), title: title, type: type, date: date, courseId: pickedModule("examCourse"), done: false,
         reminder: readReminderFromField("examReminder", date), reminderFired: false
       }));
+      logActivity("exam_add", shortText(title) + " · " + (type === "exam" ? "Prüfung" : "Abgabe") + " · " + date);
       saveState(); closeSheet(); renderRoute();
     });
   }
@@ -5176,6 +5257,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       ex.reminder = readReminderFromField("editExamReminder", date);
       ex.reminderFired = false;
       touch(ex);
+      logActivity("exam_edit", shortText(ex.title));
       saveState(); closeSheet(); renderRoute();
     });
     document.getElementById("deleteEditExamBtn").addEventListener("click", function () {
@@ -5301,6 +5383,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function gameHi() { try { return +(localStorage.getItem(GAME_HI_KEY) || 0); } catch (e) { return 0; } }
   function openGame() {
     haptic([12, 40, 12]);
+    logActivity("easter_egg_game", "Mini-Game geöffnet");
     var ov = document.getElementById("gameOverlay");
     ov.hidden = false;
     if (!game) initGame();
