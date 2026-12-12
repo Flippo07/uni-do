@@ -490,6 +490,7 @@ button.week-col-header:active { background: var(--fill); }
 .cl-count { font-size: 0.84rem; color: var(--fg-dim); margin: 0.6rem 0.2rem 0.2rem; }
 /* ---------- Einstellungen: grouped rows, switches, sub-pages ---------- */
 .set-group { background: var(--card-2); border: 1px solid var(--separator); border-radius: 14px; overflow: hidden; margin-bottom: 0.4rem; }
+.set-group-solo { margin-top: 1.4rem; }
 .set-row { display: flex; align-items: center; gap: 0.75rem; min-height: 50px; padding: 0.55rem 0.85rem; border-top: 1px solid var(--separator); }
 .set-row:first-child { border-top: none; }
 .set-row.stack { flex-direction: column; align-items: stretch; gap: 0.5rem; }
@@ -1924,14 +1925,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<button class="sheet-secondary" id="enableNotifBtn">Benachrichtigungen aktivieren</button>' +
       '<button class="sheet-secondary" id="testNotifBtn" style="margin-top:0.5rem;">Test-Benachrichtigung senden</button>' +
 
-      '<div class="settings-section-title">Anpassen</div>' +
-      '<div class="set-group">' +
-        setNavRow("openSetPlanBtn", "calendar", "accent", "Stundenplan", PLAN_VIEW_LABEL[S("planView")] || "Tag") +
-        setNavRow("openRoomsBtn", "room", "teal", "Räume", knownRooms().length + (knownRooms().length === 1 ? " Raum" : " Räume")) +
-        setNavRow("openSetColorsBtn", "palette", "pink", "Module & Farben", state.courses.length + (state.courses.length === 1 ? " Modul" : " Module")) +
-        setNavRow("openSetHomeBtn", "home", "orange", "Heute", "") +
-        setNavRow("openSetTasksBtn", "check", "green", "Aufgaben & Prüfungen", "") +
-        setNavRow("openSetDisplayBtn", "sliders", "indigo", "Darstellung & Bedienung", "") +
+      '<div class="set-group set-group-solo">' +
+        setNavRow("openAnpassenBtn", "sliders", "gray", "Anpassen", "") +
       "</div>" +
 
       '<div class="settings-section-title">Backup</div>' +
@@ -1948,7 +1943,6 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="settings-section-title">Verwaltung</div>' +
       '<div class="set-group">' +
         dataRow("button", "openCleanupBtn", "broom", "orange", "Aufräumen", "") +
-        dataRow("button", "openResetBtn", "reset", "gray", "Einstellungen zurücksetzen", "") +
       "</div>" +
       '<div id="settingsDataMsg" style="margin:0.3rem 0.2rem 0; font-size:0.8rem; color:var(--fg-dim);"></div>' +
       '<div class="set-group" style="margin-top:0.9rem;">' +
@@ -1959,7 +1953,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.59<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.60<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -1972,9 +1966,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       });
     }
     document.getElementById("aboutCredit").addEventListener("click", secretTapper(function () { closeSheet(); openGame(); }));
-    [["openRoomsBtn", function () { openRoomsSheet(); }], ["openSetPlanBtn", openSetPlanSheet], ["openSetColorsBtn", openSetColorsSheet],
-     ["openSetHomeBtn", openSetHomeSheet], ["openSetTasksBtn", openSetTasksSheet], ["openSetDisplayBtn", openSetDisplaySheet],
-     ["openCleanupBtn", openCleanupSheet], ["openResetBtn", openResetSheet]].forEach(function (x) {
+    [["openAnpassenBtn", openAnpassenSheet], ["openCleanupBtn", openCleanupSheet]].forEach(function (x) {
       document.getElementById(x[0]).addEventListener("click", function () { haptic(6); x[1](); });
     });
 
@@ -2474,8 +2466,30 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (onChange) onChange(key, v);
     });
   }
-  function settingsSubPage(title, html, onChange) {
+  // ---- Einstellungen → Anpassen: all customisation pages bundled behind one row ----
+  function openAnpassenSheet() {
     sheetBack("Einstellungen", openSettingsSheet);
+    var nR = knownRooms().length;
+    openSheet('<div class="sheet-title">Anpassen</div>' +
+      '<div class="set-group">' +
+        setNavRow("openSetPlanBtn", "calendar", "accent", "Stundenplan", PLAN_VIEW_LABEL[S("planView")] || "Tag") +
+        setNavRow("openRoomsBtn", "room", "teal", "Räume", nR + (nR === 1 ? " Raum" : " Räume")) +
+        setNavRow("openSetColorsBtn", "palette", "pink", "Module & Farben", state.courses.length + (state.courses.length === 1 ? " Modul" : " Module")) +
+        setNavRow("openSetHomeBtn", "home", "orange", "Heute", "") +
+        setNavRow("openSetTasksBtn", "check", "green", "Aufgaben & Prüfungen", "") +
+        setNavRow("openSetDisplayBtn", "sliders", "indigo", "Darstellung & Bedienung", "") +
+      "</div>" +
+      '<div class="set-group" style="margin-top:0.9rem;">' +
+        setNavRow("openResetBtn", "reset", "gray", "Einstellungen zurücksetzen", "") +
+      "</div>");
+    [["openRoomsBtn", function () { openRoomsSheet(); }], ["openSetPlanBtn", openSetPlanSheet], ["openSetColorsBtn", openSetColorsSheet],
+     ["openSetHomeBtn", openSetHomeSheet], ["openSetTasksBtn", openSetTasksSheet], ["openSetDisplayBtn", openSetDisplaySheet],
+     ["openResetBtn", openResetSheet]].forEach(function (x) {
+      document.getElementById(x[0]).addEventListener("click", function () { haptic(6); x[1](); });
+    });
+  }
+  function settingsSubPage(title, html, onChange) {
+    sheetBack("Anpassen", openAnpassenSheet);
     openSheet('<div class="sheet-title">' + title + "</div>" + html);
     wireSetControls(sheetContentEl, function (k, v) { renderRoute(); if (onChange) onChange(k, v); });
   }
@@ -2537,7 +2551,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
   // ---- Einstellungen zurücksetzen: keeps all entries, tasks, exams, modules and rooms ----
   function openResetSheet() {
-    sheetBack("Einstellungen", openSettingsSheet);
+    sheetBack("Anpassen", openAnpassenSheet);
     openSheet('<div class="sheet-title">Einstellungen zurücksetzen</div>' +
       '<div class="ro-hint">Alle Einstellungen gehen auf den Standard zurück: Plan-Ansicht, Zeiten, Standards, Heute, Sortierung, Akzentfarbe, Farbpalette und die Optionen dieses Geräts. <strong>Termine, Aufgaben, Prüfungen, Module und Räume bleiben erhalten.</strong></div>' +
       '<div class="set-group">' +
@@ -2551,7 +2565,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (!armed) { armed = true; haptic(10); this.textContent = "Wirklich zurücksetzen?"; this.classList.add("sheet-danger"); return; }
       resetSettings(document.getElementById("resetCourseColors").checked, document.getElementById("resetRoomOrder").checked);
       haptic(14);
-      openSettingsSheet();
+      openAnpassenSheet();
       showToast("Einstellungen zurückgesetzt");
     });
   }
@@ -2630,7 +2644,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
   // ---- Einstellungen → Module & Farben ----
   function openSetColorsSheet() {
-    sheetBack("Einstellungen", openSettingsSheet);
+    sheetBack("Anpassen", openAnpassenSheet);
     var vis = visiblePalette();
     openSheet('<div class="sheet-title">Module &amp; Farben</div>' +
       '<div class="set-group">' + setNavRow("setOpenCourses", "palette", "pink", "Module &amp; Kurse bearbeiten", state.courses.length + (state.courses.length === 1 ? " Modul" : " Module")) + "</div>" +
@@ -2749,7 +2763,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     saveState();
   }
   function openRoomsSheet() {
-    sheetBack("Einstellungen", openSettingsSheet);
+    sheetBack("Anpassen", openAnpassenSheet);
     var rooms = knownRooms();
     function rowsHtml() {
       return rooms.map(function (r, i) {
