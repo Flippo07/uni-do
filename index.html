@@ -942,6 +942,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   .tab-btn { min-width: 3.3rem; padding: 0.4rem 0.6rem; }
 }
 
+
+/* iOS home-screen app: the page sits under the status bar, but iOS reports the screen
+   as shorter by about the status bar height. --ios-gap (measured in JS, else 0) pulls
+   everything pinned to the bottom edge back down to the real screen edge. */
+:root { --ios-gap: 0px; }
+#app, .game-overlay, .sheet-backdrop, .auth-gate, .auth-gate-bg, .plan-fade, .sheet, .tabbar-wrap { bottom: calc(0px - var(--ios-gap)); }
+.undo-toast { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px) - var(--ios-gap)); }
+.fab { bottom: calc(var(--tabbar-gap) + 4.15rem - var(--ios-gap)); }
+#safeTopProbe { position: fixed; top: 0; left: 0; width: 0; height: 0; padding-top: env(safe-area-inset-top, 0px); visibility: hidden; pointer-events: none; }
 </style>
 
 <div id="app">
@@ -2016,7 +2025,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.65<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.66<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -6132,6 +6141,30 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     });
   }
 
+
+
+  // ---- iOS home-screen app: fill the strip iOS leaves empty at the bottom (see --ios-gap) ----
+  (function () {
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
+    var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+    if (!ios || !standalone) return;
+    var probe = document.createElement("div"); probe.id = "safeTopProbe"; document.body.appendChild(probe);
+    var last = -1;
+    function fix() {
+      var top = parseFloat(getComputedStyle(probe).paddingTop) || 0; // > 0: the page really sits under the status bar
+      var portrait = window.innerHeight >= window.innerWidth;
+      var full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+      var gap = Math.round(full - window.innerHeight);
+      if (top <= 0 || gap < 0) gap = 0;
+      if (gap > 80) return; // keyboard open or similar: keep the last value
+      if (gap !== last) { last = gap; document.documentElement.style.setProperty("--ios-gap", gap + "px"); }
+    }
+    fix();
+    window.addEventListener("resize", fix);
+    window.addEventListener("orientationchange", function () { setTimeout(fix, 300); });
+    window.addEventListener("pageshow", fix);
+    setTimeout(fix, 400); setTimeout(fix, 1200);
+  })();
 
   checkShareHash();
   renderRoute();
