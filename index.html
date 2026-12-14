@@ -546,6 +546,24 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .ro-handle span { display: block; width: 18px; height: 2px; border-radius: 1px; background: var(--fg-faint); }
 .ro-handle:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .dur-pick { display: flex; gap: 0.5rem; margin: -0.35rem 0 1rem; }
+/* ---- Datenschutz + mail hints ---- */
+.mail-hint { background: color-mix(in srgb, var(--orange) 14%, transparent); color: var(--fg); border-radius: 12px; padding: 0.65rem 0.8rem; font-size: 0.82rem; line-height: 1.45; margin: 0 0 0.9rem; }
+.auth-privacy-link { display: block; margin: 1rem auto 0; background: none; border: 0; color: var(--fg-dim); font: inherit; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.privacy { font-size: 0.9rem; line-height: 1.55; }
+.privacy .pv-intro { color: var(--fg-dim); margin: -0.2rem 0 0.9rem; }
+.privacy section { background: var(--card-2); border-radius: 14px; padding: 0.85rem 0.95rem; margin-bottom: 0.7rem; }
+.privacy h3 { font-size: 0.95rem; margin: 0 0 0.35rem; font-weight: 650; }
+.privacy p { margin: 0 0 0.4rem; }
+.privacy p:last-child, .privacy ul:last-child { margin-bottom: 0; }
+.privacy ul { margin: 0.2rem 0 0.4rem; padding-left: 1.15rem; }
+.privacy li { margin: 0.15rem 0; }
+.privacy .pv-yes, .privacy .pv-no { font-weight: 650; }
+.privacy .pv-yes { color: var(--green); }
+.privacy .pv-no { color: var(--red); }
+.privacy .pv-honest { border-left: 3px solid var(--orange); }
+.set-row .set-val.email-val { max-width: 11.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.privacy .pv-foot { color: var(--fg-dim); font-size: 0.78rem; margin: 0.4rem 0 0.2rem; }
+
 /* ---- Mitteilungen ---- */
 .push-steps { background: var(--card-2); border-radius: 14px; padding: 0.9rem 1rem; font-size: 0.92rem; line-height: 1.5; }
 .push-steps ol { margin: 0.5rem 0 0.4rem; padding-left: 1.3rem; }
@@ -1004,6 +1022,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       <div class="auth-gate-msg" id="authMsg" role="status" aria-live="polite"></div>
       <button type="button" class="auth-switch-link" id="authSignupBtn">Neu hier? <strong>Konto erstellen</strong></button>
     </div>
+    <button type="button" class="auth-privacy-link" id="authPrivacyBtn">Datenschutz: Was wird gespeichert?</button>
   </div>
   <header>
     <div class="brand" id="brandBlock">
@@ -1463,7 +1482,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     return {
       id: session.user.id,
       email: session.user.email,
-      avatarUrl: meta.avatar_url || meta.picture || null
+      avatarUrl: meta.avatar_url || meta.picture || null,
+      // signed up with e-mail + password (vs. only Google)
+      hasPassword: (function (am) { am = am || {}; var pr = am.providers || (am.provider ? [am.provider] : []); return !pr.length || pr.indexOf("email") !== -1; })(session.user.app_metadata)
     };
   }
   var DEFAULT_ACCOUNT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.8 4.2-6 7-6s5.8 2.2 7 6"/></svg>';
@@ -1695,7 +1716,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
           // e-mail confirmation is on: switch back to "Anmelden" so the next step is obvious
           setAuthMode("login");
           document.getElementById("authEmail").value = email;
-          setAuthMsg("Konto erstellt! Bestätige den Link in deiner E-Mail (ggf. im Spam) und melde dich dann hier an.", "ok");
+          setAuthMsg("Konto erstellt! Bestätige den Link in deiner E-Mail und melde dich dann hier an. Die Mail ist auf Englisch („Confirm Your Signup“) und landet oft im Spam-Ordner.", "ok");
         }
         // if a session came back immediately, onAuthStateChange hides the gate
       }, function (e) { setAuthBusy(false); setAuthMsg("Registrierung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."), "error"); });
@@ -1755,6 +1776,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     openSheet2(
       '<div class="sheet-title">Passwort vergessen?</div>' +
       '<p style="color:var(--fg-dim); font-size:0.85rem; margin:0 0 0.9rem;">Gib deine E-Mail-Adresse ein — wir schicken dir einen Link zum Zurücksetzen.</p>' +
+      '<div class="mail-hint" id="forgotSpamHint"><b>Wichtig:</b> Die E-Mail landet oft im <b>Spam-Ordner</b>. Sie kommt von Supabase und ist auf Englisch, Betreff „Reset Your Password“.</div>' +
       '<div class="field"><label>E-Mail</label><input type="email" id="forgotEmail" placeholder="deine@email.de" autocomplete="email"></div>' +
       '<button class="sheet-primary" id="forgotSendBtn">Link senden</button>' +
       '<div class="auth-gate-msg" id="forgotMsg"></div>'
@@ -1768,7 +1790,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       haptic(10);
       msg.textContent = "Sende Link …";
       sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname }).then(function (res) {
-        msg.textContent = (res && res.error) ? "Fehler: " + res.error.message : "Link gesendet — bitte E-Mails prüfen.";
+        msg.textContent = (res && res.error) ? "Fehler: " + res.error.message : "Link gesendet. Schau in dein Postfach und in den Spam-Ordner.";
       }, function (e) { msg.textContent = "Nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
     });
   }
@@ -2024,10 +2046,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       "</div>" +
 
       (currentUser ? '<div class="settings-section-title">Account</div>' +
+        '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openAccountBtn", "person", "gray", "Konto", escapeHtml(currentUser.email || "")) + "</div>" +
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.68<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.69<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2053,6 +2077,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     });
 
     document.getElementById("openPushBtn").addEventListener("click", function () { haptic(6); openPushSheet(); });
+    document.getElementById("openPrivacyBtn").addEventListener("click", function () { haptic(6); openPrivacySheet(false); });
+    var accB = document.getElementById("openAccountBtn");
+    if (accB) accB.addEventListener("click", function () { haptic(6); openAccountSheet(); });
 
     document.getElementById("importCalBtn").addEventListener("click", function () { haptic(6); openImportSheet(true); });
     document.getElementById("openShareBtn").addEventListener("click", function () { haptic(6); openShareSheet(); });
@@ -2466,6 +2493,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   // ======================================================================
   var PLAN_VIEW_LABEL = { day: "Tag", week: "Woche", month: "Monat" };
   var SET_ICONS = {
+    person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 20c1.2-3.9 4.2-6 7-6s5.8 2.1 7 6"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.4"/><path d="M8.5 10.5V7.8a3.5 3.5 0 017 0v2.7"/></svg>',
     bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15l1.5-2z"/><path d="M10 20.5a2.2 2.2 0 004 0"/></svg>',
     share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8l7.4-4M8.3 13.2l7.4 4"/></svg>',
     calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -6206,6 +6235,112 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     window.addEventListener("pageshow", fix);
     setTimeout(fix, 400); setTimeout(fix, 1200);
   })();
+
+
+  // ======================================================================
+  // DATENSCHUTZ — plain-language page: what is stored where, who sees what
+  // ======================================================================
+  function privacyHtml() {
+    return '<div class="sheet-title">Datenschutz</div><div class="privacy">' +
+      '<p class="pv-intro">Uni Do ist ein privates, nicht kommerzielles Projekt. Diese Übersicht erklärt, welche Daten gespeichert werden, wo sie liegen und wer darauf zugreifen kann.</p>' +
+      "<section><h3>Speicherung auf deinem Gerät</h3><p>Alle Einträge werden im Speicher deines Browsers auf deinem Gerät abgelegt. " +
+        "PDF-Stundenpläne werden ausschließlich auf deinem Gerät ausgewertet. Die Datei wird nicht hochgeladen.</p></section>" +
+      "<section><h3>Speicherung mit Konto</h3><p>Damit deine Daten auf allen Geräten synchron sind, werden sie zusätzlich bei <b>Supabase</b> auf Servern in der EU (Irland) gespeichert. Dazu gehören:</p><ul>" +
+        "<li>deine E-Mail-Adresse</li>" +
+        "<li>dein Passwort, ausschließlich <b>verschlüsselt</b> als sogenannter Hash. Es kann von niemandem eingesehen werden, auch nicht vom Entwickler.</li>" +
+        "<li>bei Anmeldung mit Google: Name und Profilbild aus deinem Google-Konto</li>" +
+        "<li>deine Inhalte: Module, Termine, Aufgaben, Prüfungen, Noten und Einstellungen</li></ul></section>" +
+      '<section class="pv-honest"><h3>Einsicht durch den Entwickler</h3><ul>' +
+        '<li><span class="pv-yes">Einsehbar:</span> E-Mail-Adresse, Zeitpunkt der Registrierung und der letzten Synchronisation, Anzahl deiner Einträge sowie das Aktivitätsprotokoll.</li>' +
+        '<li><span class="pv-no">Nicht einsehbar:</span> dein Passwort.</li></ul>' +
+        "<p><b>Transparenzhinweis:</b> Deine Inhalte liegen in der Datenbank von Uni Do. Technisch hat der Entwickler darauf Zugriff. Einzelne Inhalte werden nicht angesehen. " +
+        "Sie werden verwendet, damit die App funktioniert, und in zusammengefasster Form, etwa als Anzahl der Einträge, zur Weiterentwicklung von Uni Do.</p></section>" +
+      "<section><h3>Aktivitätsprotokoll</h3><p>Zur Weiterentwicklung, also um Fehler zu finden und die App zu verbessern, wird bei Aktionen Folgendes protokolliert:</p><ul>" +
+        "<li>die Art der Aktion, z. B. „Aufgabe erstellt“ oder „Anmeldung“</li><li>der Zeitpunkt</li>" +
+        "<li>eine kurze Beschreibung, z. B. der Modulname oder ein gekürzter Titel</li></ul>" +
+        "<p>Es werden keine Standortdaten erfasst und keine Daten an Dritte weitergegeben.</p></section>" +
+      "<section><h3>Push-Mitteilungen</h3><p>Nur wenn du sie aktivierst. Dann werden eine Empfangsadresse für Mitteilungen und der Gerätetyp gespeichert. " +
+        "Der Server berechnet deine Erinnerungen aus deinen synchronisierten Daten und versendet sie über den Mitteilungsdienst deines Geräts, beim iPhone über Apple. " +
+        "Welche Erinnerungen bereits versendet wurden, wird drei Tage lang gespeichert, um doppelte Mitteilungen zu vermeiden.</p></section>" +
+      "<section><h3>Stundenplan teilen</h3><p>Nur wenn du einen Link erstellst. Dann wird eine Kopie deiner Module und Termine 30 Tage lang auf dem Server gespeichert und ist über den Code abrufbar. " +
+        "Aufgaben, Noten, Notizen und deine E-Mail-Adresse sind nicht enthalten.</p></section>" +
+      "<section><h3>Weitere Dienste</h3><p>Die App wird über <b>GitHub Pages</b> bereitgestellt. Programmbausteine werden von <b>jsDelivr</b> und <b>cdnjs</b> geladen, E-Mails versendet <b>Supabase</b>, " +
+        "und bei der Anmeldung mit Google ist <b>Google</b> beteiligt. Wie bei jeder Website wird diesen Diensten dabei deine IP-Adresse übermittelt.</p>" +
+        "<p>Uni Do verwendet <b>keine Werbung, kein Tracking und verkauft keine Daten</b>.</p></section>" +
+      "<section><h3>Löschung und Kontakt</h3><p>Über „Alle Daten löschen“ in den Einstellungen entfernst du deine Inhalte auf allen Geräten. " +
+        "Für die vollständige Löschung deines Kontos oder eine Auskunft über deine gespeicherten Daten wende dich an <b>unido.support@gmail.com</b>.</p></section>" +
+      '<p class="pv-foot">Stand: Dezember 2026</p></div>';
+  }
+  function openPrivacySheet(fromGate) {
+    if (fromGate) { openSheet2(privacyHtml()); return; } // floats above the login screen
+    sheetBack("Einstellungen", openSettingsSheet);
+    openSheet(privacyHtml());
+  }
+  (function () { var b = document.getElementById("authPrivacyBtn"); if (b) b.addEventListener("click", function () { haptic(6); openPrivacySheet(true); }); })();
+
+
+  // ======================================================================
+  // KONTO — e-mail, sign-in method, change (or set) the password
+  // ======================================================================
+  function openAccountSheet() {
+    if (!currentUser) { openSettingsSheet(); return; }
+    sheetBack("Einstellungen", openSettingsSheet);
+    var pwLabel = currentUser.hasPassword ? "Passwort ändern" : "Passwort festlegen";
+    openSheet('<div class="sheet-title">Konto</div>' +
+      '<div class="set-group">' +
+        '<div class="set-row"><span class="set-label">E-Mail</span><span class="set-val email-val">' + escapeHtml(currentUser.email || "") + "</span></div>" +
+        '<div class="set-row"><span class="set-label">Anmeldung</span><span class="set-val">' + (currentUser.hasPassword ? "E-Mail &amp; Passwort" : "Google") + "</span></div>" +
+      "</div>" +
+      '<div class="set-group" style="margin-top:0.9rem">' + setNavRow("openPwChangeBtn", "lock", "gray", pwLabel, "") + "</div>" +
+      '<div class="set-note">' + (currentUser.hasPassword
+        ? "Dein Passwort wird nur verschlüsselt gespeichert und kann von niemandem eingesehen werden, auch nicht vom Entwickler."
+        : "Du meldest dich mit Google an. Mit einem eigenen Passwort kannst du dich zusätzlich mit E-Mail und Passwort anmelden.") + "</div>");
+    document.getElementById("openPwChangeBtn").addEventListener("click", function () { haptic(6); openPasswordChangeSheet(); });
+  }
+  function openPasswordChangeSheet() {
+    if (!currentUser) { openSettingsSheet(); return; }
+    var setNew = !currentUser.hasPassword;
+    sheetBack("Konto", openAccountSheet);
+    openSheet('<div class="sheet-title">' + (setNew ? "Passwort festlegen" : "Passwort ändern") + "</div>" +
+      (setNew ? "" : '<div class="field"><label>Aktuelles Passwort</label><input type="password" id="pwCur" placeholder="Dein jetziges Passwort" autocomplete="current-password"></div>') +
+      '<div class="field"><label>Neues Passwort</label><input type="password" id="pwNew" placeholder="mind. ' + PW_MIN + ' Zeichen + Satzzeichen" autocomplete="new-password">' + pwRulesHtml("pwNewRules") + "</div>" +
+      '<div class="field"><label>Neues Passwort bestätigen</label><input type="password" id="pwNew2" placeholder="Passwort wiederholen" autocomplete="new-password"><div class="pw-match" id="pwNewMatch"></div></div>' +
+      '<button class="sheet-primary" id="pwSaveBtn">' + (setNew ? "Passwort festlegen" : "Passwort ändern") + "</button>" +
+      '<div class="auth-gate-msg" id="pwChangeMsg" role="status" aria-live="polite"></div>');
+    var msg = document.getElementById("pwChangeMsg"), btn = document.getElementById("pwSaveBtn");
+    function clear() { msg.textContent = ""; msg.className = "auth-gate-msg"; }
+    function err(t) { msg.textContent = t; msg.className = "auth-gate-msg is-error"; }
+    document.getElementById("pwNew").addEventListener("input", function () {
+      clear(); updatePwRules("pwNewRules", "pwNew", false);
+      if (document.getElementById("pwNew2").value) updatePwMatch("pwNewMatch", "pwNew", "pwNew2", false);
+    });
+    document.getElementById("pwNew2").addEventListener("input", function () { clear(); updatePwMatch("pwNewMatch", "pwNew", "pwNew2", false); });
+    var curEl = document.getElementById("pwCur"); if (curEl) curEl.addEventListener("input", clear);
+    btn.addEventListener("click", function () {
+      var cur = curEl ? curEl.value : "", pw = document.getElementById("pwNew").value;
+      if (curEl && !cur) { err("Bitte gib dein aktuelles Passwort ein."); return; }
+      if (!updatePwRules("pwNewRules", "pwNew", true)) { err("Das neue Passwort erfüllt noch nicht alle Regeln (rot markiert)."); return; }
+      if (!updatePwMatch("pwNewMatch", "pwNew", "pwNew2", true)) { err("Die beiden neuen Passwörter sind nicht identisch."); return; }
+      if (curEl && cur === pw) { err("Das neue Passwort muss sich vom alten unterscheiden."); return; }
+      if (!sb) { err("Keine Verbindung zum Server."); return; }
+      haptic(10); btn.disabled = true; msg.className = "auth-gate-msg"; msg.textContent = "Speichere …";
+      var email = currentUser.email;
+      // check the current password first, so nobody can change it on an unlocked phone
+      var check = curEl ? sb.auth.signInWithPassword({ email: email, password: cur }) : Promise.resolve({ error: null });
+      Promise.resolve(check).then(function (r) {
+        if (r && r.error) { var e = new Error(/invalid login credentials/i.test(r.error.message || "") ? "Das aktuelle Passwort ist falsch." : friendlyAuthError(r.error)); e.mine = true; throw e; }
+        return sb.auth.updateUser({ password: pw });
+      }).then(function (res) {
+        if (res && res.error) { var e = new Error(/different from the old|same password/i.test(res.error.message || "") ? "Das neue Passwort muss sich vom alten unterscheiden." : friendlyAuthError(res.error)); e.mine = true; throw e; }
+        if (setNew) currentUser.hasPassword = true;
+        logActivity("auth_password_updated", setNew ? "Passwort festgelegt (Einstellungen)" : "Passwort geändert (Einstellungen)");
+        haptic(14); openAccountSheet(); showToast(setNew ? "Passwort festgelegt" : "Passwort geändert");
+      }).catch(function (e) {
+        btn.disabled = false;
+        err(e && e.mine ? e.message : "Nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."));
+      });
+    });
+  }
 
   checkShareHash();
   renderRoute();
