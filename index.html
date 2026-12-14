@@ -2025,7 +2025,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<button class="sheet-secondary sheet-danger" id="signOutBtn">Abmelden</button>' : "") +
 
       '<div class="settings-section-title">Über Uni Do</div>' +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.66<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.67<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -4330,9 +4330,48 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
           title: title || "Termin", type: ttTypeFromLetter(letter), letter: letter.toUpperCase(),
           room: room, people: people.join(" ").replace(/\s+/g, " ").trim(),
           seminars: semCovered, uebungen: uebCovered,
-          allGroups: semCovered.length === semKeys.length
+          allGroups: semCovered.length === semKeys.length,
+          _r0: cell.r0, _r1: cell.r1, _c0: cell.c0, _c1: cell.c1
         });
       });
+      // ---- same module + same lecturer in rows directly below each other, same time
+      // slot = ONE session for both seminar groups, i.e. an Übung (e.g. "Modul 3.1 S",
+      // Prof. X, Raum D201 in Seminar 1 and Seminar 2) → merge into one Übung ----
+      (function mergeSharedSessions() {
+        var groups = {};
+        events.forEach(function (ev) {
+          if (ev.letter !== "S" || !ev.people) return;
+          var key = [ev.title.toLowerCase(), ev.people.toLowerCase(), ev._c0, ev._c1, ev.start, ev.end].join("|");
+          (groups[key] = groups[key] || []).push(ev);
+        });
+        var drop = [];
+        Object.keys(groups).forEach(function (key) {
+          var list = groups[key].sort(function (a, b) { return a._r0 - b._r0; });
+          var run = [list[0]];
+          function flush() {
+            if (run.length >= 2) {
+              var head = run[0];
+              run.slice(1).forEach(function (ev) {
+                head._r1 = Math.max(head._r1, ev._r1);
+                ev.seminars.forEach(function (n) { if (head.seminars.indexOf(n) === -1) head.seminars.push(n); });
+                ev.uebungen.forEach(function (n) { if (head.uebungen.indexOf(n) === -1) head.uebungen.push(n); });
+                if (!head.room && ev.room) head.room = ev.room;
+                drop.push(ev);
+              });
+              head.type = "tutorial"; head.letter = "Ü"; head.shared = true;
+              head.seminars.sort(function (a, b) { return a - b; }); head.uebungen.sort(function (a, b) { return a - b; });
+              head.allGroups = head.seminars.length === semKeys.length;
+            }
+          }
+          for (var i2 = 1; i2 < list.length; i2++) {
+            if (list[i2]._r0 === run[run.length - 1]._r1 + 1) run.push(list[i2]);
+            else { flush(); run = [list[i2]]; }
+          }
+          flush();
+        });
+        if (drop.length) events = events.filter(function (ev) { return drop.indexOf(ev) === -1; });
+      })();
+      events.forEach(function (ev) { delete ev._r0; delete ev._r1; delete ev._c0; delete ev._c1; });
       events.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
       return { ok: true, date: dateStr, events: events, seminars: semKeys.map(Number), uebungen: Object.keys(uebungen).map(Number),
         semToUeb: semKeys.reduce(function (acc, k6) {
@@ -4371,7 +4410,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var list = [];
     parsed.days.forEach(function (d) {
       d.events.forEach(function (ev) {
-        var mine = ev.type === "tutorial" ? ev.uebungen.indexOf(ueb) !== -1 : ev.seminars.indexOf(sem) !== -1;
+        var mine = ev.type === "tutorial" && ev.uebungen.length ? ev.uebungen.indexOf(ueb) !== -1 : ev.seminars.indexOf(sem) !== -1;
         if (mine) list.push(ev);
       });
     });
