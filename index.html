@@ -89,7 +89,7 @@ header {
   border-bottom: 1px solid var(--separator);
 }
 .brand { display: flex; align-items: center; gap: 0.5rem; }
-.header-actions { display: flex; align-items: center; gap: 0.5rem; }
+.header-actions { display: flex; align-items: center; gap: 0.5rem; position: relative; }
 .brand svg { width: 26px; height: 26px; }
 .brand span { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
 .view-title { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
@@ -574,6 +574,30 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .dup-row:not(.keep) .dup-info { opacity: 0.6; }
 .dup-bar { position: sticky; bottom: 0; padding: 0.9rem 0 calc(0.4rem + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, var(--card) 30%); box-shadow: 0 3rem 0 var(--card); }
 .dup-bar .sheet-primary { margin-top: 0; }
+/* ---- Hinweis-Badges: doppelte / überschneidende Termine ---- */
+.issue-badge { position: absolute; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--red); color: #fff;
+  font-size: 0.64rem; font-weight: 700; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--bg); }
+.tab-btn .issue-badge { top: 1px; left: calc(50% + 6px); }
+.plan-manage-btn { position: relative; }
+.plan-manage-btn .issue-badge { top: -5px; right: -5px; }
+.menu-row .issue-badge { position: static; display: inline-block; margin-right: 0.35rem; box-shadow: none; }
+.acct-dot { position: absolute; top: -1px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--bg); pointer-events: none;
+  animation: acctGlow 2.2s ease-in-out infinite; }
+@keyframes acctGlow { 0%, 100% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 0 color-mix(in srgb, var(--red) 55%, transparent); } 50% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px color-mix(in srgb, var(--red) 0%, transparent); } }
+.reduce-motion .acct-dot { animation: none; }
+@media (prefers-reduced-motion: reduce) { .acct-dot { animation: none; } }
+/* ---- Überschneidungen ---- */
+.dup-banner.ovl { background: color-mix(in srgb, var(--indigo) 15%, var(--card-2)); }
+.dup-banner.ovl .dup-ic { background: var(--indigo); }
+.ovl-name { font-size: 0.9rem; font-weight: 600; }
+.ovl-name i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 0.35rem; vertical-align: 1px; }
+.ovl-time { font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.ovl-why { display: inline-block; margin-top: 0.25rem; font-size: 0.72rem; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 999px; background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+.ovl-why.weak { background: var(--fill); color: var(--fg-dim); font-weight: 500; }
+.ovl-all .dup-info strong { font-size: 0.88rem; font-weight: 600; }
+.dup-row.ovl-all.keep .dup-state { color: var(--accent); }
+.dup-group .ovl-tip { font-size: 0.76rem; color: var(--fg-dim); line-height: 1.4; margin: 0.1rem 0 0.45rem; }
 
 /* ---- Datenschutz + mail hints ---- */
 .mail-hint { background: color-mix(in srgb, var(--orange) 14%, transparent); color: var(--fg); border-radius: 12px; padding: 0.65rem 0.8rem; font-size: 0.82rem; line-height: 1.45; margin: 0 0 0.9rem; }
@@ -1069,6 +1093,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.8 4.2-6 7-6s5.8 2.2 7 6"/></svg>
         </span>
       </button>
+      <span class="acct-dot" id="acctDot" hidden></span>
     </div>
   </header>
 
@@ -1256,7 +1281,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     planView: "day", hourStart: 7, hourEnd: 21, weekend: false, defDuration: 90, scrollNow: true,
     homeTasks: 3, upcomingCount: 8, homeLinked: true,
     defPriority: "normal", taskSort: "priority", hideDoneDays: 0, defReminder: "none",
-    accent: "blue", ectsGoal: 180,
+    accent: "blue", ectsGoal: 180, overlapOk: [],
     pushCourse: 10, pushExam: 1, pushTask: "day", pushItems: true
   };
   function S(k) {
@@ -2080,7 +2105,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
       '<div class="settings-section-title">Über Uni Do</div>' +
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.71<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.73<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2228,6 +2253,26 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     }
     if (v === "tasks") { renderTasks(); applyPendingReveal("tasks"); }
     if (v === "exams") { renderExams(); applyPendingReveal("exams"); }
+    updateIssueBadges();
+  }
+  // red badges while the timetable has duplicates or clashes: number on the Plan tab and on "Plan verwalten",
+  // plus a glowing dot at the profile button — all disappear once it is cleaned up in "Termine verwalten"
+  function scheduleIssueCount() {
+    return duplicateGroups().reduce(function (a, g) { return a + g.items.length - 1; }, 0) + overlapGroups().length;
+  }
+  function updateIssueBadges() {
+    var n = 0; try { n = scheduleIssueCount(); } catch (e) {}
+    var label = n > 9 ? "9+" : String(n);
+    [document.querySelector('.tab-btn[data-view="schedule"]'), document.getElementById("planManageBtn")].forEach(function (host) {
+      if (!host) return;
+      var b = host.querySelector(".issue-badge");
+      if (!n) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement("span"); b.className = "issue-badge"; host.appendChild(b); }
+      b.textContent = label;
+      b.setAttribute("aria-label", n + (n === 1 ? " Termin prüfen" : " Termine prüfen"));
+    });
+    var dot = document.getElementById("acctDot");
+    if (dot) dot.hidden = !n;
   }
   // opening the plan: scroll down so the red "now" line sits a bit above the middle
   function scrollPlanToNow() {
@@ -4645,7 +4690,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function openPlanMenu() {
     var nC = state.courses.length, nE = state.schedule.length, weeks = {};
     state.schedule.forEach(function (x) { weeks[mgrWeekKey(x)] = 1; });
-    var nW = Object.keys(weeks).length;
+    var nW = Object.keys(weeks).length, nIss = scheduleIssueCount();
     function row(id, icon, color, title, sub) {
       return '<button type="button" class="menu-row" id="' + id + '"><span class="menu-ic" style="background:' + colorCss(color) + '">' + MENU_ICONS[icon] + "</span>" +
         '<span class="menu-txt"><strong>' + title + "</strong><small>" + sub + '</small></span><span class="menu-chev" aria-hidden="true">›</span></button>';
@@ -4653,7 +4698,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     openSheet('<div class="sheet-title">Plan verwalten</div><div class="menu-group">' +
       row("importScheduleBtn", "import", "blue", "Stundenplan importieren", "PDF-Stundenplan, .ics-Datei oder Text") +
       row("courseMgmtBtn", "modules", "purple", "Module &amp; Kurse", nC ? nC + (nC === 1 ? " Modul" : " Module") + " · Name &amp; Farbe" : "Noch keine Module") +
-      row("manageScheduleBtn", "entries", "orange", "Termine verwalten", nE ? nE + (nE === 1 ? " Termin" : " Termine") + " in " + nW + (nW === 1 ? " Woche" : " Wochen") + " · bearbeiten &amp; löschen" : "Noch keine Termine") +
+      row("manageScheduleBtn", "entries", "orange", "Termine verwalten", (nIss ? '<span class="issue-badge">' + nIss + "</span>zu prüfen · " : "") +
+        (nE ? nE + (nE === 1 ? " Termin" : " Termine") + " in " + nW + (nW === 1 ? " Woche" : " Wochen") + " · bearbeiten &amp; löschen" : "Noch keine Termine")) +
       "</div>");
     document.getElementById("importScheduleBtn").addEventListener("click", function () { haptic(6); openImportSheet(); });
     document.getElementById("courseMgmtBtn").addEventListener("click", function () { haptic(6); openCourseSheet(false); });
@@ -4710,6 +4756,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         return;
       }
       if (e.target.closest("#mgrDupBtn")) { haptic(8); openDuplicatesSheet(); return; }
+      if (e.target.closest("#mgrOvlBtn")) { haptic(8); openOverlapSheet(); return; }
       if (e.target.closest("#mgrDeleteSel")) {
         var sel = state.schedule.filter(function (x) { return mgrSelected[x.id]; });
         mgrSelected = {};
@@ -4807,6 +4854,148 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       renderScheduleManager();
     });
   }
+  // ---------- Überschneidungen: entries whose times intersect on the same day ----------
+  // Exact duplicates (same module + same times) are left to the "Doppelte Termine" sheet.
+  // For each clash the app recommends one entry by checking the rest of the timetable:
+  //  1) does this module normally sit in this slot (same weekday + same times in other weeks)?
+  //  2) is it the usual block time of the timetable (other entries with exactly these times)?
+  //  3) does this module show up on this weekday at all?
+  //  (a weekly entry counts as the regular timetable and wins against a one-off dated entry)
+  //  4) otherwise: the entry that was put into the app last.
+  var OVL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="11" height="9" rx="2"/><rect x="10" y="11" width="11" height="9" rx="2"/></svg>';
+  function weekdayOf(x) { return x.date ? weekdayIdx(parseDateStr(x.date)) : x.day; }
+  function overlapGroups() {
+    var ok = S("overlapOk") || [], seen = {}, out = [];
+    var dated = {}, weekly = {};
+    state.schedule.forEach(function (x) {
+      if (!x.start || !x.end) return;
+      if (x.date) (dated[x.date] = dated[x.date] || []).push(x);
+      else (weekly[x.day] = weekly[x.day] || []).push(x);
+    });
+    var ctx = [];
+    Object.keys(dated).forEach(function (d) { ctx.push({ date: d, items: dated[d].concat(weekly[weekdayIdx(parseDateStr(d))] || []) }); });
+    Object.keys(weekly).forEach(function (w) { ctx.push({ date: null, wd: +w, items: weekly[w] }); });
+    ctx.forEach(function (c) {
+      // one representative per exact-duplicate set, so duplicates are not reported twice
+      var reps = [], keys = {};
+      c.items.forEach(function (x) { var k = dupKey(x).replace(/^([^|]*)\|[^|]*/, "$1"); if (!keys[k]) { keys[k] = 1; reps.push(x); } });
+      reps.sort(function (a, b) { return toMinutes(a.start) - toMinutes(b.start); });
+      var cluster = [], end = -1;
+      function flush() {
+        if (cluster.length > 1) {
+          var key = cluster.map(function (x) { return x.id; }).sort().join("+");
+          if (!seen[key] && ok.indexOf(key) === -1) { seen[key] = 1; out.push({ key: key, date: c.date, wd: c.date ? weekdayIdx(parseDateStr(c.date)) : c.wd, items: cluster.slice() }); }
+        }
+      }
+      reps.forEach(function (x) {
+        var a = toMinutes(x.start), b = toMinutes(x.end);
+        if (cluster.length && a < end) { cluster.push(x); end = Math.max(end, b); }
+        else { flush(); cluster = [x]; end = b; }
+      });
+      flush();
+    });
+    out.forEach(rankOverlap);
+    return out.sort(function (a, b) {
+      var da = a.date || "9999-w" + a.wd, db = b.date || "9999-w" + b.wd;
+      return da !== db ? (da < db ? -1 : 1) : toMinutes(a.items[0].start) - toMinutes(b.items[0].start);
+    });
+  }
+  function rankOverlap(g) {
+    var ids = g.items.map(function (x) { return x.id; });
+    var meta = g.meta = {};
+    var others = state.schedule.filter(function (y) { return ids.indexOf(y.id) === -1; });
+    g.items.forEach(function (x) {
+      var slot = 0, block = 0, day = 0;
+      others.forEach(function (y) {
+        var sameTimes = y.start === x.start && y.end === x.end;
+        if (y.courseId === x.courseId && weekdayOf(y) === g.wd && sameTimes) slot++;
+        else if (y.courseId === x.courseId && weekdayOf(y) === g.wd) day++;
+        if (sameTimes) block++;
+      });
+      meta[x.id] = { slot: slot, block: block, day: day, score: slot * 100 + Math.min(block, 20) * 4 + Math.min(day, 10) * 2 };
+      if (!x.date && g.date) { // a weekly entry IS the regular timetable — and deleting it would clear every week
+        meta[x.id].score += 150; meta[x.id].why = "Fester wöchentlicher Termin im Stundenplan";
+      } else if (slot) meta[x.id].why = "Passt zum Stundenplan: sonst auch " + DAY_NAMES_LONG[g.wd].toLowerCase() + "s um " + x.start + " (" + slot + "×)";
+      else if (block) meta[x.id].why = "Übliche Blockzeit " + x.start + "–" + x.end + " (" + block + "×)";
+      else if (day) meta[x.id].why = "Modul ist " + DAY_NAMES_LONG[g.wd].toLowerCase() + "s auch zu anderen Zeiten";
+    });
+    g.items.sort(function (a, b) { return meta[b.id].score - meta[a.id].score || entryAddedAt(b) - entryAddedAt(a); });
+    var top = meta[g.items[0].id], second = meta[g.items[1].id];
+    g.reason = top.score > second.score ? "plan" : "newest";
+  }
+  var ovlChoice = {};
+  function openOverlapSheet() {
+    var groups = overlapGroups();
+    sheetBack("Termine verwalten", openScheduleManager);
+    if (!groups.length) {
+      openSheet('<div class="sheet-title">Überschneidungen</div><div class="mgr-empty">' + OVL_ICON + "<strong>Keine Überschneidungen</strong>Kein Termin liegt zeitgleich mit einem anderen.</div>");
+      return;
+    }
+    var keep = {};
+    groups.forEach(function (g) {
+      var pick = ovlChoice[g.key];
+      keep[g.key] = pick === "all" || g.items.some(function (x) { return x.id === pick; }) ? pick : g.items[0].id;
+    });
+    var html = '<div class="sheet-title">Überschneidungen</div>' +
+      '<p class="dup-lead">Diese Termine liegen ganz oder teilweise zur gleichen Zeit. Die App hat deinen Stundenplan geprüft – welches Modul sonst in diesem Zeitfenster liegt und welche Blockzeiten üblich sind – und den passenden Termin vorausgewählt. ' +
+      "Sind beide richtig (z. B. Parallelgruppen), wähle „Beide behalten“.</p>";
+    groups.forEach(function (g, gi) {
+      var when;
+      if (g.date) { var dd = parseDateStr(g.date); when = DAY_NAMES[g.wd] + " " + pad2(dd.getDate()) + "." + pad2(dd.getMonth() + 1) + "."; }
+      else when = "Jeden " + DAY_NAMES_LONG[g.wd];
+      var c0 = courseById(g.items[0].courseId);
+      html += '<section class="dup-group" style="--c:' + colorCss(c0 && c0.color) + '"><div class="dup-head"><strong>' + when + "</strong>" +
+        '<span class="dup-when">' + g.items.map(function (x) { return x.start; }).sort()[0] + "–" + g.items.map(function (x) { return x.end; }).sort().pop() + "</span>" +
+        '<span class="dup-kind diff">' + g.items.length + " Termine gleichzeitig</span></div>";
+      g.items.forEach(function (x, i) {
+        var c = courseById(x.courseId), o = g.meta[x.id] || {};
+        var why = i === 0 && g.reason === "plan" ? '<span class="ovl-why">Empfohlen · ' + escapeHtml(o.why || "") + "</span>"
+          : i === 0 ? '<span class="ovl-why weak">Empfohlen · zuletzt eingetragen</span>'
+          : o.why ? '<span class="ovl-why weak">' + escapeHtml(o.why) + "</span>" : "";
+        html += '<label class="dup-row"><input type="radio" class="dup-radio ovl-radio" name="ovlg' + gi + '" data-ovl-group="' + escapeHtml(g.key) + '" value="' + x.id + '"' + (x.id === keep[g.key] ? " checked" : "") + ">" +
+          '<span class="dup-info" style="--c:' + colorCss(c && c.color) + '"><span class="dup-line"><span class="ovl-name"><i></i>' + escapeHtml(c ? c.name : "Kurs") + '</span><span class="mgr-type">' + COURSE_TYPES[entryType(x)] + "</span></span>" +
+          '<span class="dup-line"><span class="ovl-time">' + x.start + "–" + x.end + "</span>" + (x.room ? '<span class="dup-room">· Raum ' + escapeHtml(x.room) + "</span>" : "") + "</span>" +
+          "<small>" + (DUP_SRC[x.src] || "Von Hand angelegt") + addedLabel(x) + (x.date ? "" : " · wöchentlich, gilt für alle Wochen") + "</small>" + why + "</span>" +
+          '<span class="dup-state"></span></label>';
+      });
+      html += '<label class="dup-row ovl-all"><input type="radio" class="dup-radio ovl-radio" name="ovlg' + gi + '" data-ovl-group="' + escapeHtml(g.key) + '" value="all"' + (keep[g.key] === "all" ? " checked" : "") + ">" +
+        '<span class="dup-info"><strong>Beide behalten</strong><small>Ist so richtig – nicht mehr anzeigen</small></span><span class="dup-state"></span></label>';
+      html += "</section>";
+    });
+    html += '<div class="dup-bar"><button type="button" class="sheet-primary" id="ovlApplyBtn"></button></div>';
+    openSheet(html);
+    var btn = document.getElementById("ovlApplyBtn");
+    function delList() {
+      var del = [];
+      groups.forEach(function (g) { if (keep[g.key] !== "all") g.items.forEach(function (x) { if (x.id !== keep[g.key] && del.indexOf(x) === -1) del.push(x); }); });
+      return del;
+    }
+    function sync() {
+      document.querySelectorAll(".ovl-radio").forEach(function (r) {
+        var row = r.closest(".dup-row"), all = keep[r.getAttribute("data-ovl-group")] === "all";
+        row.classList.toggle("keep", r.checked || all);
+        row.querySelector(".dup-state").textContent = r.value === "all" ? (r.checked ? "Gewählt" : "") : (r.checked || all ? "Behalten" : "Löschen");
+      });
+      var n = delList().length;
+      btn.textContent = n ? n + (n === 1 ? " Termin löschen" : " Termine löschen") : "Übernehmen";
+      btn.classList.toggle("sheet-danger", n > 0);
+    }
+    document.querySelectorAll(".ovl-radio").forEach(function (r) {
+      r.addEventListener("change", function () { if (r.checked) { keep[r.getAttribute("data-ovl-group")] = r.value; haptic(5); sync(); } });
+    });
+    sync();
+    btn.addEventListener("click", function () {
+      groups.forEach(function (g) { ovlChoice[g.key] = keep[g.key]; });
+      var okKeys = groups.filter(function (g) { return keep[g.key] === "all"; }).map(function (g) { return g.key; });
+      if (okKeys.length) setS("overlapOk", (S("overlapOk") || []).concat(okKeys).slice(-200));
+      var del = delList();
+      var live = state.schedule.filter(function (x) { return del.some(function (d) { return d.id === x.id; }); });
+      openScheduleManager();
+      if (live.length) deleteScheduleItems(live, live.length + (live.length === 1 ? " Termin gelöscht." : " Termine gelöscht."), "Überschneidungen");
+      else showToast(okKeys.length === 1 ? "Überschneidung bleibt bestehen." : "Überschneidungen bleiben bestehen.");
+      renderScheduleManager();
+    });
+  }
   function mgrWeekKey(x) {
     if (!x.date) return "weekly";
     var mo = mondayOf(parseDateStr(x.date)), w = isoWeek(mo);
@@ -4841,10 +5030,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var thisWeek = mgrWeekKey({ date: dateStrOf(new Date()) });
     var html = '<div class="mgr-summary">' + state.schedule.length + (state.schedule.length === 1 ? " Termin" : " Termine") + " in " + keys.length + (keys.length === 1 ? " Woche" : " Wochen") +
       (mgrSelectMode ? " · Kreise antippen zum Auswählen" : " · antippen zum Bearbeiten") + "</div>";
+    updateIssueBadges();
     if (!mgrSelectMode) {
       var dupN = duplicateGroups().reduce(function (a, g) { return a + g.items.length - 1; }, 0);
       if (dupN) html += '<button type="button" class="dup-banner" id="mgrDupBtn"><span class="dup-ic" aria-hidden="true">' + DUP_ICON + "</span>" +
         '<span class="dup-txt"><strong>' + dupN + (dupN === 1 ? " doppelter Termin" : " doppelte Termine") + " gefunden</strong><small>Gleiches Modul zur gleichen Zeit · prüfen &amp; aufräumen</small></span>" +
+        '<span class="menu-chev" aria-hidden="true">›</span></button>';
+      var ovlN = overlapGroups().length;
+      if (ovlN) html += '<button type="button" class="dup-banner ovl" id="mgrOvlBtn"><span class="dup-ic" aria-hidden="true">' + OVL_ICON + "</span>" +
+        '<span class="dup-txt"><strong>' + ovlN + (ovlN === 1 ? " Überschneidung" : " Überschneidungen") + " gefunden</strong><small>Termine zur gleichen Zeit · die App schlägt vor, welcher bleibt</small></span>" +
         '<span class="menu-chev" aria-hidden="true">›</span></button>';
     }
     keys.forEach(function (k) {
