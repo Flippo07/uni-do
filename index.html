@@ -2080,7 +2080,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
       '<div class="settings-section-title">Über Uni Do</div>' +
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.70<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.71<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -4723,6 +4723,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   var DUP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0013.5 4h-7A2.5 2.5 0 004 6.5v7A2.5 2.5 0 006.5 16H8"/></svg>';
   var DUP_SRC = { pdf: "PDF-Import", ics: "Kalender-Import", text: "Text-Import", share: "Geteilter Plan" };
   function dupKey(x) { return [x.courseId, x.date ? x.date : "w" + x.day, x.start, x.end].join("|"); }
+  // entryAddedAt(x): when the entry was put into the app — read from its id (uid() starts with Date.now() in base 36),
+  // because updatedAt also changes on later edits/renames/syncs and then made an old entry look "newer"
+  function entryAddedAt(x) {
+    var t = parseInt(String(x.id || "").slice(0, 8), 36);
+    return t > 1577836800000 && t < Date.now() + 864e5 ? t : (x.updatedAt || 0);
+  }
   function duplicateGroups() {
     var map = {}, order = [];
     state.schedule.forEach(function (x) {
@@ -4731,13 +4737,18 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       map[k].push(x);
     });
     return order.filter(function (k) { return map[k].length > 1; }).map(function (k) {
-      var items = map[k].slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); }); // newest first = kept by default
+      var items = map[k].slice().sort(function (a, b) { return entryAddedAt(b) - entryAddedAt(a) || (b.updatedAt || 0) - (a.updatedAt || 0); }); // last entered first = kept by default
       var same = items.every(function (x) { return entryType(x) === entryType(items[0]) && (x.room || "") === (items[0].room || ""); });
       return { key: k, items: items, identical: same };
     }).sort(function (a, b) {
       var x = a.items[0], y = b.items[0], dx = x.date || "9999-w" + x.day, dy = y.date || "9999-w" + y.day;
       return dx !== dy ? (dx < dy ? -1 : 1) : toMinutes(x.start) - toMinutes(y.start);
     });
+  }
+  function addedLabel(x) {
+    var t = parseInt(String(x.id || "").slice(0, 8), 36);
+    if (!(t > 1577836800000 && t < Date.now() + 864e5)) return "";
+    var d = new Date(t); return " · eingetragen " + pad2(d.getDate()) + "." + pad2(d.getMonth() + 1) + ".";
   }
   var dupChoice = {}; // remembers the user's pick per group for this session, so an Undo doesn't flip the preselection
   function openDuplicatesSheet() {
@@ -4755,7 +4766,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var total = groups.reduce(function (a, g) { return a + g.items.length - 1; }, 0);
     var html = '<div class="sheet-title">Doppelte Termine</div>' +
       '<p class="dup-lead">' + total + (total === 1 ? " Termin kommt" : " Termine kommen") + " doppelt vor: gleiches Modul, gleicher Tag, gleiche Uhrzeit. " +
-      "Pro Gruppe bleibt der markierte Termin, vorausgewählt ist der zuletzt importierte oder geänderte.</p>";
+      "Pro Gruppe bleibt der markierte Termin, vorausgewählt ist jeweils der zuletzt eingetragene, der ältere ist zum Löschen markiert.</p>";
     groups.forEach(function (g, gi) {
       var f = g.items[0], c = courseById(f.courseId), when;
       if (f.date) { var dd = parseDateStr(f.date); when = DAY_NAMES[weekdayIdx(dd)] + " " + pad2(dd.getDate()) + "." + pad2(dd.getMonth() + 1) + "."; }
@@ -4767,7 +4778,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         var src = DUP_SRC[x.src] || "Von Hand angelegt";
         html += '<label class="dup-row"><input type="radio" class="dup-radio" name="dupg' + gi + '" data-dup-group="' + escapeHtml(g.key) + '" value="' + x.id + '"' + (x.id === keep[g.key] ? " checked" : "") + ">" +
           '<span class="dup-info"><span class="dup-line"><span class="mgr-type">' + COURSE_TYPES[entryType(x)] + "</span>" + (x.room ? '<span class="dup-room">Raum ' + escapeHtml(x.room) + "</span>" : "") + "</span>" +
-          "<small>" + src + (i === 0 ? " · zuletzt geändert" : "") + "</small></span>" +
+          "<small>" + src + addedLabel(x) + (i === 0 ? " · neuester" : "") + "</small></span>" +
           '<span class="dup-state">' + (x.id === keep[g.key] ? "Behalten" : "Löschen") + "</span></label>";
       });
       html += "</section>";
