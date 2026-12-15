@@ -696,6 +696,25 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .grade-pf .ok { color: var(--green); background: color-mix(in srgb, var(--green) 15%, transparent); }
 .grade-pf .bad { color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
 .grade-pf .bad.zero { color: var(--fg-dim); background: var(--fill); }
+.tag.period { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--teal, #30b0c7); background: color-mix(in srgb, var(--teal, #30b0c7) 15%, transparent); font-variant-numeric: tabular-nums; }
+.tag.period svg { width: 12px; height: 12px; }
+.tag.multi-mod .dot + .dot { margin-left: -3px; box-shadow: 0 0 0 1.5px var(--card); }
+.period-bar { height: 4px; border-radius: 999px; background: var(--fill); margin: 0.5rem 0 0.2rem; overflow: hidden; max-width: 260px; }
+.period-bar i { display: block; height: 100%; border-radius: inherit; background: var(--teal, #30b0c7); }
+.period-bar.idle i { background: var(--fg-dim); opacity: 0.5; }
+.period-label { font-size: 0.72rem; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+.period-start { margin-top: 0.6rem; }
+.period-start label { display: block; font-size: 0.8rem; color: var(--fg-dim); margin-bottom: 0.35rem; }
+.mod-multi-hint { font-size: 0.74rem; color: var(--fg-dim); margin: 0.4rem 0 0.1rem; }
+.rem-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.55rem 0 0.6rem; }
+.rem-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.35rem 0.3rem 0.7rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); font-size: 0.82rem; font-weight: 600; }
+.rem-chip button { width: 20px; height: 20px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; font-size: 0.65rem; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.rem-none { font-size: 0.8rem; color: var(--fg-dim); }
+.rem-add { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
+.set-row .rem-add input[type="number"] { width: 4.2rem; flex: none; font-size: 16px; padding: 0.4rem 0.5rem; text-align: center; margin: 0; }
+.rem-add .seg { flex: 0 0 auto; }
+.rem-add-btn { border: 0; border-radius: 10px; background: var(--accent); color: #fff; font: inherit; font-size: 0.85rem; font-weight: 600; padding: 0.45rem 0.8rem; cursor: pointer; }
+#remTimeInput { font-size: 16px; padding: 0.35rem 0.5rem; background: var(--fill); border: 0; border-radius: 9px; color: var(--fg); font-family: inherit; }
 .grade-fail-txt { color: var(--red); white-space: nowrap; }
 .grade-sum-row > div { flex: 1; min-width: 0; }
 .grade-sum-row b { display: block; font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -1302,14 +1321,21 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   var HOUR_START = 7, HOUR_END = 21, HOUR_PX = 58;
   var COURSE_TYPES = { lecture: "Vorlesung", tutorial: "Übung", seminar: "Seminar", extra: "Extra" };
   var COURSE_TYPE_KEYS = ["lecture", "tutorial", "seminar", "extra"];
-  var REMINDER_OPTIONS = [
-    { key: "none", label: "Keine" },
-    { key: "onday", label: "Am Tag (9 Uhr)" },
-    { key: "1day", label: "1 Tag vorher" },
-    { key: "2day", label: "2 Tage vorher" },
-    { key: "1week", label: "1 Woche vorher" },
-    { key: "custom", label: "Eigene Zeit" }
-  ];
+  // reminder choices: fixed ones + the user's own ("dN" = N days before), all at the reminder time from the settings
+  var REM_BUILTIN_DAYS = { onday: 0, "1day": 1, "2day": 2, "1week": 7 };
+  function remTime() { var t = String(S("remTime") || "09:00"); return /^\d{2}:\d{2}$/.test(t) ? t : "09:00"; }
+  function remTimeLabel() { var t = remTime(); return t.slice(3) === "00" ? String(+t.slice(0, 2)) + " Uhr" : t + " Uhr"; }
+  function remPresets() { return (S("remPresets") || []).filter(function (d) { return d > 0 && d <= 365 && [1, 2, 7].indexOf(d) === -1; }).sort(function (a, b) { return a - b; }); }
+  function daysLabel(d) { return d % 7 === 0 ? (d / 7 === 1 ? "1 Woche" : d / 7 + " Wochen") + " vorher" : d === 1 ? "1 Tag vorher" : d + " Tage vorher"; }
+  function reminderOptions() {
+    var o = [{ key: "none", label: "Keine" }, { key: "onday", label: "Am Tag (" + remTimeLabel() + ")", d: 0 }, { key: "1day", label: "1 Tag vorher", d: 1 },
+      { key: "2day", label: "2 Tage vorher", d: 2 }, { key: "1week", label: "1 Woche vorher", d: 7 }];
+    remPresets().forEach(function (d) { o.push({ key: "d" + d, label: daysLabel(d), d: d, own: true }); });
+    o = [o[0]].concat(o.slice(1).sort(function (a, b) { return a.d - b.d; }));
+    o.push({ key: "custom", label: "Eigene Zeit" });
+    return o;
+  }
+  function reminderDays(key) { if (key in REM_BUILTIN_DAYS) return REM_BUILTIN_DAYS[key]; var m = /^d(\d+)$/.exec(key || ""); return m ? +m[1] : null; }
 
   // "Erledigte ausblenden nach X Tagen": done items whose last change is older stay stored, just hidden
   function doneHidden(item) {
@@ -1327,7 +1353,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     favColors: [], rooms: [], defType: "lecture",
     planView: "day", hourStart: 7, hourEnd: 21, weekend: false, defDuration: 90, scrollNow: true,
     homeTasks: 3, upcomingCount: 8, homeLinked: true,
-    defPriority: "normal", taskSort: "priority", hideDoneDays: 0, defReminder: "none",
+    defPriority: "normal", taskSort: "priority", hideDoneDays: 0, defReminder: "none", remTime: "09:00", remPresets: [],
     accent: "blue", ectsGoal: 180, overlapOk: [],
     pushCourse: 10, pushExam: 1, pushTask: "day", pushItems: true, pushIssues: true, issueBadge: true, issueDot: true, issueBox: true
   };
@@ -2169,7 +2195,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="settings-section-title">Über Uni Do</div>' +
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.75<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.76<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2284,6 +2310,14 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function markDeleted(coll, id) { state._deleted[coll][id] = Date.now(); }
 
   function courseById(id) { return state.courses.filter(function (c) { return c.id === id; })[0]; }
+  // an exam/submission can belong to several modules (courseIds); courseId stays the first one for older versions
+  function examCourseIds(ex) { return ex && ex.courseIds && ex.courseIds.length ? ex.courseIds : ex && ex.courseId ? [ex.courseId] : []; }
+  function examHasCourse(ex, id) { return examCourseIds(ex).indexOf(id) !== -1; }
+  function setExamCourses(ex, ids) {
+    ids = (ids || []).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    ex.courseId = ids[0] || null;
+    if (ids.length > 1) ex.courseIds = ids; else delete ex.courseIds;
+  }
   function removeCourseEverywhere(id) {
     var rc = courseById(id);
     if (rc) { var nRc = state.schedule.filter(function (s) { return s.courseId === id; }).length; logActivity("course_delete", rc.name + " (" + nRc + (nRc === 1 ? " Termin" : " Termine") + " mit entfernt)"); }
@@ -2789,9 +2823,46 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="set-group">' +
         rowSeg("defPriority", "Standard-Priorität", [["low", "Niedrig"], ["normal", "Normal"], ["high", "Hoch"]]) +
         rowSeg("taskSort", "Aufgaben sortieren nach", [["priority", "Priorität"], ["due", "Fälligkeit"], ["module", "Modul"]]) +
-        rowSelect("defReminder", "Standard-Erinnerung", REMINDER_OPTIONS.filter(function (o) { return o.key !== "custom"; }).map(function (o) { return [o.key, o.label]; }), "Für neue Aufgaben & Prüfungen mit Datum") +
         rowSelect("hideDoneDays", "Erledigte ausblenden", [[0, "Nie"], [1, "Nach 1 Tag"], [7, "Nach 1 Woche"], [30, "Nach 30 Tagen"]], "Bleiben gespeichert, nur unsichtbar") +
-      "</div>");
+      "</div>" +
+      '<div class="settings-section-title">Erinnerungen</div><div class="set-group" id="remGroup">' + remGroupHtml() + "</div>" +
+      '<div class="set-note">Gilt für alle Erinnerungen „am Tag“ und „… vorher“, auch für Push-Mitteilungen. Eigene Optionen erscheinen beim Anlegen einer Aufgabe oder Prüfung.</div>');
+    wireRemGroup();
+  }
+  function remGroupHtml() {
+    var ps = remPresets();
+    return rowSelect("defReminder", "Standard-Erinnerung", reminderOptions().filter(function (o) { return o.key !== "custom"; }).map(function (o) { return [o.key, o.label]; }), "Für neue Aufgaben & Prüfungen mit Datum") +
+      '<div class="set-row"><span class="set-label">Uhrzeit<small>Wann Erinnerungen kommen</small></span><input type="time" id="remTimeInput" value="' + remTime() + '" step="300" aria-label="Uhrzeit für Erinnerungen"></div>' +
+      '<div class="set-row stack"><span class="set-label">Eigene Optionen<small>Zusätzliche Auswahl, z. B. 3 Tage oder 2 Wochen vorher</small></span>' +
+        '<div class="rem-chips" id="remChips">' + (ps.length ? ps.map(function (d) { return '<span class="rem-chip">' + daysLabel(d) + '<button type="button" data-rem-del="' + d + '" aria-label="' + daysLabel(d) + ' entfernen">✕</button></span>'; }).join("") : '<span class="rem-none">Noch keine</span>') + "</div>" +
+        '<div class="rem-add"><input type="number" id="remAddNum" min="1" max="52" inputmode="numeric" placeholder="3" aria-label="Anzahl">' +
+        '<div class="seg small" id="remAddUnit"><button type="button" data-u="1" class="active">Tage</button><button type="button" data-u="7">Wochen</button></div>' +
+        '<button type="button" class="rem-add-btn" id="remAddBtn">Hinzufügen</button></div><div class="field-error" id="remMsg"></div></div>';
+  }
+  function wireRemGroup() {
+    var g = document.getElementById("remGroup"); if (!g) return;
+    var unit = 1;
+    function redraw(msg) { g.innerHTML = remGroupHtml(); if (msg) document.getElementById("remMsg").textContent = msg; }
+    g.addEventListener("change", function (e) {
+      if (e.target.id === "remTimeInput") {
+        var v = e.target.value;
+        if (/^\d{2}:\d{2}$/.test(v)) { setS("remTime", v); haptic(6); logActivity("settings_change", "Erinnerungszeit " + v); redraw(); renderRoute(); }
+      }
+    });
+    g.addEventListener("click", function (e) {
+      var u = e.target.closest("#remAddUnit [data-u]");
+      if (u) { unit = +u.getAttribute("data-u"); g.querySelectorAll("#remAddUnit button").forEach(function (x) { x.classList.toggle("active", x === u); }); haptic(6); return; }
+      var del = e.target.closest("[data-rem-del]");
+      if (del) { var d0 = +del.getAttribute("data-rem-del"); setS("remPresets", remPresets().filter(function (x) { return x !== d0; })); if (S("defReminder") === "d" + d0) setS("defReminder", "none"); haptic(8); redraw(); return; }
+      if (e.target.closest("#remAddBtn")) {
+        var n = parseInt(document.getElementById("remAddNum").value, 10), d = n * unit;
+        if (!(n >= 1)) { document.getElementById("remMsg").textContent = "Bitte eine Zahl eingeben."; return; }
+        if (d > 365) { document.getElementById("remMsg").textContent = "Höchstens ein Jahr vorher."; return; }
+        if ([1, 2, 7].indexOf(d) !== -1 || remPresets().indexOf(d) !== -1) { document.getElementById("remMsg").textContent = "„" + daysLabel(d) + "“ gibt es schon."; return; }
+        if (remPresets().length >= 6) { document.getElementById("remMsg").textContent = "Höchstens 6 eigene Optionen."; return; }
+        setS("remPresets", remPresets().concat([d])); haptic(10); logActivity("settings_change", "Erinnerungsoption " + daysLabel(d)); redraw();
+      }
+    });
   }
   function openSetDisplaySheet() {
     settingsSubPage("Darstellung & Bedienung",
@@ -3202,15 +3273,18 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   // Used in: neue Vorlesung (required) and Aufgaben/Prüfungen erstellen + bearbeiten (optional).
   function moduleBoxesHtml(selected) {
     if (!state.courses.length) return '<div class="mod-empty">Noch keine Module – leg unten eins an.</div>';
+    var sel = Array.isArray(selected) ? selected : selected ? [selected] : [];
     return state.courses.map(function (c) {
-      return '<button type="button" data-mod="' + c.id + '" class="' + (c.id === selected ? "active" : "") + '" title="' + escapeHtml(c.name) + '">' +
+      return '<button type="button" data-mod="' + c.id + '" class="' + (sel.indexOf(c.id) !== -1 ? "active" : "") + '" title="' + escapeHtml(c.name) + '">' +
         '<span class="dot" style="background:' + colorCss(c.color) + '"></span><span class="mname">' + escapeHtml(c.name) + "</span></button>";
     }).join("");
   }
-  function modulePickerHtml(id, selected, optional) {
-    if (selected && !courseById(selected)) selected = null;
-    return '<div class="mod-picker" id="' + id + '" data-value="' + (selected || "") + '" data-optional="' + (optional ? "1" : "") + '">' +
-      '<div class="seg-field mod-seg" id="' + id + '-boxes">' + moduleBoxesHtml(selected) + "</div>" +
+  function modulePickerHtml(id, selected, optional, multi) {
+    var sel = (Array.isArray(selected) ? selected : selected ? [selected] : []).filter(function (x) { return courseById(x); });
+    if (!multi) sel = sel.slice(0, 1);
+    return '<div class="mod-picker" id="' + id + '" data-value="' + sel.join(",") + '" data-optional="' + (optional ? "1" : "") + '" data-multi="' + (multi ? "1" : "") + '">' +
+      '<div class="seg-field mod-seg" id="' + id + '-boxes">' + moduleBoxesHtml(sel) + "</div>" +
+      (multi ? '<div class="mod-multi-hint" id="' + id + '-hint">' + multiHintText(sel.length) + "</div>" : "") +
       '<button type="button" class="add-course-inline" data-mod-add>+ Neues Modul</button>' +
       '<div class="mod-new" id="' + id + '-new" hidden>' +
         '<input type="text" id="' + id + '-newName" placeholder="Modulname, z. B. Statistik" autocomplete="off">' +
@@ -3220,17 +3294,21 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<div class="field-error" id="' + id + '-newMsg"></div>' +
       "</div></div>";
   }
-  function pickedModule(id) { var el = document.getElementById(id); return (el && el.getAttribute("data-value")) || null; }
+  function pickedModules(id) { var el = document.getElementById(id); return el && el.getAttribute("data-value") ? el.getAttribute("data-value").split(",") : []; }
+  function pickedModule(id) { return pickedModules(id)[0] || null; }
+  function multiHintText(n) { return n > 1 ? n + " Module gewählt · gilt für alle (modulübergreifend)" : "Mehrere Module antippen für eine modulübergreifende Prüfung oder Abgabe"; }
   function wireModulePicker(id, onChange) {
     var root = document.getElementById(id); if (!root) return;
-    var optional = root.getAttribute("data-optional") === "1";
+    var optional = root.getAttribute("data-optional") === "1", multi = root.getAttribute("data-multi") === "1";
     var form = document.getElementById(id + "-new");
     var nameIn = document.getElementById(id + "-newName");
     var msg = document.getElementById(id + "-newMsg");
     function setValue(v) {
-      root.setAttribute("data-value", v || "");
-      document.getElementById(id + "-boxes").innerHTML = moduleBoxesHtml(v);
-      if (onChange) onChange(v || null);
+      var arr = Array.isArray(v) ? v : v ? [v] : [];
+      root.setAttribute("data-value", arr.join(","));
+      document.getElementById(id + "-boxes").innerHTML = moduleBoxesHtml(arr);
+      var hint = document.getElementById(id + "-hint"); if (hint) hint.textContent = multiHintText(arr.length);
+      if (onChange) onChange(multi ? arr : arr[0] || null);
     }
     function closeForm() { form.hidden = true; nameIn.value = ""; msg.textContent = ""; }
     function saveNew() {
@@ -3242,12 +3320,18 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (!existing) { state.courses.push(c); saveState(); renderRoute(); logActivity("course_add", c.name); }
       haptic(10);
       closeForm();
-      setValue(c.id); // the new module is selected right away
+      if (multi) { var cur0 = pickedModules(id); if (cur0.indexOf(c.id) === -1) cur0.push(c.id); setValue(cur0); }
+      else setValue(c.id); // the new module is selected right away
     }
     root.addEventListener("click", function (e) {
       var box = e.target.closest("[data-mod]");
       if (box && root.contains(box)) {
         var v = box.getAttribute("data-mod");
+        if (multi) { // toggle each module on/off
+          var arr = pickedModules(id), at = arr.indexOf(v);
+          if (at === -1) arr.push(v); else if (optional || arr.length > 1) arr.splice(at, 1);
+          haptic(6); setValue(arr); return;
+        }
         var cur = root.getAttribute("data-value");
         setValue(v === cur ? (optional ? null : v) : v); // optional: tap again to clear
         return;
@@ -3371,7 +3455,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   // into an actual Date so the background checker knows when to fire.
   function reminderFieldHtml(id, chosen, customAt, visible) {
     return '<div class="field" id="' + id + '-wrap"' + (visible ? "" : " hidden") + '><label>Erinnerung</label>' +
-      '<div class="seg-field" id="' + id + '">' + REMINDER_OPTIONS.map(function (o) {
+      '<div class="seg-field" id="' + id + '">' + (function () {
+        var opts = reminderOptions();
+        // a stored choice that is no longer offered (preset removed) stays visible for this entry
+        if (chosen && !opts.some(function (o) { return o.key === chosen; }) && reminderDays(chosen) != null) opts.splice(opts.length - 1, 0, { key: chosen, label: daysLabel(reminderDays(chosen)) });
+        return opts; })().map(function (o) {
         return '<button type="button" data-rk="' + o.key + '" class="' + (o.key === chosen ? "active" : "") + '">' + o.label + "</button>";
       }).join("") + "</div>" +
       '<input type="datetime-local" id="' + id + '-custom" value="' + escapeHtml(customAt || "") + '"' + (chosen === "custom" ? "" : " hidden") + "></div>";
@@ -3405,8 +3493,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var d = new Date(reminder.customAt);
       return isNaN(d.getTime()) ? null : d;
     }
-    var offsetDays = reminder.type === "onday" ? 0 : reminder.type === "1day" ? 1 : reminder.type === "2day" ? 2 : reminder.type === "1week" ? 7 : 0;
-    var base = new Date(dateStr + "T09:00:00");
+    var offsetDays = reminderDays(reminder.type); if (offsetDays == null) offsetDays = 0;
+    var base = new Date(dateStr + "T" + remTime() + ":00");
     base.setDate(base.getDate() - offsetDays);
     return base;
   }
@@ -3487,7 +3575,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<div class="focus-meta">' + current.start + "–" + current.end + (current.room ? " · " + escapeHtml(current.room) : "") + ", noch " + (toMinutes(current.end) - nowMin) + " Min.</div>" +
         '<span class="open-cal">Im Kalender ansehen ›</span></button>';
       var linkedTasks = state.tasks.filter(function (t) { return !t.done && t.courseId === current.courseId; });
-      var linkedExams = state.exams.filter(function (ex) { return !ex.done && ex.courseId === current.courseId; });
+      var linkedExams = state.exams.filter(function (ex) { return !ex.done && examHasCourse(ex, current.courseId); });
       if (S("homeLinked") && (linkedTasks.length || linkedExams.length)) {
         body += '<div class="focus-linked"><div class="focus-linked-label">Für diesen Kurs offen</div>' +
           linkedTasks.map(function (t) { return '<button type="button" class="focus-linked-item" data-reveal="task" data-id="' + t.id + '"><span class="fl-text">' + escapeHtml(t.text) + '</span><span class="fl-chev" aria-hidden="true">›</span></button>'; }).join("") +
@@ -3896,7 +3984,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (returnTo) sheetBack("Termine verwalten", returnTo);
     var course = courseById(item.courseId);
     var linkedHtml = state.tasks.filter(function (t) { return t.courseId === item.courseId; }).map(taskRowHtml).join("") +
-      state.exams.filter(function (ex) { return ex.courseId === item.courseId; }).map(examRowHtml).join("");
+      state.exams.filter(function (ex) { return examHasCourse(ex, item.courseId); }).map(examRowHtml).join("");
     openSheet(
       '<div class="sheet-title" id="editLecSheetTitle">' + lectureSheetTitle(entryType(item), false) + "</div>" +
       '<div class="field"><label>Kurstitel</label><input type="text" id="editLecName" value="' + escapeHtml(course ? course.name : "") + '"></div>' +
@@ -5667,16 +5755,29 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   // ======================================================================
   // EXAMS (Liste/Kalender × Offen/Erledigt)
   // ======================================================================
+  function shortDay(ds) { var p = ds.split("-"); return p[2] + "." + p[1] + "."; }
+  // progress of a Bearbeitungszeitraum: { pct, label } or null
+  function periodInfo(ex) {
+    if (ex.type !== "submission" || !ex.startDate || !ex.date) return null;
+    var a = new Date(ex.startDate + "T00:00:00"), b = new Date(ex.date + "T00:00:00"), t = startOfDay(new Date());
+    var total = Math.round((b - a) / 864e5) + 1, day = Math.round((t - a) / 864e5) + 1;
+    var label = day < 1 ? "beginnt " + (day === 0 ? "morgen" : "in " + (1 - day) + " Tagen") : day > total ? "Zeitraum vorbei" : "Tag " + day + " von " + total;
+    return { pct: Math.max(0, Math.min(100, Math.round((Math.min(Math.max(day, 0), total)) / total * 100))), label: label, total: total, running: day >= 1 && day <= total };
+  }
   function examRowHtml(ex) {
-    var c = courseById(ex.courseId);
     var d = daysUntil(ex.date);
     var cls = d < 0 ? "" : d <= 3 ? "urgent" : d <= 10 ? "soon" : "";
     var tags = '<span class="tag type ' + (ex.type === "exam" ? "exam" : "submission") + '">' + (ex.type === "exam" ? "Prüfung" : "Abgabe") + "</span>" +
       '<span class="tag due ' + cls + '">' + formatDue(ex.date) + "</span>";
-    if (c) tags += '<span class="tag"><span class="dot" style="background:' + colorCss(c.color) + '"></span>' + escapeHtml(c.name) + "</span>";
+    var pi = periodInfo(ex);
+    if (pi) tags += '<span class="tag period"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12h16M4 8v8M20 8v8"/></svg>' + shortDay(ex.startDate) + "–" + shortDay(ex.date) + "</span>";
+    var cs = examCourseIds(ex).map(courseById).filter(Boolean);
+    if (cs.length > 1) tags += '<span class="tag multi-mod" title="Modulübergreifend">' + cs.map(function (c) { return '<span class="dot" style="background:' + colorCss(c.color) + '"></span>'; }).join("") + escapeHtml(cs.map(function (c) { return c.name; }).join(" + ")) + "</span>";
+    else if (cs.length) tags += '<span class="tag"><span class="dot" style="background:' + colorCss(cs[0].color) + '"></span>' + escapeHtml(cs[0].name) + "</span>";
     if (ex.grade != null) tags += '<span class="tag grade-tag ' + (gradePassed(ex.grade) ? "ok" : "bad") + '">Note ' + fmtGrade(ex.grade) + "</span>";
     var row = '<div class="row"><button class="check' + (ex.done ? " checked" : "") + '" data-id="' + ex.id + '" data-action="toggle-exam">' + (ex.done ? "✓" : "") + "</button>" +
-      '<span class="row-main" data-action="open-exam" data-id="' + ex.id + '"><span class="row-title' + (ex.done ? " done" : "") + '">' + escapeHtml(ex.title) + '</span><div class="row-tags">' + tags + "</div></span>" +
+      '<span class="row-main" data-action="open-exam" data-id="' + ex.id + '"><span class="row-title' + (ex.done ? " done" : "") + '">' + escapeHtml(ex.title) + '</span><div class="row-tags">' + tags + "</div>" +
+      (pi && !ex.done ? '<div class="period-bar' + (pi.running ? "" : " idle") + '"><i style="width:' + pi.pct + '%"></i></div><div class="period-label">Bearbeitung · ' + pi.label + "</div>" : "") + "</span>" +
       '<button class="row-del" data-del-exam="' + ex.id + '" title="Löschen">✕</button></div>';
     return '<div class="swipe-wrap" data-swipe-id="' + ex.id + '" data-swipe-kind="exam">' +
       '<button type="button" class="swipe-bg swipe-bg-complete">' + SWIPE_CHECK_ICON + (ex.done ? "Wiederherstellen" : "Erledigt") + "</button>" +
@@ -5690,9 +5791,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
   function examsDateMarkers(dateStr) {
     var colors = [];
-    state.exams.filter(function (ex) { return ex.date === dateStr && (!examsCourseFilter || ex.courseId === examsCourseFilter); }).forEach(function (ex) {
-      var col = ex.type === "exam" ? "red" : "blue";
-      if (colors.indexOf(col) === -1) colors.push(col);
+    state.exams.filter(function (ex) { return (!examsCourseFilter || examHasCourse(ex, examsCourseFilter)); }).forEach(function (ex) {
+      var col = null;
+      if (ex.date === dateStr) col = ex.type === "exam" ? "red" : "blue";
+      else if (ex.type === "submission" && ex.startDate && ex.startDate === dateStr) col = "teal"; // start of a Bearbeitungszeitraum
+      if (col && colors.indexOf(col) === -1) colors.push(col);
     });
     return colors.slice(0, 4);
   }
@@ -5711,7 +5814,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var filtered = state.exams.filter(function (ex) {
         if (ex.done && doneHidden(ex)) return false;
         var statusOk = examsStatusFilter === "open" ? !ex.done : ex.done;
-        return statusOk && (!examsCourseFilter || ex.courseId === examsCourseFilter);
+        return statusOk && (!examsCourseFilter || examHasCourse(ex, examsCourseFilter));
       });
       renderExamListInto(document.getElementById("examList"), filtered);
     } else {
@@ -5720,8 +5823,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         (selectedExamDate ? '<button class="link" id="examsCalReset">Alle anzeigen</button>' : "") + "</div>" +
         '<div class="row-list" id="examsCalDetail"></div>';
       renderMonthCalendarGeneric(document.getElementById("examsMonthHolder"), examsMonthCursor, "exams", examsDateMarkers, selectedExamDate);
-      var list = (selectedExamDate ? state.exams.filter(function (ex) { return ex.date === selectedExamDate; }) : state.exams.slice())
-        .filter(function (ex) { return !examsCourseFilter || ex.courseId === examsCourseFilter; });
+      // a selected day also lists submissions whose Bearbeitungszeitraum includes it
+      var list = (selectedExamDate ? state.exams.filter(function (ex) { return ex.date === selectedExamDate || (ex.type === "submission" && ex.startDate && ex.startDate <= selectedExamDate && selectedExamDate <= ex.date); }) : state.exams.slice())
+        .filter(function (ex) { return !examsCourseFilter || examHasCourse(ex, examsCourseFilter); });
       document.getElementById("examsCalDetailTitle").textContent = selectedExamDate ? formatDateLong(selectedExamDate) : "Alle Prüfungen";
       renderExamListInto(document.getElementById("examsCalDetail"), list);
       if (selectedExamDate) document.getElementById("examsCalReset").addEventListener("click", function () { selectedExamDate = null; renderExams(); });
@@ -5752,7 +5856,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   // grade of a module: its own grade wins; otherwise from its exams (a failed try is ignored once it's passed)
   function moduleGrade(c) {
     if (validGrade(c.grade)) return { grade: c.grade, src: "own" };
-    var gs = state.exams.filter(function (ex) { return ex.courseId === c.id && validGrade(ex.grade); }).map(function (ex) { return ex.grade; });
+    var gs = state.exams.filter(function (ex) { return examHasCourse(ex, c.id) && validGrade(ex.grade); }).map(function (ex) { return ex.grade; });
     if (!gs.length) return { grade: null, src: null };
     var nums = gs.filter(function (g) { return typeof g === "number"; });
     var passedNums = nums.filter(function (g) { return g <= 4.0; });
@@ -5854,7 +5958,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function openModuleGradeSheet(id) {
     var c = courseById(id); if (!c) { openGradesSheet(); return; }
     sheetBack("Noten & Credits", openGradesSheet);
-    var exG = state.exams.filter(function (ex) { return ex.courseId === id && validGrade(ex.grade); });
+    var exG = state.exams.filter(function (ex) { return examHasCourse(ex, id) && validGrade(ex.grade); });
     var auto = moduleGrade(Object.assign({}, c, { grade: null }));
     var e = Number(c.ects) > 0 ? Number(c.ects) : "";
     openSheet('<div class="sheet-title">Note &amp; ECTS</div>' +
@@ -5887,11 +5991,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   // quick sheet after ticking off an exam
   function openExamGradeSheet(id) {
     var ex = state.exams.filter(function (x) { return x.id === id; })[0]; if (!ex) return;
-    var c = courseById(ex.courseId);
+    var cs = examCourseIds(ex).map(courseById).filter(Boolean), c = cs[0];
+    var names = cs.map(function (x) { return "„" + escapeHtml(x.name) + "“"; });
     openSheet('<div class="sheet-title">Note eintragen</div>' +
-      '<p class="grade-hint" style="margin:-0.3rem 0 1rem">' + escapeHtml(ex.title) + (c ? " · " + escapeHtml(c.name) : "") + "</p>" +
+      '<p class="grade-hint" style="margin:-0.3rem 0 1rem">' + escapeHtml(ex.title) + (cs.length ? " · " + cs.map(function (x) { return escapeHtml(x.name); }).join(" + ") : "") + "</p>" +
       gradeGridHtml("quickGrade", ex.grade, false) +
-      (c ? '<p class="grade-hint">Die Note zählt automatisch für das Modul „' + escapeHtml(c.name) + "“.</p>" : '<p class="grade-hint">Ordne die Prüfung einem Modul zu, damit die Note in den Schnitt einfließt.</p>') +
+      (cs.length > 1 ? '<p class="grade-hint">Die Note zählt automatisch für die Module ' + names.slice(0, -1).join(", ") + " und " + names[names.length - 1] + ".</p>"
+        : c ? '<p class="grade-hint">Die Note zählt automatisch für das Modul „' + escapeHtml(c.name) + "“.</p>" : '<p class="grade-hint">Ordne die Prüfung einem Modul zu, damit die Note in den Schnitt einfließt.</p>') +
       '<button class="sheet-primary" id="saveQuickGradeBtn" style="margin-top:1rem">Speichern</button>');
     wireGradeGrid("quickGrade");
     document.getElementById("saveQuickGradeBtn").addEventListener("click", function () {
@@ -5903,25 +6009,58 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     });
   }
 
+  // ---- Bearbeitungszeitraum (Abgaben): optional start date, "date" stays the deadline ----
+  function periodFieldHtml(p, start, isSub) {
+    return '<div class="field period-field" id="' + p + 'Period"' + (isSub ? "" : " hidden") + '>' +
+      '<div class="set-group" style="margin:0"><div class="set-row"><span class="set-label">Bearbeitungszeitraum<small>Von wann bis wann du daran arbeitest</small></span>' +
+      '<input type="checkbox" class="ios-switch" role="switch" id="' + p + 'PeriodOn" aria-label="Bearbeitungszeitraum"' + (start ? " checked" : "") + "></div></div>" +
+      '<div class="period-start" id="' + p + 'PeriodStartWrap"' + (start ? "" : " hidden") + '><label>Beginn (von)</label>' + dateFieldBtnHtml(p + "Start", start || null, "Beginn wählen") + "</div></div>";
+  }
+  function wirePeriodField(p, dateLabelEl) {
+    var on = document.getElementById(p + "PeriodOn"), wrap = document.getElementById(p + "PeriodStartWrap");
+    wireDateField(p + "Start", { allowClear: false, placeholder: "Beginn wählen" });
+    function sync() {
+      var box = document.getElementById(p + "Period");
+      wrap.hidden = !on.checked;
+      if (dateLabelEl) dateLabelEl.textContent = !box.hidden && on.checked ? "Abgabe (bis)" : "Datum";
+    }
+    on.addEventListener("change", function () { haptic(6); sync(); });
+    return {
+      setType: function (t) { document.getElementById(p + "Period").hidden = t !== "submission"; sync(); },
+      value: function (type) { return type === "submission" && on.checked ? document.getElementById(p + "Start").getAttribute("data-date") || "" : ""; },
+      sync: sync
+    };
+  }
+  function periodError(type, start, date, period) {
+    if (type !== "submission" || !document.getElementById(period + "PeriodOn").checked) return "";
+    if (!start) return "Bitte den Beginn des Bearbeitungszeitraums wählen.";
+    if (start > date) return "Der Beginn muss vor der Abgabe liegen.";
+    return "";
+  }
+  function applyPeriod(ex, type, start) { if (type === "submission" && start) ex.startDate = start; else delete ex.startDate; }
+
   function openExamSheet() {
     var preDate = selectedDateFor(currentView()); // selected calendar day → prefilled date
     openSheet(
       '<div class="sheet-title">Neue Prüfung / Abgabe</div>' +
       '<div class="field"><label>Titel</label><input type="text" id="examTitle" placeholder="z. B. Klausur Statistik"></div>' +
       '<div class="field"><label>Art</label><div class="seg-field" id="examType"><button type="button" data-t="exam" class="active">Prüfung</button><button type="button" data-t="submission">Abgabe</button></div></div>' +
-      '<div class="field"><label>Datum</label>' + dateFieldBtnHtml("examDate", preDate, "Datum wählen") + "</div>" +
+      '<div class="field"><label id="examDateLabel">Datum</label>' + dateFieldBtnHtml("examDate", preDate, "Datum wählen") + "</div>" +
+      periodFieldHtml("exam", null, false) +
       reminderFieldHtml("examReminder", S("defReminder"), "", !!preDate) +
-      '<div class="field"><label>Modul (optional)</label>' + modulePickerHtml("examCourse", null, true) + "</div>" +
+      '<div class="field"><label>Modul (optional)</label>' + modulePickerHtml("examCourse", null, true, true) + "</div>" +
       '<button class="sheet-primary" id="saveExamBtn">Hinzufügen</button>' +
       '<div class="field-error" id="examSheetMsg"></div>'
     );
     var type = "exam";
+    var period = wirePeriodField("exam", document.getElementById("examDateLabel"));
     var seg = document.getElementById("examType");
     seg.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       haptic(8);
       type = b.getAttribute("data-t");
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
+      period.setType(type);
     });
     wireReminderField("examReminder");
     wireModulePicker("examCourse");
@@ -5939,12 +6078,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         document.getElementById("examSheetMsg").textContent = "Bitte ein Datum auswählen.";
         return;
       }
+      var start = period.value(type), pErr = periodError(type, start, date, "exam");
+      if (pErr) { document.getElementById("examSheetMsg").textContent = pErr; return; }
       haptic(10);
-      state.exams.push(touch({
-        id: uid(), title: title, type: type, date: date, courseId: pickedModule("examCourse"), done: false,
-        reminder: readReminderFromField("examReminder", date), reminderFired: false
-      }));
-      logActivity("exam_add", shortText(title) + " · " + (type === "exam" ? "Prüfung" : "Abgabe") + " · " + date);
+      var nex = { id: uid(), title: title, type: type, date: date, done: false, reminder: readReminderFromField("examReminder", date), reminderFired: false };
+      setExamCourses(nex, pickedModules("examCourse")); applyPeriod(nex, type, start);
+      state.exams.push(touch(nex));
+      logActivity("exam_add", shortText(title) + " · " + (type === "exam" ? "Prüfung" : "Abgabe") + " · " + (start ? start + " bis " : "") + date + (nex.courseIds ? " · " + nex.courseIds.length + " Module" : ""));
       saveState(); closeSheet(); renderRoute();
     });
   }
@@ -5958,21 +6098,24 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="field"><label>Art</label><div class="seg-field" id="editExamType">' +
       '<button type="button" data-t="exam" class="' + (ex.type === "exam" ? "active" : "") + '">Prüfung</button>' +
       '<button type="button" data-t="submission" class="' + (ex.type === "submission" ? "active" : "") + '">Abgabe</button></div></div>' +
-      '<div class="field"><label>Datum</label>' + dateFieldBtnHtml("editExamDate", ex.date || null, "Datum wählen") + "</div>" +
+      '<div class="field"><label id="editExamDateLabel">' + (ex.type === "submission" && ex.startDate ? "Abgabe (bis)" : "Datum") + "</label>" + dateFieldBtnHtml("editExamDate", ex.date || null, "Datum wählen") + "</div>" +
+      periodFieldHtml("editExam", ex.startDate || null, ex.type === "submission") +
       reminderFieldHtml("editExamReminder", ex.reminder ? ex.reminder.type : "none", ex.reminder ? ex.reminder.customAt : "", !!ex.date) +
-      '<div class="field"><label>Modul (optional)</label>' + modulePickerHtml("editExamCourse", ex.courseId, true) + "</div>" +
+      '<div class="field"><label>Modul (optional)</label>' + modulePickerHtml("editExamCourse", examCourseIds(ex), true, true) + "</div>" +
       '<div class="field"><label>Note (optional)</label>' + gradeGridHtml("editExamGrade", ex.grade, false) + "</div>" +
       '<button class="sheet-primary" id="saveEditExamBtn">Speichern</button>' +
       '<div class="field-error" id="editExamSheetMsg"></div>' +
       '<button class="sheet-secondary sheet-danger" id="deleteEditExamBtn">Löschen</button>'
     );
     var type = ex.type;
+    var period = wirePeriodField("editExam", document.getElementById("editExamDateLabel"));
     var seg = document.getElementById("editExamType");
     seg.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       haptic(8);
       type = b.getAttribute("data-t");
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
+      period.setType(type);
     });
     wireReminderField("editExamReminder");
     wireModulePicker("editExamCourse");
@@ -5991,9 +6134,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         document.getElementById("editExamSheetMsg").textContent = "Bitte ein Datum auswählen.";
         return;
       }
+      var start = period.value(type), pErr = periodError(type, start, date, "editExam");
+      if (pErr) { document.getElementById("editExamSheetMsg").textContent = pErr; return; }
       haptic(10);
       ex.title = title; ex.type = type; ex.date = date;
-      ex.courseId = pickedModule("editExamCourse");
+      setExamCourses(ex, pickedModules("editExamCourse")); applyPeriod(ex, type, start);
       ex.reminder = readReminderFromField("editExamReminder", date);
       ex.reminderFired = false;
       var gBefore = ex.grade == null ? null : ex.grade;
@@ -6596,7 +6741,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.75", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.76", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -6770,12 +6915,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="set-group" id="pushPrefs">' +
         rowSelect("pushCourse", "Vor Kursbeginn", [[0, "Aus"], [5, "5 Min."], [10, "10 Min."], [15, "15 Min."], [30, "30 Min."], [60, "1 Std."]]) +
         rowSelect("pushExam", "Prüfungen &amp; Abgaben", [[0, "Aus"], [1, "1 Tag vorher"], [3, "3 Tage vorher"], [7, "1 Woche vorher"]]) +
-        rowSelect("pushTask", "Aufgaben-Fristen", [["off", "Aus"], ["eve", "Vortag, 18 Uhr"], ["day", "Am Tag, 9 Uhr"]]) +
+        rowSelect("pushTask", "Aufgaben-Fristen", [["off", "Aus"], ["eve", "Vortag, 18 Uhr"], ["day", "Am Tag, " + remTimeLabel()]]) +
         rowSwitch("pushItems", "Eigene Erinnerungen", "die du bei einer Aufgabe oder Prüfung setzt") +
         rowSwitch("pushIssues", "Doppelte &amp; Überschneidungen", "sobald neue Termin-Konflikte im Plan entstehen") +
       "</div>" +
       (on ? '<button class="sheet-secondary" id="pushTestBtn" style="margin-top:0.9rem">Test-Mitteilung senden</button>' : "") +
-      '<div class="set-note">Diese Auswahl gilt für alle deine Geräte, auf denen Push an ist. Prüfungen &amp; Abgaben kommen um 9 Uhr.</div>');
+      '<div class="set-note">Diese Auswahl gilt für alle deine Geräte, auf denen Push an ist. Prüfungen &amp; Abgaben kommen um ' + remTimeLabel() + ' (änderbar unter Anpassen → Aufgaben &amp; Prüfungen).</div>');
     wireSetControls(document.getElementById("pushPrefs"), function () {});
     var tg = document.getElementById("pushToggle"), msg = document.getElementById("pushMsg");
     if (tg) tg.addEventListener("change", function () {
