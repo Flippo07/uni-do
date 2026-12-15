@@ -690,6 +690,13 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .ects-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .4s cubic-bezier(.22,1,.36,1); }
 .grade-sum { background: var(--card-2); border-radius: 14px; padding: 0.95rem; margin-bottom: 1rem; }
 .grade-sum-row { display: flex; gap: 0.6rem; }
+.grade-pf { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
+.grade-pf span { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; font-weight: 600; padding: 0.28rem 0.6rem 0.28rem 0.45rem; border-radius: 999px; }
+.grade-pf svg { width: 14px; height: 14px; }
+.grade-pf .ok { color: var(--green); background: color-mix(in srgb, var(--green) 15%, transparent); }
+.grade-pf .bad { color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
+.grade-pf .bad.zero { color: var(--fg-dim); background: var(--fill); }
+.grade-fail-txt { color: var(--red); white-space: nowrap; }
 .grade-sum-row > div { flex: 1; min-width: 0; }
 .grade-sum-row b { display: block; font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .grade-sum-row span { font-size: 0.78rem; color: var(--fg-dim); }
@@ -981,7 +988,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 /* FAB: sits just above the glass bar on the right, never covering it */
 .fab {
   pointer-events: auto; position: fixed; right: max(18px, env(safe-area-inset-right, 0px));
-  bottom: calc(var(--tabbar-gap) + 4.15rem); z-index: 21;
+  bottom: calc(var(--tabbar-gap) + 6.45rem); z-index: 21;
   width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
   background: var(--accent); color: #fff; font-size: 1.6rem; font-weight: 400; line-height: 1;
   display: flex; align-items: center; justify-content: center;
@@ -1062,7 +1069,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 :root { --ios-gap: 0px; }
 #app, .game-overlay, .sheet-backdrop, .auth-gate, .auth-gate-bg, .plan-fade, .sheet, .tabbar-wrap { bottom: calc(0px - var(--ios-gap)); }
 .undo-toast { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px) - var(--ios-gap)); }
-.fab { bottom: calc(var(--tabbar-gap) + 4.15rem - var(--ios-gap)); }
+.fab { bottom: calc(var(--tabbar-gap) + 6.45rem - var(--ios-gap)); }
 #safeTopProbe { position: fixed; top: 0; left: 0; width: 0; height: 0; padding-top: env(safe-area-inset-top, 0px); visibility: hidden; pointer-events: none; }
 </style>
 
@@ -1977,6 +1984,19 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     else line.textContent = "Status: noch nicht aktiviert.";
   }
 
+  // phones: open the share sheet with the file (iOS: "In Dateien sichern"); returns false when not available
+  function shareBackup(done) {
+    try {
+      var touch = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+      if (!touch || !navigator.share || !navigator.canShare || typeof File !== "function") return false;
+      var file = new File([JSON.stringify(state, null, 2)], "uni-do-backup-" + dateStrOf(new Date()) + ".json", { type: "application/json" });
+      if (!navigator.canShare({ files: [file] })) return false;
+      navigator.share({ files: [file], title: "Uni Do Backup" }).then(function () { done("shared"); }, function (e) {
+        done(e && e.name === "AbortError" ? "cancel" : "error");
+      });
+      return true;
+    } catch (e) { return false; }
+  }
   function downloadBackup() {
     try {
       var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -2149,7 +2169,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="settings-section-title">Über Uni Do</div>' +
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.74<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.75<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2188,6 +2208,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     document.getElementById("importBackupInputLabel").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("importBackupInput").click(); } });
     document.getElementById("exportBackupBtn").addEventListener("click", function () {
       var msg = document.getElementById("settingsDataMsg");
+      var logIt = function () { logActivity("backup_export", state.courses.length + " Module, " + state.schedule.length + " Termine, " + state.tasks.length + " Aufgaben, " + state.exams.length + " Prüfungen"); };
+      var shared = shareBackup(function (res) {
+        if (res === "shared") { msg.textContent = "Backup gesichert."; logIt(); }
+        else if (res === "cancel") msg.textContent = "";
+        else { var ok2 = downloadBackup(); msg.textContent = ok2 ? "Backup wird heruntergeladen …" : "Export hier nicht möglich."; if (ok2) logIt(); }
+      });
+      if (shared) { msg.textContent = "Wähle „In Dateien sichern“, um das Backup zu speichern."; return; }
       var okB = downloadBackup();
       msg.textContent = okB ? "Backup wird heruntergeladen …" : "Export hier nicht möglich — funktioniert, sobald die Seite extern gehostet ist.";
       if (okB) logActivity("backup_export", state.courses.length + " Module, " + state.schedule.length + " Termine, " + state.tasks.length + " Aufgaben, " + state.exams.length + " Prüfungen");
@@ -4684,7 +4711,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         if (!dup) fresh++;
         html += '<div class="tt-ev' + (dup ? " dup" : "") + '"><span class="t">' + ev.start + "–" + ev.end + '</span><span class="m">' +
           escapeHtml(ev.title) + " · " + TT_TYPE_LABEL[ev.type] + (dup ? " · schon vorhanden" : "") +
-          "<small>" + escapeHtml([ev.room ? "Raum " + ev.room : "", ev.people].filter(Boolean).join(" · ")) + "</small></span></div>";
+          "<small>" + escapeHtml([ev.room ? roomLabel(ev.room) : "", ev.people].filter(Boolean).join(" · ")) + "</small></span></div>";
       });
       prev.innerHTML = html || '<div class="tt-hint">Für diese Gruppe stehen in der PDF keine Termine.</div>';
       btn.disabled = fresh === 0;
@@ -4870,6 +4897,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (!(t > 1577836800000 && t < Date.now() + 864e5)) return "";
     var d = new Date(t); return " · eingetragen " + pad2(d.getDate()) + "." + pad2(d.getMonth() + 1) + ".";
   }
+  // "D201" → "Raum D201"; "Raum 2.14", "Hörsaal 1", "Online (Zoom)" stay as they are (no "Raum Raum …")
+  function roomLabel(r) { r = String(r || "").trim(); return /^(raum|room)\b/i.test(r) || !/^[A-Za-z]{0,2}[ .-]?\d/.test(r) ? r : "Raum " + r; }
   var dupChoice = {}; // remembers the user's pick per group for this session, so an Undo doesn't flip the preselection
   function openDuplicatesSheet() {
     var groups = duplicateGroups();
@@ -4897,7 +4926,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       g.items.forEach(function (x, i) {
         var src = DUP_SRC[x.src] || "Von Hand angelegt";
         html += '<label class="dup-row"><input type="radio" class="dup-radio" name="dupg' + gi + '" data-dup-group="' + escapeHtml(g.key) + '" value="' + x.id + '"' + (x.id === keep[g.key] ? " checked" : "") + ">" +
-          '<span class="dup-info"><span class="dup-line"><span class="mgr-type">' + COURSE_TYPES[entryType(x)] + "</span>" + (x.room ? '<span class="dup-room">Raum ' + escapeHtml(x.room) + "</span>" : "") + "</span>" +
+          '<span class="dup-info"><span class="dup-line"><span class="mgr-type">' + COURSE_TYPES[entryType(x)] + "</span>" + (x.room ? '<span class="dup-room">' + escapeHtml(roomLabel(x.room)) + "</span>" : "") + "</span>" +
           "<small>" + src + addedLabel(x) + (i === 0 ? " · neuester" : "") + "</small></span>" +
           '<span class="dup-state">' + (x.id === keep[g.key] ? "Behalten" : "Löschen") + "</span></label>";
       });
@@ -5027,7 +5056,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
           : o.why ? '<span class="ovl-why weak">' + escapeHtml(o.why) + "</span>" : "";
         html += '<label class="dup-row"><input type="radio" class="dup-radio ovl-radio" name="ovlg' + gi + '" data-ovl-group="' + escapeHtml(g.key) + '" value="' + x.id + '"' + (x.id === keep[g.key] ? " checked" : "") + ">" +
           '<span class="dup-info" style="--c:' + colorCss(c && c.color) + '"><span class="dup-line"><span class="ovl-name"><i></i>' + escapeHtml(c ? c.name : "Kurs") + '</span><span class="mgr-type">' + COURSE_TYPES[entryType(x)] + "</span></span>" +
-          '<span class="dup-line"><span class="ovl-time">' + x.start + "–" + x.end + "</span>" + (x.room ? '<span class="dup-room">· Raum ' + escapeHtml(x.room) + "</span>" : "") + "</span>" +
+          '<span class="dup-line"><span class="ovl-time">' + x.start + "–" + x.end + "</span>" + (x.room ? '<span class="dup-room">· ' + escapeHtml(roomLabel(x.room)) + "</span>" : "") + "</span>" +
           "<small>" + (DUP_SRC[x.src] || "Von Hand angelegt") + addedLabel(x) + (x.date ? "" : " · wöchentlich, gilt für alle Wochen") + "</small>" + why + "</span>" +
           '<span class="dup-state"></span></label>';
       });
@@ -5747,7 +5776,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     });
     var avg = wSum ? wGrades / wSum : (plainN ? plainSum / plainN : null);
     var goal = Number(S("ectsGoal")) > 0 ? Number(S("ectsGoal")) : 180;
-    return { avg: avg, weighted: !!wSum, ects: ectsSum, goal: goal, passed: passedN, graded: gradedN, missingEcts: wSum ? missingEcts : 0 };
+    return { avg: avg, weighted: !!wSum, ects: ectsSum, goal: goal, passed: passedN, failed: gradedN - passedN, graded: gradedN, missingEcts: wSum ? missingEcts : 0 };
   }
   function gradeCardHtml() {
     if (!state.courses.length) return "";
@@ -5755,7 +5784,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     return '<button type="button" class="grade-card" id="gradesCardBtn"><div class="grade-card-top">' +
       (st.avg != null ? '<span class="grade-avg">' + fmtAvg(st.avg) + "</span>" : '<span class="grade-avg empty">Ø –</span>') +
       '<span class="grade-meta"><strong>Noten &amp; Credits</strong><small>' + fmtNum(st.ects) + " / " + fmtNum(st.goal) + " ECTS" +
-      (st.passed ? " · " + st.passed + (st.passed === 1 ? " Modul" : " Module") + " bestanden" : " · noch keine Noten") + "</small></span>" +
+      (st.graded ? " · " + st.passed + " bestanden" + (st.failed ? ' · <span class="grade-fail-txt">' + st.failed + " nicht bestanden</span>" : "") : " · noch keine Noten") + "</small></span>" +
       '<span class="grade-chev" aria-hidden="true">›</span></div>' +
       '<div class="ects-bar"><i style="width:' + pct + '%"></i></div></button>';
   }
@@ -5804,6 +5833,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "<div><b>" + (st.avg != null ? fmtAvg(st.avg) : "–") + "</b><span>Notenschnitt" + (st.avg != null && st.weighted ? " (nach ECTS)" : "") + "</span></div>" +
         "<div><b>" + fmtNum(st.ects) + '<small style="font-size:0.9rem; font-weight:600; color:var(--fg-dim)"> / ' + fmtNum(st.goal) + "</small></b><span>ECTS erreicht</span></div>" +
       '</div><div class="ects-bar"><i style="width:' + pct + '%"></i></div>' +
+      (st.graded ? '<div class="grade-pf"><span class="ok">' + SET_ICONS.check + st.passed + (st.passed === 1 ? " Modul" : " Module") + " bestanden</span>" +
+        '<span class="bad' + (st.failed ? "" : " zero") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>' + st.failed + " nicht bestanden</span></div>" : "") +
       (st.missingEcts ? '<p class="grade-hint">' + st.missingEcts + (st.missingEcts === 1 ? " benotetes Modul hat" : " benotete Module haben") + " noch keine ECTS und " + (st.missingEcts === 1 ? "zählt" : "zählen") + " nicht zum Schnitt.</p>" : "") +
       "</div>" +
       (rows ? '<div class="settings-section-title">Module</div><div class="set-group">' + rows + "</div>" : '<p class="grade-hint">Lege zuerst Module an.</p>') +
@@ -6565,7 +6596,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.74", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.75", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -6709,6 +6740,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     imp.addEventListener("click", function () { haptic(6); close(function () { openImportSheet(false); }); });
     document.getElementById("introSkip").addEventListener("click", function () { haptic(6); close(); });
     document.getElementById("introDots").addEventListener("click", function (e) { var b = e.target.closest("[data-go]"); if (b) { haptic(4); go(+b.getAttribute("data-go")); } });
+    ov.addEventListener("click", function (e) { if (e.target === ov) { haptic(6); close(); } }); // tap on the blurred background
     ov.addEventListener("keydown", function (e) {
       if (e.key === "ArrowRight") go(cur + 1); else if (e.key === "ArrowLeft") go(cur - 1); else if (e.key === "Escape") close();
     });
