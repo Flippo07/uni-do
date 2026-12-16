@@ -160,9 +160,9 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 .focus-badge.live { background: color-mix(in srgb, var(--green) 20%, transparent); color: var(--green); }
 .focus-badge.next { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
 .focus-badge.none { background: var(--fill); color: var(--fg-dim); }
-.focus-title { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 0.15rem; }
+.focus-title { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 0.15rem; display: flex; align-items: center; gap: 0.45rem; min-width: 0; }
 .focus-meta { font-size: 0.88rem; color: var(--fg-dim); }
-.focus-course-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 0.4rem; }
+.focus-course-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; } /* centred on the text line (1.79) */
 /* running course: the dot in the green "Läuft gerade" badge pulses */
 .focus-badge .live-dot { position: relative; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
 .focus-badge .live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--green); animation: livePulse 1.6s ease-out infinite; }
@@ -463,7 +463,7 @@ button.week-col-header:active { background: var(--fill); }
 }
 .field input[type="datetime-local"]::-webkit-date-and-time-value, .field input[type="date"]::-webkit-date-and-time-value { text-align: left; min-width: 0; }
 .field input[hidden] { display: none !important; } /* "Eigene Zeit" field only when chosen (1.78: display:block above must not show it) */
-.field .seg-field + input[type="datetime-local"] { margin-top: 0.55rem; }
+.field .seg-field + input[type="datetime-local"] { margin-top: 0.6rem; min-height: 2.9rem; padding: 0.6rem 1rem; font-size: 1rem; line-height: 1.3; }
 .date-field-btn {
   width: 100%; background: var(--fill); border: 1px solid var(--separator); border-radius: 10px;
   padding: 0.6rem 0.7rem; color: var(--fg); text-align: left; cursor: pointer;
@@ -722,6 +722,21 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .rem-add .seg { flex: 0 0 auto; }
 .rem-add-btn { border: 0; border-radius: 10px; background: var(--accent); color: #fff; font: inherit; font-size: 0.85rem; font-weight: 600; padding: 0.45rem 0.8rem; cursor: pointer; }
 #remTimeInput { font-size: 16px; padding: 0.35rem 0.5rem; background: var(--fill); border: 0; border-radius: 9px; color: var(--fg); font-family: inherit; }
+.grade-grid.pf { grid-template-columns: 1fr 1fr; }
+.grade-grid.pf .pf-ok.active { background: var(--green); border-color: var(--green); color: #fff; }
+.grade-grid.pf .pf-bad.active { background: var(--red); border-color: var(--red); color: #fff; }
+.result-field .seg-field { margin-bottom: 0.2rem; }
+.result-grid-wrap { margin-top: 0.75rem; }
+.result-grid-wrap label { display: block; font-size: 0.8rem; color: var(--fg-dim); margin-bottom: 0.4rem; }
+.result-mod { margin-top: 0.8rem; }
+.result-mod-name { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
+.result-mod-name .dot { width: 9px; height: 9px; border-radius: 50%; }
+.grade-open { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.65rem; font-size: 0.8rem; font-weight: 600; color: var(--red); }
+.grade-open .issue-badge { position: static; box-shadow: none; }
+.grade-open-title { color: var(--red); }
+.result-ask { font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-left: auto; padding-left: 0.4rem; white-space: nowrap; }
+.rem-quick { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.rem-quick-btn { border: 0; background: var(--fill); color: var(--accent); font: inherit; font-size: 0.8rem; font-weight: 600; border-radius: 999px; padding: 0.3rem 0.7rem; cursor: pointer; }
 .grade-fail-txt { color: var(--red); white-space: nowrap; }
 .grade-sum-row > div { flex: 1; min-width: 0; }
 .grade-sum-row b { display: block; font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -1328,17 +1343,23 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   var HOUR_START = 7, HOUR_END = 21, HOUR_PX = 58;
   var COURSE_TYPES = { lecture: "Vorlesung", tutorial: "Übung", seminar: "Seminar", extra: "Extra" };
   var COURSE_TYPE_KEYS = ["lecture", "tutorial", "seminar", "extra"];
-  // reminder choices: fixed ones + the user's own ("dN" = N days before), all at the reminder time from the settings
+  // reminder choices: a freely editable list of "N days before" (0 = am Tag), all at the reminder time from the settings
   var REM_BUILTIN_DAYS = { onday: 0, "1day": 1, "2day": 2, "1week": 7 };
+  var REM_DEFAULT = [0, 3, 7, 14, 28];
   function remTime() { var t = String(S("remTime") || "09:00"); return /^\d{2}:\d{2}$/.test(t) ? t : "09:00"; }
   function remTimeLabel() { var t = remTime(); return t.slice(3) === "00" ? String(+t.slice(0, 2)) + " Uhr" : t + " Uhr"; }
-  function remPresets() { return (S("remPresets") || []).filter(function (d) { return d > 0 && d <= 365 && [1, 2, 7].indexOf(d) === -1; }).sort(function (a, b) { return a - b; }); }
-  function daysLabel(d) { return d % 7 === 0 ? (d / 7 === 1 ? "1 Woche" : d / 7 + " Wochen") + " vorher" : d === 1 ? "1 Tag vorher" : d + " Tage vorher"; }
+  function remOpts() {
+    var v = S("remOpts"), list;
+    if (Array.isArray(v)) list = v.slice();
+    else { list = REM_DEFAULT.slice(); (S("remPresets") || []).forEach(function (d) { list.push(d); }); } // until edited: default + options from 1.76
+    return list.map(Number).filter(function (d, i, a) { return d >= 0 && d <= 365 && Math.floor(d) === d && a.indexOf(d) === i; }).sort(function (a, b) { return a - b; });
+  }
+  function remPresets() { return remOpts(); }
+  function daysKey(d) { return d === 0 ? "onday" : d === 1 ? "1day" : d === 2 ? "2day" : d === 7 ? "1week" : "d" + d; }
+  function daysLabel(d) { return d === 0 ? "Am Tag (" + remTimeLabel() + ")" : d % 7 === 0 ? (d / 7 === 1 ? "1 Woche" : d / 7 + " Wochen") + " vorher" : d === 1 ? "1 Tag vorher" : d + " Tage vorher"; }
   function reminderOptions() {
-    var o = [{ key: "none", label: "Keine" }, { key: "onday", label: "Am Tag (" + remTimeLabel() + ")", d: 0 }, { key: "1day", label: "1 Tag vorher", d: 1 },
-      { key: "2day", label: "2 Tage vorher", d: 2 }, { key: "1week", label: "1 Woche vorher", d: 7 }];
-    remPresets().forEach(function (d) { o.push({ key: "d" + d, label: daysLabel(d), d: d, own: true }); });
-    o = [o[0]].concat(o.slice(1).sort(function (a, b) { return a.d - b.d; }));
+    var o = [{ key: "none", label: "Keine" }];
+    remOpts().forEach(function (d) { o.push({ key: daysKey(d), label: daysLabel(d), d: d }); });
     o.push({ key: "custom", label: "Eigene Zeit" });
     return o;
   }
@@ -1360,9 +1381,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     favColors: [], rooms: [], defType: "lecture",
     planView: "day", hourStart: 7, hourEnd: 21, weekend: false, defDuration: 90, scrollNow: true,
     homeTasks: 3, upcomingCount: 8, homeLinked: true,
-    defPriority: "normal", taskSort: "priority", hideDoneDays: 0, defReminder: "none", remTime: "09:00", remPresets: [],
+    defPriority: "normal", taskSort: "priority", hideDoneDays: 0, defReminder: "none", remTime: "09:00", remPresets: [], remOpts: null,
     accent: "blue", ectsGoal: 180, overlapOk: [],
-    pushCourse: 10, pushExam: 1, pushTask: "day", pushItems: true, pushIssues: true, issueBadge: true, issueDot: true, issueBox: true
+    pushCourse: 10, pushExam: 1, pushTask: "day", pushItems: true, pushResults: true, pushIssues: true, issueBadge: true, issueDot: true, issueBox: true
   };
   function S(k) {
     var v = state && state.settings && state.settings.v ? state.settings.v[k] : undefined;
@@ -2202,7 +2223,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="settings-section-title">Über Uni Do</div>' +
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.78<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.79<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2837,19 +2858,23 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     wireRemGroup();
   }
   function remGroupHtml() {
-    var ps = remPresets();
+    var ds = remOpts();
     return rowSelect("defReminder", "Standard-Erinnerung", reminderOptions().filter(function (o) { return o.key !== "custom"; }).map(function (o) { return [o.key, o.label]; }), "Für neue Aufgaben & Prüfungen mit Datum") +
       '<div class="set-row"><span class="set-label">Uhrzeit<small>Wann Erinnerungen kommen</small></span><input type="time" id="remTimeInput" value="' + remTime() + '" step="300" aria-label="Uhrzeit für Erinnerungen"></div>' +
-      '<div class="set-row stack"><span class="set-label">Eigene Optionen<small>Zusätzliche Auswahl, z. B. 3 Tage oder 2 Wochen vorher</small></span>' +
-        '<div class="rem-chips" id="remChips">' + (ps.length ? ps.map(function (d) { return '<span class="rem-chip">' + daysLabel(d) + '<button type="button" data-rem-del="' + d + '" aria-label="' + daysLabel(d) + ' entfernen">✕</button></span>'; }).join("") : '<span class="rem-none">Noch keine</span>') + "</div>" +
+      '<div class="set-row stack"><span class="set-label">Auswahl beim Anlegen<small>Alle Optionen sind änderbar – ✕ entfernt, unten hinzufügen</small></span>' +
+        '<div class="rem-chips" id="remChips">' + (ds.length ? ds.map(function (d) { return '<span class="rem-chip">' + daysLabel(d) + '<button type="button" data-rem-del="' + d + '" aria-label="' + daysLabel(d) + ' entfernen">✕</button></span>'; }).join("") : '<span class="rem-none">Nur „Keine“ und „Eigene Zeit“</span>') + "</div>" +
         '<div class="rem-add"><input type="number" id="remAddNum" min="1" max="52" inputmode="numeric" placeholder="3" aria-label="Anzahl">' +
         '<div class="seg small" id="remAddUnit"><button type="button" data-u="1" class="active">Tage</button><button type="button" data-u="7">Wochen</button></div>' +
-        '<button type="button" class="rem-add-btn" id="remAddBtn">Hinzufügen</button></div><div class="field-error" id="remMsg"></div></div>';
+        '<button type="button" class="rem-add-btn" id="remAddBtn">Hinzufügen</button></div>' +
+        '<div class="rem-quick">' + (ds.indexOf(0) === -1 ? '<button type="button" class="rem-quick-btn" data-rem-quick="0">+ Am Tag</button>' : "") +
+          (JSON.stringify(ds) !== JSON.stringify(REM_DEFAULT) ? '<button type="button" class="rem-quick-btn" id="remResetBtn">Standard wiederherstellen</button>' : "") + "</div>" +
+        '<div class="field-error" id="remMsg"></div></div>';
   }
   function wireRemGroup() {
     var g = document.getElementById("remGroup"); if (!g) return;
     var unit = 1;
     function redraw(msg) { g.innerHTML = remGroupHtml(); if (msg) document.getElementById("remMsg").textContent = msg; }
+    function save(list, what) { setS("remOpts", list.slice().sort(function (a, b) { return a - b; })); if (what) logActivity("settings_change", "Erinnerungsoptionen: " + what); haptic(8); redraw(); }
     g.addEventListener("change", function (e) {
       if (e.target.id === "remTimeInput") {
         var v = e.target.value;
@@ -2860,17 +2885,21 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var u = e.target.closest("#remAddUnit [data-u]");
       if (u) { unit = +u.getAttribute("data-u"); g.querySelectorAll("#remAddUnit button").forEach(function (x) { x.classList.toggle("active", x === u); }); haptic(6); return; }
       var del = e.target.closest("[data-rem-del]");
-      if (del) { var d0 = +del.getAttribute("data-rem-del"); setS("remPresets", remPresets().filter(function (x) { return x !== d0; })); if (S("defReminder") === "d" + d0) setS("defReminder", "none"); haptic(8); redraw(); return; }
+      if (del) { var d0 = +del.getAttribute("data-rem-del"); if (S("defReminder") === daysKey(d0)) setS("defReminder", "none"); save(remOpts().filter(function (x) { return x !== d0; }), daysLabel(d0) + " entfernt"); return; }
+      var q = e.target.closest("[data-rem-quick]");
+      if (q) { save(remOpts().concat([0]), "Am Tag hinzugefügt"); return; }
+      if (e.target.closest("#remResetBtn")) { save(REM_DEFAULT.slice(), "Standard"); return; }
       if (e.target.closest("#remAddBtn")) {
         var n = parseInt(document.getElementById("remAddNum").value, 10), d = n * unit;
         if (!(n >= 1)) { document.getElementById("remMsg").textContent = "Bitte eine Zahl eingeben."; return; }
         if (d > 365) { document.getElementById("remMsg").textContent = "Höchstens ein Jahr vorher."; return; }
-        if ([1, 2, 7].indexOf(d) !== -1 || remPresets().indexOf(d) !== -1) { document.getElementById("remMsg").textContent = "„" + daysLabel(d) + "“ gibt es schon."; return; }
-        if (remPresets().length >= 6) { document.getElementById("remMsg").textContent = "Höchstens 6 eigene Optionen."; return; }
-        setS("remPresets", remPresets().concat([d])); haptic(10); logActivity("settings_change", "Erinnerungsoption " + daysLabel(d)); redraw();
+        if (remOpts().indexOf(d) !== -1) { document.getElementById("remMsg").textContent = "„" + daysLabel(d) + "“ gibt es schon."; return; }
+        if (remOpts().length >= 8) { document.getElementById("remMsg").textContent = "Höchstens 8 Optionen – entferne zuerst eine."; return; }
+        save(remOpts().concat([d]), daysLabel(d) + " hinzugefügt");
       }
     });
   }
+
   function openSetDisplaySheet() {
     settingsSubPage("Darstellung & Bedienung",
       '<div class="set-group">' +
@@ -3484,6 +3513,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       haptic(8);
       seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
       customInput.hidden = b.getAttribute("data-rk") !== "custom";
+      if (!customInput.hidden && !customInput.value) { // prefill: day before the date at the reminder time, so it's never an empty field
+        var dEl = document.getElementById(id.replace(/Reminder$/, "Date")) || document.getElementById(id.replace(/Reminder$/, "Due"));
+        var ds = dEl && dEl.getAttribute("data-date"), base = ds ? new Date(ds + "T12:00:00") : new Date(Date.now() + 2 * 864e5);
+        base.setDate(base.getDate() - 1);
+        customInput.value = dateStrOf(base) + "T" + remTime();
+      }
     });
   }
   function readReminderFromField(id, dateVal) {
@@ -5498,7 +5533,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     state.exams = state.exams.map(function (ex) { return ex.id === id ? Object.assign({}, ex, { done: !ex.done, updatedAt: Date.now() }) : ex; });
     saveState(); renderRoute();
     if (ee && !ee.done && ee.type === "exam" && ee.grade == null) // just completed an exam without grade
-      showActionToast("Erledigt. Note schon da?", "Note eintragen", function () { openExamGradeSheet(id); });
+      showActionToast("Erledigt. Ergebnis schon da?", "Eintragen", function () { openExamGradeSheet(id); });
   }
   function completeTaskRow(id, rowWrapEl) {
     var t = state.tasks.filter(function (x) { return x.id === id; })[0];
@@ -5855,20 +5890,37 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   // NOTEN & CREDITS — grade per module (own) or from its exams, ECTS progress
   // ======================================================================
   var GRADE_STEPS = [1.0, 1.3, 1.7, 2.0, 2.3, 2.7, 3.0, 3.3, 3.7, 4.0, 5.0];
-  function fmtGrade(g) { return g === "pass" ? "bestanden" : (Math.round(g * 100) / 100).toFixed(1).replace(".", ","); }
+  function fmtGrade(g) { return g === "pass" ? "bestanden" : g === "fail" ? "nicht bestanden" : (Math.round(g * 100) / 100).toFixed(1).replace(".", ","); }
   function fmtAvg(x) { return (Math.floor(x * 100 + 1e-9) / 100).toFixed(2).replace(".", ","); }
   function fmtNum(x) { return String(Math.round(x * 10) / 10).replace(".", ","); }
   function gradePassed(g) { return g === "pass" || (typeof g === "number" && g <= 4.0); }
-  function validGrade(g) { return g === "pass" || (typeof g === "number" && g >= 1 && g <= 5); }
+  function validGrade(g) { return g === "pass" || g === "fail" || (typeof g === "number" && g >= 1 && g <= 5); }
+  // result of an exam for one module: per-module grades (gradeBy) when split, otherwise the shared grade
+  function examGradeFor(ex, cid) { if (ex.gradeBy && typeof ex.gradeBy === "object") return validGrade(ex.gradeBy[cid]) ? ex.gradeBy[cid] : null; return validGrade(ex.grade) ? ex.grade : null; }
+  function examHasResult(ex) {
+    if (ex.gradeBy && typeof ex.gradeBy === "object") return Object.keys(ex.gradeBy).some(function (k) { return validGrade(ex.gradeBy[k]); });
+    return validGrade(ex.grade);
+  }
+  function examResultText(ex) {
+    if (ex.gradeBy && typeof ex.gradeBy === "object") return examCourseIds(ex).map(function (cid) { var c = courseById(cid), g = examGradeFor(ex, cid); return (c ? c.name : "Modul") + " " + (g == null ? "–" : fmtGrade(g)); }).join(" · ");
+    return validGrade(ex.grade) ? fmtGrade(ex.grade) : "";
+  }
+  // past exams/submissions without a result (asked for on the grade card, in Noten & Credits and by push)
+  function pendingResults() {
+    var today = dateStrOf(new Date()), from = dateStrOf(new Date(Date.now() - 180 * 864e5));
+    return state.exams.filter(function (ex) { return ex.date && ex.date < today && ex.date >= from && !ex.noResult && !examHasResult(ex); })
+      .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  }
   // grade of a module: its own grade wins; otherwise from its exams (a failed try is ignored once it's passed)
   function moduleGrade(c) {
     if (validGrade(c.grade)) return { grade: c.grade, src: "own" };
-    var gs = state.exams.filter(function (ex) { return examHasCourse(ex, c.id) && validGrade(ex.grade); }).map(function (ex) { return ex.grade; });
+    var gs = state.exams.filter(function (ex) { return examHasCourse(ex, c.id); }).map(function (ex) { return examGradeFor(ex, c.id); }).filter(function (g) { return g != null; });
     if (!gs.length) return { grade: null, src: null };
     var nums = gs.filter(function (g) { return typeof g === "number"; });
     var passedNums = nums.filter(function (g) { return g <= 4.0; });
-    var use = passedNums.length ? passedNums : (gs.indexOf("pass") !== -1 ? [] : nums);
-    if (!use.length) return { grade: "pass", src: "exam" };
+    // a passed attempt wins; "bestanden" without grade counts as passed; otherwise the failed result
+    var use = passedNums.length ? passedNums : gs.indexOf("pass") !== -1 ? null : nums.length ? nums : null;
+    if (!use) return { grade: gs.indexOf("pass") !== -1 ? "pass" : "fail", src: "exam" };
     var avg = use.reduce(function (a, b) { return a + b; }, 0) / use.length;
     return { grade: Math.round(avg * 100) / 100, src: "exam" };
   }
@@ -5897,21 +5949,81 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<span class="grade-meta"><strong>Noten &amp; Credits</strong><small>' + fmtNum(st.ects) + " / " + fmtNum(st.goal) + " ECTS" +
       (st.graded ? " · " + st.passed + " bestanden" + (st.failed ? ' · <span class="grade-fail-txt">' + st.failed + " nicht bestanden</span>" : "") : " · noch keine Noten") + "</small></span>" +
       '<span class="grade-chev" aria-hidden="true">›</span></div>' +
-      '<div class="ects-bar"><i style="width:' + pct + '%"></i></div></button>';
+      '<div class="ects-bar"><i style="width:' + pct + '%"></i></div>' +
+      (function () { var n = pendingResults().length; return n ? '<div class="grade-open" id="gradeOpenHint"><span class="issue-badge">' + n + "</span>" + (n === 1 ? "Ergebnis offen" : "Ergebnisse offen") + " · jetzt eintragen</div>" : ""; })() + "</button>";
   }
   document.addEventListener("click", function (e) {
     if (e.target.closest("#gradesCardBtn")) { haptic(8); openGradesSheet(); }
   });
   // chip grid: 1,0 … 5,0, "bestanden" and (optional) "keine"
-  function gradeGridHtml(id, cur, autoLabel) {
+  // mode: undefined = module grade (grades + "bestanden"), "grade" = grades only, "pf" = bestanden / nicht bestanden
+  function gradeGridHtml(id, cur, autoLabel, mode) {
     cur = validGrade(cur) ? cur : null;
+    if (mode === "grade" && typeof cur !== "number") cur = null;
+    if (mode === "pf" && typeof cur === "number") cur = null;
     var b = function (v, label, cls) {
-      var on = v === null ? cur === null : (v === "pass" ? cur === "pass" : (typeof cur === "number" && Math.abs(cur - v) < 0.001));
+      var on = v === null ? cur === null : (typeof v === "string" ? cur === v : (typeof cur === "number" && Math.abs(cur - v) < 0.001));
       return '<button type="button" data-g="' + (v === null ? "" : v) + '" class="' + (cls || "") + (on ? " active" : "") + '">' + label + "</button>";
     };
+    if (mode === "pf") return '<div class="grade-grid pf" id="' + id + '" role="group" aria-label="Ergebnis">' +
+      b("pass", "✓ bestanden", "pf-ok") + b("fail", "✕ nicht bestanden", "pf-bad") + b(null, autoLabel || "noch kein Ergebnis", "wide") + "</div>";
     return '<div class="grade-grid" id="' + id + '" role="group" aria-label="Note">' +
       GRADE_STEPS.map(function (v) { return b(v, fmtGrade(v)); }).join("") +
-      b("pass", "bestanden", "") + b(null, autoLabel || "keine Note", "wide") + "</div>";
+      (mode === "grade" ? "" : b("pass", "bestanden", "")) + b(null, autoLabel || (mode === "grade" ? "noch keine Note" : "keine Note"), "wide") + "</div>";
+  }
+  // ---- result field for an exam: Bewertung (Note | bestanden/nicht bestanden), optional per module ----
+  function resultField(p, ex, withMode) {
+    var st = { mode: ex.gradeMode === "pf" ? "pf" : "grade", split: !!(ex.gradeBy && typeof ex.gradeBy === "object"),
+      grade: validGrade(ex.grade) ? ex.grade : null, by: Object.assign({}, ex.gradeBy || {}), cids: examCourseIds(ex).filter(function (c) { return courseById(c); }) };
+    if (st.cids.length < 2) st.split = false;
+    function inner() {
+      var h = withMode === false ? "" : '<label>Bewertung</label><div class="seg-field" id="' + p + 'Mode"><button type="button" data-m="grade" class="' + (st.mode === "grade" ? "active" : "") + '">Note</button>' +
+        '<button type="button" data-m="pf" class="' + (st.mode === "pf" ? "active" : "") + '">Bestanden / nicht bestanden</button></div>';
+      if (st.cids.length > 1) h += '<div class="set-group" style="margin:0.6rem 0 0"><div class="set-row"><span class="set-label">' + (st.mode === "pf" ? "Ergebnis" : "Note") + ' je Modul<small>Für jedes der ' + st.cids.length + " Module getrennt eintragen</small></span>" +
+        '<input type="checkbox" class="ios-switch" role="switch" id="' + p + 'Split" aria-label="je Modul"' + (st.split ? " checked" : "") + "></div></div>";
+      if (st.split) h += st.cids.map(function (cid) { var c = courseById(cid);
+        return '<div class="result-mod"><div class="result-mod-name"><span class="dot" style="background:' + colorCss(c.color) + '"></span>' + escapeHtml(c.name) + "</div>" + gradeGridHtml(p + "G_" + cid, st.by[cid], false, st.mode) + "</div>"; }).join("");
+      else h += '<div class="result-grid-wrap"><label>' + (st.mode === "pf" ? "Ergebnis" : "Note") + (st.cids.length > 1 ? " (gilt für alle " + st.cids.length + " Module)" : "") + "</label>" + gradeGridHtml(p + "G", st.grade, false, st.mode) + "</div>";
+      return h;
+    }
+    function el() { return document.getElementById(p + "Result"); }
+    function capture() {
+      if (!el()) return;
+      if (st.split) st.cids.forEach(function (cid) { if (document.getElementById(p + "G_" + cid)) st.by[cid] = pickedGrade(p + "G_" + cid); });
+      else if (document.getElementById(p + "G")) st.grade = pickedGrade(p + "G");
+    }
+    function render() { el().innerHTML = inner(); wire(); }
+    function wire() {
+      var root = el(); if (!root) return;
+      root.querySelectorAll(".grade-grid").forEach(function (g) { wireGradeGrid(g.id); });
+      var m = document.getElementById(p + "Mode");
+      if (m) m.addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b || b.getAttribute("data-m") === st.mode) return; haptic(8); capture(); st.mode = b.getAttribute("data-m"); render(); });
+      var sp = document.getElementById(p + "Split");
+      if (sp) sp.addEventListener("change", function () {
+        haptic(6); capture(); st.split = sp.checked;
+        if (st.split) st.cids.forEach(function (cid) { if (st.by[cid] == null) st.by[cid] = st.grade; });
+        else if (st.grade == null) st.grade = st.cids.map(function (cid) { return st.by[cid]; }).filter(function (g) { return g != null; })[0] || null;
+        render();
+      });
+    }
+    return {
+      html: function () { return '<div class="field result-field" id="' + p + 'Result">' + inner() + "</div>"; },
+      wire: wire,
+      setCids: function (cids) { capture(); st.cids = (cids || []).filter(function (c) { return courseById(c); }); if (st.cids.length < 2) st.split = false; render(); },
+      apply: function (target) { // write the picked result into an exam; returns true if it changed
+        capture();
+        var before = JSON.stringify([target.gradeMode || "grade", target.grade == null ? null : target.grade, target.gradeBy || null]);
+        if (st.mode === "pf") target.gradeMode = "pf"; else delete target.gradeMode;
+        var ok = function (g) { return g != null && (st.mode === "pf" ? typeof g === "string" : typeof g === "number") ? g : null; };
+        if (st.split && st.cids.length > 1) {
+          var by = {}; st.cids.forEach(function (cid) { by[cid] = ok(st.by[cid]); });
+          target.gradeBy = by; target.grade = null;
+        } else { delete target.gradeBy; target.grade = ok(st.grade); }
+        if (target.grade != null || target.gradeBy) delete target.noResult;
+        return before !== JSON.stringify([target.gradeMode || "grade", target.grade == null ? null : target.grade, target.gradeBy || null]);
+      },
+      mode: function () { return st.mode; }
+    };
   }
   function wireGradeGrid(id, onChange) {
     var el = document.getElementById(id); if (!el) return;
@@ -5925,11 +6037,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function pickedGrade(id) {
     var a = document.querySelector("#" + id + " button.active"); if (!a) return null;
     var v = a.getAttribute("data-g");
-    return v === "" ? null : v === "pass" ? "pass" : Number(v);
+    return v === "" ? null : v === "pass" || v === "fail" ? v : Number(v);
   }
   function gradePillHtml(g, muted) {
     if (g == null) return '<span class="grade-pill">–</span>';
-    return '<span class="grade-pill ' + (muted ? "" : gradePassed(g) ? "ok" : "bad") + '">' + (g === "pass" ? "b." : fmtGrade(g)) + "</span>";
+    return '<span class="grade-pill ' + (muted ? "" : gradePassed(g) ? "ok" : "bad") + '">' + (g === "pass" ? "b." : g === "fail" ? "n. b." : fmtGrade(g)) + "</span>";
   }
   function openGradesSheet() {
     var st = gradeStats(), pct = Math.min(100, Math.round(st.ects / st.goal * 100));
@@ -5939,6 +6051,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       return '<button type="button" class="set-row set-nav" data-grade-course="' + c.id + '"><span class="set-dot" style="background:' + colorCss(c.color) + '"></span>' +
         '<span class="set-label">' + escapeHtml(c.name) + '<span class="set-sub">' + sub + "</span></span>" + gradePillHtml(mg.grade) + '<span class="set-chev" aria-hidden="true">›</span></button>';
     }).join("");
+    var pend = pendingResults();
+    var pendHtml = pend.length ? '<div class="settings-section-title grade-open-title">Ergebnis offen</div><div class="set-group">' + pend.map(function (ex) {
+      var cs = examCourseIds(ex).map(courseById).filter(Boolean);
+      return '<button type="button" class="set-row set-nav" data-result-exam="' + ex.id + '"><span class="set-dot" style="background:' + (cs[0] ? colorCss(cs[0].color) : "var(--fg-dim)") + '"></span>' +
+        '<span class="set-label">' + escapeHtml(ex.title) + '<span class="set-sub">' + (ex.type === "exam" ? "Prüfung" : "Abgabe") + " vom " + shortDay(ex.date) + (cs.length ? " · " + escapeHtml(cs.map(function (c) { return c.name; }).join(" + ")) : "") +
+        " · " + (ex.gradeMode === "pf" ? "bestanden?" : "Note?") + '</span></span><span class="result-ask">Eintragen</span><span class="set-chev" aria-hidden="true">›</span></button>';
+    }).join("") + "</div>" : "";
     openSheet('<div class="sheet-title">Noten &amp; Credits</div>' +
       '<div class="grade-sum"><div class="grade-sum-row">' +
         "<div><b>" + (st.avg != null ? fmtAvg(st.avg) : "–") + "</b><span>Notenschnitt" + (st.avg != null && st.weighted ? " (nach ECTS)" : "") + "</span></div>" +
@@ -5947,13 +6066,16 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       (st.graded ? '<div class="grade-pf"><span class="ok">' + SET_ICONS.check + st.passed + (st.passed === 1 ? " Modul" : " Module") + " bestanden</span>" +
         '<span class="bad' + (st.failed ? "" : " zero") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>' + st.failed + " nicht bestanden</span></div>" : "") +
       (st.missingEcts ? '<p class="grade-hint">' + st.missingEcts + (st.missingEcts === 1 ? " benotetes Modul hat" : " benotete Module haben") + " noch keine ECTS und " + (st.missingEcts === 1 ? "zählt" : "zählen") + " nicht zum Schnitt.</p>" : "") +
-      "</div>" +
+      "</div>" + pendHtml +
       (rows ? '<div class="settings-section-title">Module</div><div class="set-group">' + rows + "</div>" : '<p class="grade-hint">Lege zuerst Module an.</p>') +
       '<div class="settings-section-title">Studium</div><div class="set-group"><div class="set-row"><span class="set-label">Ziel</span>' +
         '<input type="number" inputmode="numeric" id="ectsGoalInput" min="1" max="999" value="' + st.goal + '" style="width:5.2rem; text-align:right; font-size:16px; padding:0.35rem 0.5rem;" aria-label="Ziel in ECTS"><span class="set-val" style="margin-left:0.35rem">ECTS</span></div></div>' +
       '<p class="grade-hint">Eine eingetragene Prüfungsnote zählt automatisch für ihr Modul, solange du beim Modul keine eigene Note setzt. Bestanden ist alles bis 4,0; „bestanden“ zählt die ECTS ohne Note.</p>');
     document.querySelectorAll("[data-grade-course]").forEach(function (b) {
       b.addEventListener("click", function () { haptic(6); openModuleGradeSheet(b.getAttribute("data-grade-course")); });
+    });
+    document.querySelectorAll("[data-result-exam]").forEach(function (b) {
+      b.addEventListener("click", function () { haptic(6); openExamGradeSheet(b.getAttribute("data-result-exam"), { label: "Noten & Credits", fn: openGradesSheet }); });
     });
     var gi = document.getElementById("ectsGoalInput");
     gi.addEventListener("change", function () {
@@ -5965,7 +6087,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function openModuleGradeSheet(id) {
     var c = courseById(id); if (!c) { openGradesSheet(); return; }
     sheetBack("Noten & Credits", openGradesSheet);
-    var exG = state.exams.filter(function (ex) { return examHasCourse(ex, id) && validGrade(ex.grade); });
+    var exAll = state.exams.filter(function (ex) { return examHasCourse(ex, id); }).sort(function (a, b) { return (a.date || "") < (b.date || "") ? 1 : -1; });
     var auto = moduleGrade(Object.assign({}, c, { grade: null }));
     var e = Number(c.ects) > 0 ? Number(c.ects) : "";
     openSheet('<div class="sheet-title">Note &amp; ECTS</div>' +
@@ -5973,7 +6095,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="field"><label>ECTS</label><div class="ects-input-row"><input type="number" inputmode="decimal" id="modEcts" min="0" max="60" step="0.5" placeholder="z. B. 5" value="' + e + '">' +
         [5, 6, 10].map(function (v) { return '<button type="button" data-ects="' + v + '" class="' + (e === v ? "active" : "") + '">' + v + "</button>"; }).join("") + "</div></div>" +
       '<div class="field"><label>Note</label>' + gradeGridHtml("modGrade", c.grade, auto.grade != null ? "aus Prüfung (" + fmtGrade(auto.grade) + ")" : "keine Note") + "</div>" +
-      (exG.length ? '<p class="grade-hint" style="margin-top:-0.4rem">Prüfungen: ' + exG.map(function (ex) { return escapeHtml(ex.title) + " – " + fmtGrade(ex.grade); }).join(", ") + "</p>" : "") +
+      (exAll.length ? '<div class="settings-section-title">Prüfungen &amp; Abgaben</div><div class="set-group">' + exAll.map(function (ex) {
+        var g = examGradeFor(ex, id), others = examCourseIds(ex).filter(function (x) { return x !== id; }).map(courseById).filter(Boolean);
+        return '<button type="button" class="set-row set-nav" data-mod-exam="' + ex.id + '"><span class="set-label">' + escapeHtml(ex.title) + '<span class="set-sub">' + (ex.date ? shortDay(ex.date) + " · " : "") +
+          (ex.gradeMode === "pf" ? "bestanden / nicht bestanden" : "Note") + (others.length ? " · auch " + escapeHtml(others.map(function (c) { return c.name; }).join(", ")) + (ex.gradeBy ? " (je Modul)" : " (gemeinsam)") : "") + "</span></span>" +
+          gradePillHtml(g) + '<span class="set-chev" aria-hidden="true">›</span></button>'; }).join("") + "</div>" : "") +
       '<button class="sheet-primary" id="saveModGradeBtn" style="margin-top:1rem">Speichern</button>' +
       '<div class="field-error" id="modGradeMsg"></div>');
     var ei = document.getElementById("modEcts");
@@ -5983,6 +6109,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     });
     ei.addEventListener("input", function () { syncChips(); document.getElementById("modGradeMsg").textContent = ""; });
     wireGradeGrid("modGrade");
+    document.querySelectorAll("[data-mod-exam]").forEach(function (b) {
+      b.addEventListener("click", function () { haptic(6); openExamGradeSheet(b.getAttribute("data-mod-exam"), { label: "Note & ECTS", fn: function () { openModuleGradeSheet(id); } }); });
+    });
     document.getElementById("saveModGradeBtn").addEventListener("click", function () {
       var raw = String(ei.value).replace(",", ".").trim(), ects = raw === "" ? null : Number(raw);
       if (ects != null && !(ects >= 0 && ects <= 60)) { document.getElementById("modGradeMsg").textContent = "ECTS bitte zwischen 0 und 60."; return; }
@@ -5995,24 +6124,36 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       touch(cur); haptic(10); saveState(); renderRoute(); openGradesSheet();
     });
   }
-  // quick sheet after ticking off an exam
-  function openExamGradeSheet(id) {
+  // result sheet: after ticking off, from "Ergebnis offen", from a module, or from a push
+  function openExamGradeSheet(id, back) {
     var ex = state.exams.filter(function (x) { return x.id === id; })[0]; if (!ex) return;
-    var cs = examCourseIds(ex).map(courseById).filter(Boolean), c = cs[0];
-    var names = cs.map(function (x) { return "„" + escapeHtml(x.name) + "“"; });
-    openSheet('<div class="sheet-title">Note eintragen</div>' +
-      '<p class="grade-hint" style="margin:-0.3rem 0 1rem">' + escapeHtml(ex.title) + (cs.length ? " · " + cs.map(function (x) { return escapeHtml(x.name); }).join(" + ") : "") + "</p>" +
-      gradeGridHtml("quickGrade", ex.grade, false) +
-      (cs.length > 1 ? '<p class="grade-hint">Die Note zählt automatisch für die Module ' + names.slice(0, -1).join(", ") + " und " + names[names.length - 1] + ".</p>"
-        : c ? '<p class="grade-hint">Die Note zählt automatisch für das Modul „' + escapeHtml(c.name) + "“.</p>" : '<p class="grade-hint">Ordne die Prüfung einem Modul zu, damit die Note in den Schnitt einfließt.</p>') +
-      '<button class="sheet-primary" id="saveQuickGradeBtn" style="margin-top:1rem">Speichern</button>');
-    wireGradeGrid("quickGrade");
+    if (back) sheetBack(back.label, back.fn);
+    var cs = examCourseIds(ex).map(courseById).filter(Boolean);
+    var rf = resultField("qr", ex, true);
+    var pending = !examHasResult(ex) && ex.date && ex.date < dateStrOf(new Date());
+    openSheet('<div class="sheet-title">Ergebnis eintragen</div>' +
+      '<p class="grade-hint" style="margin:-0.3rem 0 1rem"><strong style="color:var(--fg)">' + escapeHtml(ex.title) + "</strong><br>" + (ex.type === "exam" ? "Prüfung" : "Abgabe") + (ex.date ? " vom " + shortDay(ex.date) : "") +
+        (cs.length ? " · " + cs.map(function (x) { return escapeHtml(x.name); }).join(" + ") : "") + "</p>" +
+      rf.html() +
+      (cs.length ? '<p class="grade-hint">' + (cs.length > 1 ? "Das Ergebnis zählt für " + cs.length + " Module – gemeinsam oder je Modul getrennt." : "Das Ergebnis zählt automatisch für das Modul „" + escapeHtml(cs[0].name) + "“.") + "</p>"
+        : '<p class="grade-hint">Ordne die Prüfung einem Modul zu, damit das Ergebnis in Noten &amp; Credits zählt.</p>') +
+      '<button class="sheet-primary" id="saveQuickGradeBtn" style="margin-top:1rem">Speichern</button>' +
+      (pending ? '<button class="sheet-secondary" id="noResultBtn">Kein Ergebnis – nicht mehr fragen</button>' : ""));
+    rf.wire();
     document.getElementById("saveQuickGradeBtn").addEventListener("click", function () {
       var cur = state.exams.filter(function (x) { return x.id === id; })[0]; if (!cur) { closeSheet(); return; }
-      cur.grade = pickedGrade("quickGrade"); touch(cur);
-      logActivity("grade_edit", shortText(cur.title) + ": " + (cur.grade == null ? "keine Note" : fmtGrade(cur.grade)));
-      haptic(10); saveState(); closeSheet(); renderRoute();
-      if (cur.grade != null) showToast("Note " + fmtGrade(cur.grade) + " gespeichert");
+      var changed = rf.apply(cur); touch(cur);
+      if (changed) logActivity("grade_edit", shortText(cur.title) + ": " + (examResultText(cur) || "kein Ergebnis"));
+      haptic(10); saveState(); renderRoute();
+      if (back) back.fn(); else closeSheet();
+      if (examHasResult(cur)) showToast("Ergebnis gespeichert: " + examResultText(cur));
+    });
+    var nr = document.getElementById("noResultBtn");
+    if (nr) nr.addEventListener("click", function () {
+      var cur = state.exams.filter(function (x) { return x.id === id; })[0]; if (!cur) return;
+      cur.noResult = true; touch(cur); haptic(8); saveState(); renderRoute();
+      logActivity("grade_edit", shortText(cur.title) + ": kein Ergebnis");
+      if (back) back.fn(); else closeSheet();
     });
   }
 
@@ -6056,6 +6197,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       periodFieldHtml("exam", null, false) +
       reminderFieldHtml("examReminder", S("defReminder"), "", !!preDate) +
       '<div class="field"><label>Modul (optional)</label>' + modulePickerHtml("examCourse", null, true, true) + "</div>" +
+      '<div class="field"><label>Bewertung</label><div class="seg-field" id="examMode"><button type="button" data-m="grade" class="active">Note</button><button type="button" data-m="pf">Bestanden / nicht bestanden</button></div></div>' +
       '<button class="sheet-primary" id="saveExamBtn">Hinzufügen</button>' +
       '<div class="field-error" id="examSheetMsg"></div>'
     );
@@ -6071,6 +6213,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     });
     wireReminderField("examReminder");
     wireModulePicker("examCourse");
+    var gradeMode = "grade", modeSeg = document.getElementById("examMode");
+    modeSeg.addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b) return; haptic(6); gradeMode = b.getAttribute("data-m"); modeSeg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); }); });
     var examReminderWrap = document.getElementById("examReminder-wrap");
     wireDateField("examDate", { allowClear: false, placeholder: "Datum wählen", onChange: function (ds) { examReminderWrap.hidden = !ds; } });
     document.getElementById("saveExamBtn").addEventListener("click", function () {
@@ -6090,6 +6234,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       haptic(10);
       var nex = { id: uid(), title: title, type: type, date: date, done: false, reminder: readReminderFromField("examReminder", date), reminderFired: false };
       setExamCourses(nex, pickedModules("examCourse")); applyPeriod(nex, type, start);
+      if (gradeMode === "pf") nex.gradeMode = "pf";
       state.exams.push(touch(nex));
       logActivity("exam_add", shortText(title) + " · " + (type === "exam" ? "Prüfung" : "Abgabe") + " · " + (start ? start + " bis " : "") + date + (nex.courseIds ? " · " + nex.courseIds.length + " Module" : ""));
       saveState(); closeSheet(); renderRoute();
@@ -6099,6 +6244,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function openExamDetailSheet(id) {
     var ex = state.exams.filter(function (x) { return x.id === id; })[0];
     if (!ex) return;
+    var erf = resultField("editExam", ex, true);
     openSheet(
       '<div class="sheet-title">Eintrag bearbeiten</div>' +
       '<div class="field"><label>Titel</label><input type="text" id="editExamTitle" value="' + escapeHtml(ex.title) + '"></div>' +
@@ -6109,7 +6255,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       periodFieldHtml("editExam", ex.startDate || null, ex.type === "submission") +
       reminderFieldHtml("editExamReminder", ex.reminder ? ex.reminder.type : "none", ex.reminder ? ex.reminder.customAt : "", !!ex.date) +
       '<div class="field"><label>Modul (optional)</label>' + modulePickerHtml("editExamCourse", examCourseIds(ex), true, true) + "</div>" +
-      '<div class="field"><label>Note (optional)</label>' + gradeGridHtml("editExamGrade", ex.grade, false) + "</div>" +
+      erf.html() +
       '<button class="sheet-primary" id="saveEditExamBtn">Speichern</button>' +
       '<div class="field-error" id="editExamSheetMsg"></div>' +
       '<button class="sheet-secondary sheet-danger" id="deleteEditExamBtn">Löschen</button>'
@@ -6125,8 +6271,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       period.setType(type);
     });
     wireReminderField("editExamReminder");
-    wireModulePicker("editExamCourse");
-    wireGradeGrid("editExamGrade");
+    wireModulePicker("editExamCourse", function (ids) { erf.setCids(ids); });
+    erf.wire();
     var editExamReminderWrap = document.getElementById("editExamReminder-wrap");
     wireDateField("editExamDate", { allowClear: false, placeholder: "Datum wählen", onChange: function (ds) { editExamReminderWrap.hidden = !ds; } });
     document.getElementById("saveEditExamBtn").addEventListener("click", function () {
@@ -6148,11 +6294,10 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       setExamCourses(ex, pickedModules("editExamCourse")); applyPeriod(ex, type, start);
       ex.reminder = readReminderFromField("editExamReminder", date);
       ex.reminderFired = false;
-      var gBefore = ex.grade == null ? null : ex.grade;
-      ex.grade = pickedGrade("editExamGrade");
+      var gChanged = erf.apply(ex);
       touch(ex);
       logActivity("exam_edit", shortText(ex.title));
-      if (gBefore !== ex.grade) logActivity("grade_edit", shortText(ex.title) + ": " + (ex.grade == null ? "keine Note" : fmtGrade(ex.grade)));
+      if (gChanged) logActivity("grade_edit", shortText(ex.title) + ": " + (examResultText(ex) || "kein Ergebnis"));
       saveState(); closeSheet(); renderRoute();
     });
     document.getElementById("deleteEditExamBtn").addEventListener("click", function () {
@@ -6472,8 +6617,14 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var c = pendingShareCode; pendingShareCode = null;
     openSharedPlan(c);
   }
-  window.addEventListener("hashchange", function () { checkShareHash(); checkIssuesHash(); });
+  window.addEventListener("hashchange", function () { checkShareHash(); checkIssuesHash(); checkResultsHash(); });
   // push "Stundenplan prüfen" → opens straight into "Termine verwalten"
+  function checkResultsHash() {
+    if (location.hash !== "#ergebnisse") return false;
+    try { history.replaceState(null, "", location.pathname + location.search + "#exams"); } catch (e) { location.hash = "exams"; }
+    setTimeout(function () { var g = document.getElementById("authGate"); if (g && !g.hidden) return; if (currentView() !== "exams") location.hash = "exams"; renderRoute(); openGradesSheet(); }, 350);
+    return true;
+  }
   function checkIssuesHash() {
     if (location.hash !== "#termine-pruefen") return false;
     try { history.replaceState(null, "", location.pathname + location.search + "#schedule"); } catch (e) { location.hash = "schedule"; }
@@ -6743,12 +6894,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     navigator.serviceWorker.addEventListener("message", function (e) { // tap on a notification while the app is open
       var d = e.data || {};
       if (d.type === "open" && d.hash === "#termine-pruefen") { openIssuesFromPush(); }
+      else if (d.type === "open" && d.hash === "#ergebnisse") { location.hash = "ergebnisse"; checkResultsHash(); }
       else if (d.type === "open" && typeof d.hash === "string" && /^#(home|schedule|tasks|exams)$/.test(d.hash)) { location.hash = d.hash; }
     });
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.78", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.79", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -6924,6 +7076,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         rowSelect("pushExam", "Prüfungen &amp; Abgaben", [[0, "Aus"], [1, "1 Tag vorher"], [3, "3 Tage vorher"], [7, "1 Woche vorher"]]) +
         rowSelect("pushTask", "Aufgaben-Fristen", [["off", "Aus"], ["eve", "Vortag, 18 Uhr"], ["day", "Am Tag, " + remTimeLabel()]]) +
         rowSwitch("pushItems", "Eigene Erinnerungen", "die du bei einer Aufgabe oder Prüfung setzt") +
+        rowSwitch("pushResults", "Ergebnis nachfragen", "3 Tage nach einer Prüfung oder Abgabe ohne Note") +
         rowSwitch("pushIssues", "Doppelte &amp; Überschneidungen", "sobald neue Termin-Konflikte im Plan entstehen") +
       "</div>" +
       (on ? '<button class="sheet-secondary" id="pushTestBtn" style="margin-top:0.9rem">Test-Mitteilung senden</button>' : "") +
@@ -7085,7 +7238,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     });
   }
 
-  checkShareHash(); checkIssuesHash();
+  checkShareHash(); checkIssuesHash(); checkResultsHash();
   renderRoute();
   initAuth();
   checkReminders();

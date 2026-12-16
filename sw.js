@@ -11,7 +11,7 @@ self.addEventListener("push", function (e) {
     tag: d.tag || undefined,
     icon: "icon-192.png",
     badge: "icon-192.png",
-    data: { hash: /^#(home|schedule|tasks|exams|termine-pruefen)$/.test(d.url || "") ? d.url : "#home" }
+    data: { hash: /^#(home|schedule|tasks|exams|termine-pruefen|ergebnisse)$/.test(d.url || "") ? d.url : "#home" }
   }));
 });
 
