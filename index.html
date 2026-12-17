@@ -1873,7 +1873,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
           // e-mail confirmation is on: switch back to "Anmelden" so the next step is obvious
           setAuthMode("login");
           document.getElementById("authEmail").value = email;
-          setAuthMsg("Konto erstellt! Bestätige den Link in deiner E-Mail und melde dich dann hier an. Die Mail ist auf Englisch („Confirm Your Signup“) und landet oft im Spam-Ordner.", "ok");
+          setAuthMsg("Konto erstellt! Bestätige den Link in deiner E-Mail und melde dich dann hier an. Die Mail kommt von unido.support@gmail.com mit dem Betreff „Uni Do: Bitte bestätige deine E-Mail“. Schau auch im Spam-Ordner nach.", "ok");
         }
         // if a session came back immediately, onAuthStateChange hides the gate
       }, function (e) { setAuthBusy(false); setAuthMsg("Registrierung nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."), "error"); });
@@ -1933,7 +1933,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     openSheet2(
       '<div class="sheet-title">Passwort vergessen?</div>' +
       '<p style="color:var(--fg-dim); font-size:0.85rem; margin:0 0 0.9rem;">Gib deine E-Mail-Adresse ein — wir schicken dir einen Link zum Zurücksetzen.</p>' +
-      '<div class="mail-hint" id="forgotSpamHint"><b>Wichtig:</b> Die E-Mail landet oft im <b>Spam-Ordner</b>. Sie kommt von Supabase und ist auf Englisch, Betreff „Reset Your Password“.</div>' +
+      '<div class="mail-hint" id="forgotSpamHint"><b>Hinweis:</b> Die E-Mail kommt von <b>unido.support@gmail.com</b> mit dem Betreff „Uni Do: Passwort zurücksetzen“. Findest du sie nicht, schau im <b>Spam-Ordner</b> nach.</div>' +
       '<div class="field"><label>E-Mail</label><input type="email" id="forgotEmail" placeholder="deine@email.de" autocomplete="email"></div>' +
       '<button class="sheet-primary" id="forgotSendBtn">Link senden</button>' +
       '<div class="auth-gate-msg" id="forgotMsg"></div>'
@@ -2223,7 +2223,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="settings-section-title">Über Uni Do</div>' +
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.79<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.80<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -6900,7 +6900,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.79", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.80", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7147,7 +7147,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "<li>bei Anmeldung mit Google: Name und Profilbild aus deinem Google-Konto</li>" +
         "<li>deine Inhalte: Module, Termine, Aufgaben, Prüfungen, Noten und Einstellungen</li></ul></section>" +
       '<section class="pv-honest"><h3>Einsicht durch den Entwickler</h3><ul>' +
-        '<li><span class="pv-yes">Einsehbar:</span> E-Mail-Adresse, Zeitpunkt der Registrierung und der letzten Synchronisation, Anzahl deiner Einträge sowie das Aktivitätsprotokoll.</li>' +
+        '<li><span class="pv-yes">Einsehbar:</span> E-Mail-Adresse, Zeitpunkt der Registrierung und der letzten Synchronisation, Anzahl deiner Einträge, das Aktivitätsprotokoll sowie Feedback, das du sendest.</li>' +
         '<li><span class="pv-no">Nicht einsehbar:</span> dein Passwort.</li></ul>' +
         "<p><b>Transparenzhinweis:</b> Deine Inhalte liegen in der Datenbank von Uni Do. Technisch hat der Entwickler darauf Zugriff. Einzelne Inhalte werden nicht angesehen. " +
         "Sie werden verwendet, damit die App funktioniert, und in zusammengefasster Form, etwa als Anzahl der Einträge, zur Weiterentwicklung von Uni Do.</p></section>" +
@@ -7157,10 +7157,17 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "<p>Es werden keine Standortdaten erfasst und keine Daten an Dritte weitergegeben.</p></section>" +
       "<section><h3>Push-Mitteilungen</h3><p>Nur wenn du sie aktivierst. Dann werden eine Empfangsadresse für Mitteilungen und der Gerätetyp gespeichert. " +
         "Der Server berechnet deine Erinnerungen aus deinen synchronisierten Daten und versendet sie über den Mitteilungsdienst deines Geräts, beim iPhone über Apple. " +
-        "Welche Erinnerungen bereits versendet wurden, wird drei Tage lang gespeichert, um doppelte Mitteilungen zu vermeiden.</p></section>" +
+        "Welche Erinnerungen bereits versendet wurden, wird drei Tage lang gespeichert, um doppelte Mitteilungen zu vermeiden. Bei Hinweisen auf doppelte oder überschneidende Termine sind es 30 Tage.</p></section>" +
       "<section><h3>Stundenplan teilen</h3><p>Nur wenn du einen Link erstellst. Dann wird eine Kopie deiner Module und Termine 30 Tage lang auf dem Server gespeichert und ist über den Code abrufbar. " +
         "Aufgaben, Noten, Notizen und deine E-Mail-Adresse sind nicht enthalten.</p></section>" +
-      "<section><h3>Weitere Dienste</h3><p>Die App wird über <b>GitHub Pages</b> bereitgestellt. Programmbausteine werden von <b>jsDelivr</b> und <b>cdnjs</b> geladen, E-Mails versendet <b>Supabase</b>, " +
+      "<section><h3>E-Mails</h3><p>Alle E-Mails von Uni Do kommen von <b>unido.support@gmail.com</b> und werden über <b>Google (Gmail)</b> versendet. Das sind:</p><ul>" +
+        "<li>Kontomails: Bestätigung deiner E-Mail-Adresse und „Passwort vergessen“</li>" +
+        "<li>eine einmalige Willkommens-Mail nach der Registrierung, auch bei Anmeldung mit Google. Gespeichert wird nur, ob und wann sie versendet wurde.</li></ul>" +
+        "<p>Newsletter oder Werbung per E-Mail gibt es nicht.</p></section>" +
+      "<section><h3>Feedback</h3><p>Nur wenn du Feedback sendest. Dann werden deine Nachricht, die gewählte Kategorie, deine E-Mail-Adresse und die App-Version gespeichert. " +
+        "Wenn „Geräte-Infos anhängen“ eingeschaltet ist, kommen Angaben zu deinem Gerät hinzu, z. B. „iOS 18 · Safari · Home-Bildschirm-App · 402×874 · dunkel“ (System, Browser, Bildschirmgröße und Hell- oder Dunkelmodus). Zusätzlich wird das Feedback als E-Mail an <b>unido.support@gmail.com</b> weitergeleitet und liegt damit auch im Gmail-Postfach von Uni Do. " +
+        "Eine Antwort darauf erhältst du an deine E-Mail-Adresse.</p></section>" +
+      "<section><h3>Weitere Dienste</h3><p>Die App wird über <b>GitHub Pages</b> bereitgestellt. Programmbausteine werden von <b>jsDelivr</b> und <b>cdnjs</b> geladen, E-Mails versendet <b>Google (Gmail)</b>, " +
         "und bei der Anmeldung mit Google ist <b>Google</b> beteiligt. Wie bei jeder Website wird diesen Diensten dabei deine IP-Adresse übermittelt.</p>" +
         "<p>Uni Do verwendet <b>keine Werbung, kein Tracking und verkauft keine Daten</b>.</p></section>" +
       "<section><h3>Löschung und Kontakt</h3><p>Über „Alle Daten löschen“ in den Einstellungen entfernst du deine Inhalte auf allen Geräten. " +
