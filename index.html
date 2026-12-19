@@ -5,8 +5,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Uni Do">
-<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0d" id="themeColorMeta">
+<meta name="color-scheme" content="dark" id="colorSchemeMeta">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 /* Layout: tab-app shell (header + 4 full-height views + liquid-glass bottom bar).
@@ -144,6 +144,8 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
 .focus-linked-item:last-child { margin-bottom: 0; }
 
 /* ---- Home / Im Fokus ---- */
+.home-greeting { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; margin: 0.1rem 0 0.9rem; line-height: 1.25; }
+.home-greeting:empty { display: none; }
 .focus-card {
   background: linear-gradient(155deg, var(--card), var(--card-2));
   border-radius: 18px;
@@ -648,6 +650,20 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 
 /* ---- Datenschutz + mail hints ---- */
 .mail-hint { background: color-mix(in srgb, var(--orange) 14%, transparent); color: var(--fg); border-radius: 12px; padding: 0.65rem 0.8rem; font-size: 0.82rem; line-height: 1.45; margin: 0 0 0.9rem; }
+
+/* ---- Meine Feedbacks (1.82) ---- */
+.fb-mine-card { margin-bottom: 0.8rem; }
+.fb-mine-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
+.fb-mine-cat { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.18rem 0.55rem; border-radius: 999px; color: #fff; }
+.fb-mine-date { font-size: 0.78rem; color: var(--fg-dim); }
+.fb-mine-msg { font-size: 0.92rem; line-height: 1.4; margin-bottom: 0.55rem; overflow-wrap: anywhere; }
+.fb-mine-status { font-size: 0.82rem; font-weight: 600; margin-bottom: 0.65rem; }
+.fb-mine-status.answered { color: var(--green); }
+.fb-mine-status.pending { color: var(--fg-dim); font-weight: 500; }
+.fb-mine-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.fb-mine-btn { flex: 1; min-width: 9rem; font-size: 0.8rem; font-weight: 600; padding: 0.5rem 0.6rem; border-radius: 10px; border: none; background: var(--fill); color: var(--fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fb-mine-btn:active { opacity: 0.65; }
+.fb-mine-empty { font-size: 0.88rem; color: var(--fg-dim); line-height: 1.5; text-align: center; padding: 2rem 1rem; }
 .auth-privacy-link { display: block; margin: 1rem auto 0; background: none; border: 0; color: var(--fg-dim); font: inherit; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .privacy { font-size: 0.9rem; line-height: 1.55; }
 .privacy .pv-intro { color: var(--fg-dim); margin: -0.2rem 0 0.9rem; }
@@ -1144,7 +1160,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         <button type="button" role="tab" data-auth-mode="signup" aria-selected="false">Registrieren</button>
       </div>
       <span class="auth-mode-badge"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Neues Konto</span>
-      <div class="field"><label>E-Mail</label><input type="email" id="authEmail" placeholder="deine@email.de" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
+      <div class="field auth-signup-only"><label>Wie sollen wir dich nennen? <span style="font-weight:400; color:var(--fg-dim);">(optional)</span></label><input type="text" id="authName" placeholder="Vorname oder Spitzname" autocomplete="given-name" maxlength="40"></div>
+      <div class="field" style="margin-top:0.6rem;"><label>E-Mail</label><input type="email" id="authEmail" placeholder="deine@email.de" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
       <div class="field" style="margin-top:0.6rem;"><label id="authPasswordLabel">Passwort</label><input type="password" id="authPassword" placeholder="Dein Passwort" autocomplete="current-password">
         <ul class="pw-rules auth-signup-only" id="authPwRules"><li data-rule="len">Mindestens 9 Zeichen</li><li data-rule="special">Mindestens ein Satz- oder Sonderzeichen (z. B. ! ? . , - _ # @)</li></ul></div>
       <div class="field auth-signup-only" style="margin-top:0.6rem;"><label>Passwort bestätigen</label><input type="password" id="authPassword2" placeholder="Passwort wiederholen" autocomplete="new-password"><div class="pw-match" id="authPwMatch"></div></div>
@@ -1187,6 +1204,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
   <main>
     <section class="view active" id="view-home">
+      <div class="home-greeting" id="homeGreeting"></div>
       <div class="focus-card">
         <div class="focus-date" id="focusDate"></div>
         <div id="focusBody"></div>
@@ -1229,6 +1247,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         </div>
       </div>
       <div id="tasksBody"></div>
+      <!-- progressive blur towards the tab bar (1.82: same as the Plan view) -->
+      <div class="plan-fade" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     </section>
 
     <section class="view" id="view-exams">
@@ -1240,6 +1260,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         </div>
       </div>
       <div id="examsBody"></div>
+      <!-- progressive blur towards the tab bar (1.82: same as the Plan view) -->
+      <div class="plan-fade" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     </section>
   </main>
 
@@ -1633,12 +1655,19 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       }, function () { /* offline or sandboxed — keep working from local cache */ if (!firstPullDone) { firstPullDone = true; setTimeout(maybeShowIntro, 400); } });
   }
   window.addEventListener("online", function () { if (currentUser) attemptPush(); });
+  // first name only (e.g. for the greeting) — same field the welcome mail already reads;
+  // Google fills it in automatically, an e-mail sign-up fills it via the optional name field
+  function firstNameOf(fullName) {
+    fullName = (fullName || "").trim();
+    return fullName ? fullName.split(/\s+/)[0] : "";
+  }
   function userFromSession(session) {
     var meta = (session.user.user_metadata) || {};
     return {
       id: session.user.id,
       email: session.user.email,
       avatarUrl: meta.avatar_url || meta.picture || null,
+      name: firstNameOf(meta.full_name || meta.name),
       // signed up with e-mail + password (vs. only Google)
       hasPassword: (function (am) { am = am || {}; var pr = am.providers || (am.provider ? [am.provider] : []); return !pr.length || pr.indexOf("email") !== -1; })(session.user.app_metadata)
     };
@@ -1653,6 +1682,16 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         ? '<img src="' + escapeHtml(currentUser.avatarUrl) + '" alt="" referrerpolicy="no-referrer">'
         : DEFAULT_ACCOUNT_ICON;
     }
+    if (currentView() === "home") renderGreeting(); // name may have just changed (login, Google, settings)
+  }
+  // "Guten Morgen/Tag/Abend[, Name]" above the focus card on Heute (1.82)
+  function renderGreeting() {
+    var el = document.getElementById("homeGreeting");
+    if (!el) return;
+    var h = new Date().getHours();
+    var word = h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend";
+    var name = currentUser && currentUser.name;
+    el.textContent = name ? word + ", " + name : word;
   }
   // ======================================================================
   // AUTH GATE: a full-screen sign-in/sign-up screen shown before any app
@@ -1865,7 +1904,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       }
       setAuthMsg("Erstelle Konto …"); setAuthBusy(true);
       markLoginIntent("passwort");
-      sb.auth.signUp({ email: email, password: password, options: { emailRedirectTo: window.location.origin + window.location.pathname } }).then(function (res) {
+      var nameEl = document.getElementById("authName");
+      var fullName = nameEl ? nameEl.value.trim().slice(0, 40) : "";
+      var signUpOpts = { emailRedirectTo: window.location.origin + window.location.pathname };
+      if (fullName) signUpOpts.data = { full_name: fullName }; // same field Google fills in, and the welcome mail already reads
+      sb.auth.signUp({ email: email, password: password, options: signUpOpts }).then(function (res) {
         setAuthBusy(false);
         if (res && res.error) { setAuthMsg(friendlyAuthError(res.error), "error"); return; }
         var session = res && res.data && res.data.session;
@@ -2010,14 +2053,36 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   // ======================================================================
   var THEME_KEY = "unido_theme_v1";
   function loadTheme() { try { return localStorage.getItem(THEME_KEY) || "system"; } catch (e) { return "system"; } }
+  var systemDarkMql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function isEffectivelyDark(theme) {
+    if (theme === "dark") return true;
+    if (theme === "light") return false;
+    return !!(systemDarkMql && systemDarkMql.matches);
+  }
+  // Android (and some browsers) colour the status bar + gesture/navigation bar from
+  // <meta name="theme-color"> / <meta name="color-scheme"> — these must follow the
+  // THEME ACTUALLY SHOWN (including an explicit Hell/Dunkel override), not just the
+  // system setting, or the system bars end up the wrong colour (1.82).
+  function syncSystemBars(theme) {
+    var dark = isEffectivelyDark(theme);
+    var tc = document.getElementById("themeColorMeta"), cs = document.getElementById("colorSchemeMeta");
+    if (tc) tc.setAttribute("content", dark ? "#0b0b0d" : "#f2f2f7");
+    if (cs) cs.setAttribute("content", dark ? "dark" : "light");
+  }
   function applyTheme(theme) {
     var root = document.documentElement;
     if (theme === "light") root.setAttribute("data-theme", "light");
     else if (theme === "dark") root.setAttribute("data-theme", "dark");
     else root.removeAttribute("data-theme");
+    syncSystemBars(theme);
   }
   var currentTheme = loadTheme();
   applyTheme(currentTheme);
+  if (systemDarkMql) {
+    var onSystemThemeChange = function () { if (currentTheme === "system") syncSystemBars(currentTheme); };
+    if (systemDarkMql.addEventListener) systemDarkMql.addEventListener("change", onSystemThemeChange);
+    else if (systemDarkMql.addListener) systemDarkMql.addListener(onSystemThemeChange); // older Safari/WebView
+  }
 
   // ---------- notifications: permission status + iOS "add to home screen" hint ----------
   function isIosNotStandalone() {
@@ -2222,8 +2287,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
       '<div class="settings-section-title">Über Uni Do</div>' +
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
+        (currentUser ? setNavRow("openMyFeedbackBtn", "chat", "blue", "Meine Feedbacks", "") : "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.81<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.82<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2253,6 +2319,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (ib) ib.addEventListener("click", function () { haptic(8); openScheduleManager({ label: "Einstellungen", fn: openSettingsSheet }); });
     document.getElementById("openPrivacyBtn").addEventListener("click", function () { haptic(6); openPrivacySheet(false); });
     document.getElementById("openFeedbackBtn").addEventListener("click", function () { haptic(6); openFeedbackSheet(); });
+    var mfB = document.getElementById("openMyFeedbackBtn");
+    if (mfB) mfB.addEventListener("click", function () { haptic(6); openMyFeedbackSheet(); });
     document.getElementById("openIntroBtn").addEventListener("click", function () { haptic(6); closeSheet(); setTimeout(function () { showIntro(true); }, 280); });
     var accB = document.getElementById("openAccountBtn");
     if (accB) accB.addEventListener("click", function () { haptic(6); openAccountSheet(); });
@@ -3592,6 +3660,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   function renderHome() {
+    renderGreeting();
     var d = new Date();
     document.getElementById("focusDate").textContent = DAY_NAMES_LONG[(d.getDay() + 6) % 7] + ", " + d.toLocaleDateString("de-DE", { day: "2-digit", month: "long" });
 
@@ -6617,7 +6686,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var c = pendingShareCode; pendingShareCode = null;
     openSharedPlan(c);
   }
-  window.addEventListener("hashchange", function () { checkShareHash(); checkIssuesHash(); checkResultsHash(); });
+  window.addEventListener("hashchange", function () { checkShareHash(); checkIssuesHash(); checkResultsHash(); checkFeedbackMineHash(); });
   // push "Stundenplan prüfen" → opens straight into "Termine verwalten"
   function checkResultsHash() {
     if (location.hash !== "#ergebnisse") return false;
@@ -6895,12 +6964,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var d = e.data || {};
       if (d.type === "open" && d.hash === "#termine-pruefen") { openIssuesFromPush(); }
       else if (d.type === "open" && d.hash === "#ergebnisse") { location.hash = "ergebnisse"; checkResultsHash(); }
+      else if (d.type === "open" && d.hash === "#feedback-mine") { location.hash = "feedback-mine"; checkFeedbackMineHash(); }
       else if (d.type === "open" && typeof d.hash === "string" && /^#(home|schedule|tasks|exams)$/.test(d.hash)) { location.hash = d.hash; }
     });
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.81", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.82", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -6919,7 +6989,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     sheetBack("Einstellungen", openSettingsSheet);
     if (doneMsg) {
       openSheet('<div class="sheet-title">Feedback</div><div class="fb-done"><div class="fb-done-ic">' + SET_ICONS.chat + "</div><strong>Danke für dein Feedback!</strong>" +
-        "<p>" + doneMsg + "</p></div>" + '<button type="button" class="sheet-primary" id="fbAgainBtn">Weitere Nachricht schreiben</button>');
+        "<p>" + doneMsg + "</p></div>" +
+        '<div class="mail-hint"><b>Hinweis:</b> Antworten kommen per E-Mail von <b>unido.support@gmail.com</b>. Schau notfalls im <b>Spam-Ordner</b> nach und speichere die Adresse in deinen Kontakten, damit nichts verloren geht.</div>' +
+        '<button type="button" class="sheet-primary" id="fbAgainBtn">Weitere Nachricht schreiben</button>');
       document.getElementById("fbAgainBtn").addEventListener("click", function () { haptic(6); openFeedbackSheet(); });
       return;
     }
@@ -6984,6 +7056,79 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         msg.textContent = /rate limit/i.test(String(e && e.message)) ? "Du hast gerade sehr viele Nachrichten geschickt. Probier es später noch mal." : "Senden hat nicht geklappt. Bist du online? Du kannst es auch per E-Mail schicken.";
       });
     });
+  }
+
+  // ---------- Meine Feedbacks (1.82) ----------
+  // Zeigt den Status eigener Feedback-Nachrichten. "Beantwortet" erkennt eine Supabase-Funktion rein daran,
+  // ob im "Gesendet"-Ordner von unido.support@gmail.com eine Mail mit der passenden [FB-ID]-Kennung liegt –
+  // der Inhalt der Antwort wird dabei nie gelesen oder in der App gespeichert, nur der Status.
+  var FB_CAT_COLOR = { bug: "var(--red)", idea: "var(--blue)", praise: "var(--green)", other: "var(--fg-dim)" };
+  function fbReplySubject(f) {
+    var cat = (FB_CATS.filter(function (c) { return c[0] === f.category; })[0] || FB_CATS[0])[1];
+    var first = String(f.message || "").replace(/\s+/g, " ").trim();
+    var s = "Uni Do Feedback · " + cat + ": " + (first.length > 60 ? first.slice(0, 57) + "…" : first);
+    return "Re: " + s + " [FB-" + f.id + "]";
+  }
+  function openMyFeedbackSheet() {
+    sheetBack("Einstellungen", openSettingsSheet);
+    openSheet('<div class="sheet-title">Meine Feedbacks</div>' +
+      '<p class="dup-lead">Antworten kommen per E-Mail von unido.support@gmail.com. Hier siehst du nur, ob schon geantwortet wurde – der Antworttext selbst bleibt in deiner Mail-App.</p>' +
+      '<div id="fbMineList"><div class="fb-mine-empty">Lädt …</div></div>');
+    if (!currentUser) { document.getElementById("fbMineList").innerHTML = '<div class="fb-mine-empty">Dazu musst du angemeldet sein.</div>'; return; }
+    sb.from("feedback").select("id,category,message,created_at,answered_at").eq("user_id", currentUser.id).order("created_at", { ascending: false })
+      .then(function (res) {
+        var list = document.getElementById("fbMineList");
+        if (!list) return; // Sheet inzwischen geschlossen
+        if (res.error) { list.innerHTML = '<div class="fb-mine-empty">Konnte nicht geladen werden. Bist du online?</div>'; return; }
+        var rows = res.data || [];
+        if (!rows.length) { list.innerHTML = '<div class="fb-mine-empty">Du hast noch kein Feedback gesendet.</div>'; return; }
+        list.innerHTML = rows.map(function (f) {
+          var catLabel = (FB_CATS.filter(function (c) { return c[0] === f.category; })[0] || FB_CATS[0])[1];
+          var sent = new Date(f.created_at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+          var status = f.answered_at
+            ? '<div class="fb-mine-status answered">Beantwortet am ' + new Date(f.answered_at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) + "</div>"
+            : '<div class="fb-mine-status pending">Gesendet am ' + sent + " · noch keine Antwort</div>";
+          return '<div class="focus-card fb-mine-card">' +
+            '<div class="fb-mine-top"><span class="fb-mine-cat" style="background:' + FB_CAT_COLOR[f.category] + '">' + escapeHtml(catLabel) + "</span>" +
+            '<span class="fb-mine-date">' + sent + "</span></div>" +
+            '<div class="fb-mine-msg">' + escapeHtml(String(f.message || "").slice(0, 160)) + (f.message && f.message.length > 160 ? "…" : "") + "</div>" +
+            status +
+            '<div class="fb-mine-actions">' +
+            '<button type="button" class="fb-mine-btn" data-mail-open="1">Antwort in Mail-App ansehen</button>' +
+            '<button type="button" class="fb-mine-btn" data-mail-reply="' + f.id + '">Per Mail antworten</button>' +
+            "</div></div>";
+        }).join("");
+        list.querySelectorAll("[data-mail-open]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            // kein Deep-Link zu einer bestimmten Mail möglich – öffnet die Mail-App, Antwort dort per Suche finden
+            haptic(6); var a = document.createElement("a"); a.href = "mailto:"; a.rel = "noopener"; a.hidden = true;
+            document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 0);
+          });
+        });
+        list.querySelectorAll("[data-mail-reply]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var f = rows.filter(function (x) { return String(x.id) === btn.getAttribute("data-mail-reply"); })[0];
+            if (!f) return;
+            haptic(6);
+            var a = document.createElement("a"); a.href = "mailto:" + SUPPORT_MAIL + "?subject=" + encodeURIComponent(fbReplySubject(f)); a.rel = "noopener"; a.hidden = true;
+            document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 0);
+          });
+        });
+      });
+  }
+  function openMyFeedbackFromPush() {
+    var g = document.getElementById("authGate");
+    if (g && !g.hidden) return;
+    if (currentView() !== "home") location.hash = "home";
+    renderRoute();
+    openSettingsSheet();
+    openMyFeedbackSheet();
+  }
+  function checkFeedbackMineHash() {
+    if (location.hash !== "#feedback-mine") return false;
+    try { history.replaceState(null, "", location.pathname + location.search + "#home"); } catch (e) { location.hash = "home"; }
+    setTimeout(openMyFeedbackFromPush, 350);
+    return true;
   }
 
   // ---------- Einführung (first start) ----------
@@ -7144,7 +7289,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       "<section><h3>Speicherung mit Konto</h3><p>Damit deine Daten auf allen Geräten synchron sind, werden sie zusätzlich bei <b>Supabase</b> auf Servern in der EU (Irland) gespeichert. Dazu gehören:</p><ul>" +
         "<li>deine E-Mail-Adresse</li>" +
         "<li>dein Passwort, ausschließlich <b>verschlüsselt</b> als sogenannter Hash. Es kann von niemandem eingesehen werden, auch nicht vom Entwickler.</li>" +
-        "<li>bei Anmeldung mit Google: Name und Profilbild aus deinem Google-Konto</li>" +
+        "<li>dein Name, falls du ihn angibst: freiwillig bei der Registrierung, später änderbar unter Konto → Dein Name, oder automatisch aus deinem Google-Konto bei Anmeldung mit Google. Er wird nur für die Begrüßung auf „Heute“ verwendet.</li>" +
+        "<li>bei Anmeldung mit Google zusätzlich: dein Profilbild aus deinem Google-Konto</li>" +
         "<li>deine Inhalte: Module, Termine, Aufgaben, Prüfungen, Noten und Einstellungen</li></ul></section>" +
       '<section class="pv-honest"><h3>Einsicht durch den Entwickler</h3><ul>' +
         '<li><span class="pv-yes">Einsehbar:</span> E-Mail-Adresse, Zeitpunkt der Registrierung und der letzten Synchronisation, Anzahl deiner Einträge, das Aktivitätsprotokoll sowie Feedback, das du sendest.</li>' +
@@ -7166,7 +7312,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "<p>Newsletter oder Werbung per E-Mail gibt es nicht.</p></section>" +
       "<section><h3>Feedback</h3><p>Nur wenn du Feedback sendest. Dann werden deine Nachricht, die gewählte Kategorie, deine E-Mail-Adresse und die App-Version gespeichert. " +
         "Wenn „Geräte-Infos anhängen“ eingeschaltet ist, kommen Angaben zu deinem Gerät hinzu, z. B. „iOS 18 · Safari · Home-Bildschirm-App · 402×874 · dunkel“ (System, Browser, Bildschirmgröße und Hell- oder Dunkelmodus). Zusätzlich wird das Feedback als E-Mail an <b>unido.support@gmail.com</b> weitergeleitet und liegt damit auch im Gmail-Postfach von Uni Do. " +
-        "Eine Antwort darauf erhältst du an deine E-Mail-Adresse.</p></section>" +
+        "Eine Antwort darauf erhältst du an deine E-Mail-Adresse.</p>" +
+        "<p>Unter Einstellungen → Meine Feedbacks siehst du außerdem den Status deiner Nachrichten. Dafür prüft ein Server in regelmäßigen Abständen automatisch nur, <b>ob</b> im Gmail-Postfach von Uni Do bereits eine Antwort-Mail zu deinem Feedback verschickt wurde – der Inhalt dieser Antwort wird dabei nicht gelesen oder gespeichert, nur der Status „beantwortet“ und der Zeitpunkt. Hast du Push-Mitteilungen an, bekommst du zusätzlich eine kurze Mitteilung, sobald geantwortet wurde.</p></section>" +
       "<section><h3>Weitere Dienste</h3><p>Die App wird über <b>GitHub Pages</b> bereitgestellt. Programmbausteine werden von <b>jsDelivr</b> und <b>cdnjs</b> geladen, E-Mails versendet <b>Google (Gmail)</b>, " +
         "und bei der Anmeldung mit Google ist <b>Google</b> beteiligt. Wie bei jeder Website wird diesen Diensten dabei deine IP-Adresse übermittelt.</p>" +
         "<p>Uni Do verwendet <b>keine Werbung, kein Tracking und verkauft keine Daten</b>.</p></section>" +
@@ -7194,11 +7341,39 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         '<div class="set-row"><span class="set-label">E-Mail</span><span class="set-val email-val">' + escapeHtml(currentUser.email || "") + "</span></div>" +
         '<div class="set-row"><span class="set-label">Anmeldung</span><span class="set-val">' + (currentUser.hasPassword ? "E-Mail &amp; Passwort" : "Google") + "</span></div>" +
       "</div>" +
+      '<div class="set-group" style="margin-top:0.9rem">' + setNavRow("openNameChangeBtn", "sparkle", "indigo", "Dein Name", escapeHtml(currentUser.name || "—")) + "</div>" +
       '<div class="set-group" style="margin-top:0.9rem">' + setNavRow("openPwChangeBtn", "lock", "gray", pwLabel, "") + "</div>" +
       '<div class="set-note">' + (currentUser.hasPassword
         ? "Dein Passwort wird nur verschlüsselt gespeichert und kann von niemandem eingesehen werden, auch nicht vom Entwickler."
         : "Du meldest dich mit Google an. Mit einem eigenen Passwort kannst du dich zusätzlich mit E-Mail und Passwort anmelden.") + "</div>");
+    document.getElementById("openNameChangeBtn").addEventListener("click", function () { haptic(6); openNameChangeSheet(); });
     document.getElementById("openPwChangeBtn").addEventListener("click", function () { haptic(6); openPasswordChangeSheet(); });
+  }
+  // "Dein Name" — used only for the greeting on Heute; same user_metadata.full_name field Google fills in automatically (1.82)
+  function openNameChangeSheet() {
+    if (!currentUser) { openSettingsSheet(); return; }
+    sheetBack("Konto", openAccountSheet);
+    openSheet('<div class="sheet-title">Dein Name</div>' +
+      '<div class="field"><label>Wie sollen wir dich nennen?</label><input type="text" id="nameInput" placeholder="Vorname oder Spitzname" maxlength="40" value="' + escapeHtml(currentUser.name || "") + '"></div>' +
+      '<button class="sheet-primary" id="nameSaveBtn">Speichern</button>' +
+      '<div class="set-note">Wird nur für die Begrüßung auf „Heute“ verwendet, z. B. „Guten Morgen, ' + escapeHtml(currentUser.name || "Alex") + '“. Leer lassen, um nur „Guten Morgen“ zu sehen.</div>' +
+      '<div class="auth-gate-msg" id="nameMsg" role="status" aria-live="polite"></div>');
+    var input = document.getElementById("nameInput");
+    setTimeout(function () { input.focus(); }, 280);
+    document.getElementById("nameSaveBtn").addEventListener("click", function () {
+      var msg = document.getElementById("nameMsg"), btn = this;
+      if (!sb) { msg.textContent = "Keine Verbindung zum Server."; msg.className = "auth-gate-msg is-error"; return; }
+      var name = input.value.trim().slice(0, 40);
+      haptic(10); btn.disabled = true; msg.className = "auth-gate-msg"; msg.textContent = "Speichere …";
+      sb.auth.updateUser({ data: { full_name: name } }).then(function (res) {
+        btn.disabled = false;
+        if (res && res.error) { msg.textContent = "Fehler: " + res.error.message; msg.className = "auth-gate-msg is-error"; return; }
+        currentUser.name = firstNameOf(name);
+        renderAccountStatus();
+        logActivity("account_name", name ? "Name gesetzt" : "Name entfernt");
+        openAccountSheet();
+      }, function (e) { btn.disabled = false; msg.textContent = "Nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); msg.className = "auth-gate-msg is-error"; });
+    });
   }
   function openPasswordChangeSheet() {
     if (!currentUser) { openSettingsSheet(); return; }
