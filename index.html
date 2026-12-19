@@ -1527,6 +1527,36 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   } catch (e) { sb = null; }
 
+  // ---------- Absturzmeldung (1.83): unerwartete Fehler sofort an unido.support melden ----------
+  // Nur technische Angaben (Fehlertext, Stack, Version, Ansicht, Gerätetyp), keine Nutzerzuordnung.
+  // Gleicher Fehler wird serverseitig dedupliziert (höchstens alle 15 Min. eine Mail); zusätzlich hier
+  // ein einfacher Schutz pro Seitenaufruf, damit ein Dauerfehler nicht Dutzende Anfragen pro Sekunde schickt.
+  var crashReported = {};
+  function reportCrash(message, stack) {
+    try {
+      if (!sb || !message) return;
+      var key = String(message).slice(0, 200) + "|" + String(stack || "").split("\n")[0].slice(0, 200);
+      var now = Date.now();
+      if (crashReported[key] && now - crashReported[key] < 60000) return; // höchstens 1× pro Minute pro Fehler von diesem Tab aus
+      crashReported[key] = now;
+      var payload = {
+        message: String(message).slice(0, 500),
+        stack: String(stack || "").slice(0, 2000),
+        appVersion: typeof APP_VERSION !== "undefined" ? APP_VERSION : null,
+        view: (function () { try { return currentView(); } catch (e) { return null; } })(),
+        device: (function () { try { return deviceInfo(); } catch (e) { return null; } })(),
+      };
+      sb.functions.invoke("crash-mail", { body: payload }).catch(function () {});
+    } catch (e) { /* ein Fehler beim Melden eines Fehlers darf nie einen weiteren auslösen */ }
+  }
+  window.addEventListener("error", function (e) {
+    reportCrash(e.message || (e.error && e.error.message), e.error && e.error.stack);
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    var r = e.reason;
+    reportCrash((r && r.message) || String(r), r && r.stack);
+  });
+
   var currentUser = null;
   var syncTimer = null;
 
@@ -2289,7 +2319,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
         (currentUser ? setNavRow("openMyFeedbackBtn", "chat", "blue", "Meine Feedbacks", "") : "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.82<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.83<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -6970,7 +7000,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.82", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.83", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7301,6 +7331,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "<li>die Art der Aktion, z. B. „Aufgabe erstellt“ oder „Anmeldung“</li><li>der Zeitpunkt</li>" +
         "<li>eine kurze Beschreibung, z. B. der Modulname oder ein gekürzter Titel</li></ul>" +
         "<p>Es werden keine Standortdaten erfasst und keine Daten an Dritte weitergegeben.</p></section>" +
+      "<section><h3>Absturzmeldungen</h3><p>Tritt in der App ein unerwarteter Programmfehler auf, werden automatisch der Fehlertext, die betroffene Programmstelle, die App-Version, die gerade geöffnete Ansicht und der Gerätetyp an <b>unido.support@gmail.com</b> gemeldet, ohne Bezug zu dir als Person. " +
+        "Bei wiederholt demselben Fehler wird höchstens alle 15 Minuten eine Mail verschickt, um das Postfach nicht zu überlasten.</p></section>" +
       "<section><h3>Push-Mitteilungen</h3><p>Nur wenn du sie aktivierst. Dann werden eine Empfangsadresse für Mitteilungen und der Gerätetyp gespeichert. " +
         "Der Server berechnet deine Erinnerungen aus deinen synchronisierten Daten und versendet sie über den Mitteilungsdienst deines Geräts, beim iPhone über Apple. " +
         "Welche Erinnerungen bereits versendet wurden, wird drei Tage lang gespeichert, um doppelte Mitteilungen zu vermeiden. Bei Hinweisen auf doppelte oder überschneidende Termine sind es 30 Tage.</p></section>" +
