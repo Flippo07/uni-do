@@ -675,9 +675,7 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .fb-swipe-bg { position: absolute; inset: 0; display: flex; align-items: stretch; justify-content: flex-end; border-radius: inherit; opacity: 0; transition: opacity .12s; }
 .fb-swipe-wrap.sw-on .fb-swipe-bg { opacity: 1; }
 .fb-swipe-bg button { border: none; color: #fff; font-size: 0.78rem; font-weight: 600; padding: 0 0.9rem; cursor: pointer; -webkit-tap-highlight-color: transparent; min-width: 5.2rem; }
-.fb-swipe-edit { background: var(--blue); }
 .fb-swipe-delete { background: var(--red); border-top-right-radius: inherit; border-bottom-right-radius: inherit; }
-.fb-edit-cats { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
 .auth-privacy-link { display: block; margin: 1rem auto 0; background: none; border: 0; color: var(--fg-dim); font: inherit; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .privacy { font-size: 0.9rem; line-height: 1.55; }
 .privacy .pv-intro { color: var(--fg-dim); margin: -0.2rem 0 0.9rem; }
@@ -2333,7 +2331,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
         (currentUser ? setNavRow("openMyFeedbackBtn", "chat", "blue", "Meine Feedbacks", "") : "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.84<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.85<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -7014,7 +7012,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.84", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.85", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7152,8 +7150,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
             '<button type="button" class="fb-mine-btn" data-mail-reply="' + f.id + '">Per Mail antworten</button>' +
             "</div></div>";
           return '<div class="fb-swipe-wrap" data-fb-id="' + f.id + '">' +
-            '<div class="fb-swipe-bg"><button type="button" class="fb-swipe-edit" data-fb-edit="' + f.id + '">Bearbeiten</button>' +
-            '<button type="button" class="fb-swipe-delete" data-fb-del="' + f.id + '">Löschen</button></div>' +
+            '<div class="fb-swipe-bg"><button type="button" class="fb-swipe-delete" data-fb-del="' + f.id + '">Löschen</button></div>' +
             '<div class="swipe-fg">' + card + "</div></div>";
         }).join("");
         list.querySelectorAll("[data-mail-open]").forEach(function (btn) {
@@ -7170,12 +7167,6 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
             haptic(6);
             var a = document.createElement("a"); a.href = "mailto:" + SUPPORT_MAIL + "?subject=" + encodeURIComponent(fbReplySubject(f)); a.rel = "noopener"; a.hidden = true;
             document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 0);
-          });
-        });
-        list.querySelectorAll("[data-fb-edit]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            var f = rows.filter(function (x) { return String(x.id) === btn.getAttribute("data-fb-edit"); })[0];
-            if (f) { haptic(6); openEditFeedbackSheet(f); }
           });
         });
         list.querySelectorAll("[data-fb-del]").forEach(function (btn) {
@@ -7203,7 +7194,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var fg = wrap.querySelector(".swipe-fg");
       if (!fg || fg._fbSwipeWired) return;
       fg._fbSwipeWired = true;
-      var REVEAL = 168;
+      var REVEAL = 84; // nur noch ein Aktions-Button ("Löschen"), seit 1.85 ohne "Bearbeiten"
       var startX = 0, startY = 0, dx = 0, locked = null, dragging = false, open = false;
       function setX(x, animate) { fg.style.transition = animate ? "transform .22s cubic-bezier(.22,.8,.3,1)" : "none"; fg.style.transform = "translateX(" + x + "px)"; }
       function onStart(e) { var t = e.touches ? e.touches[0] : e; startX = t.clientX; startY = t.clientY; dx = 0; locked = null; dragging = true; fg.style.transition = "none"; }
@@ -7242,41 +7233,6 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       fg.addEventListener("touchcancel", function () { dragging = false; locked = null; setX(open ? -REVEAL : 0, true); if (!open) setTimeout(function () { if (!dragging) wrap.classList.remove("sw-on"); }, 240); });
     });
   }
-  function openEditFeedbackSheet(f) {
-    var draft = { cat: f.category, text: f.message || "" };
-    sheetBack("Meine Feedbacks", openMyFeedbackSheet);
-    var html = '<div class="sheet-title">Feedback bearbeiten</div>' +
-      '<div class="seg small fb-cats" id="fbEditCats" style="width:100%">' + FB_CATS.map(function (c) {
-        return '<button type="button" data-cat="' + c[0] + '"' + (draft.cat === c[0] ? ' class="active"' : "") + ">" + c[1] + "</button>"; }).join("") + "</div>" +
-      '<div class="field" style="margin-top:0.8rem"><label for="fbEditText">Deine Nachricht</label>' +
-      '<textarea id="fbEditText" rows="6" maxlength="4000">' + escapeHtml(draft.text) + '</textarea><div class="fb-count" id="fbEditCount"></div></div>' +
-      '<div class="field-error" id="fbEditMsg"></div>' +
-      '<button type="button" class="sheet-primary" id="fbEditSaveBtn">Speichern</button>' +
-      '<button type="button" class="sheet-secondary" id="fbEditCancelBtn">Abbrechen</button>';
-    openSheet(html);
-    var ta = document.getElementById("fbEditText"), cnt = document.getElementById("fbEditCount"), msg = document.getElementById("fbEditMsg");
-    var save = document.getElementById("fbEditSaveBtn");
-    function sync() { cnt.textContent = ta.value.length + " / 4000"; save.disabled = ta.value.trim().length < 3; }
-    sync();
-    ta.addEventListener("input", function () { draft.text = ta.value; msg.textContent = ""; sync(); });
-    document.getElementById("fbEditCats").addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-cat]"); if (!b) return;
-      haptic(6); draft.cat = b.getAttribute("data-cat");
-      this.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
-    });
-    document.getElementById("fbEditCancelBtn").addEventListener("click", function () { haptic(6); openMyFeedbackSheet(); });
-    var armed = false;
-    save.addEventListener("click", function () {
-      var text = ta.value.trim();
-      if (text.length < 3) return;
-      if (!armed) { armed = true; haptic(10); save.textContent = "Wirklich speichern?"; return; }
-      haptic(8); save.disabled = true; save.textContent = "Wird gespeichert …"; msg.textContent = "";
-      sb.from("feedback").update({ category: draft.cat, message: text }).eq("id", f.id).then(function (res) {
-        if (res && res.error) { armed = false; save.disabled = false; save.textContent = "Wirklich speichern?"; msg.textContent = "Speichern hat nicht geklappt. Bist du online?"; return; }
-        openMyFeedbackSheet();
-      });
-    });
-  }
   function openMyFeedbackFromPush() {
     var g = document.getElementById("authGate");
     if (g && !g.hidden) return;
@@ -7304,12 +7260,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function introSeen() { return S("introSeen") === true || P("introSeen") === true; }
   function markIntroSeen() { if (S("introSeen") !== true) setS("introSeen", true); setP("introSeen", true); }
   function maybeShowIntro() {
-    if (introSeen() || document.getElementById("introOverlay")) return;
+    if (document.getElementById("introOverlay")) return;
     var g = document.getElementById("authGate");
     if (g && !g.hidden) return;
-    if (currentUser && !firstPullDone) return; // wait until the account's data is here, so it is shown once per account
     if (pendingShareCode || location.hash === "#termine-pruefen") return;
-    if (state.courses.length || state.schedule.length || state.tasks.length || state.exams.length) { markIntroSeen(); return; } // existing user: never show
+    if (introSeen()) { maybeShowWhatsNew(); return; } // schon eingeführt: höchstens noch die Neuerungen dieser Version zeigen
+    if (currentUser && !firstPullDone) return; // wait until the account's data is here, so it is shown once per account
+    if (state.courses.length || state.schedule.length || state.tasks.length || state.exams.length) { markIntroSeen(); maybeShowWhatsNew(); return; } // bestehender Nutzer ohne introSeen-Flag: Einführung überspringen, ggf. "Neu in …" zeigen
     showIntro(false);
   }
   function showIntro(again) {
@@ -7342,7 +7299,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var t = null;
     track.addEventListener("scroll", function () { clearTimeout(t); t = setTimeout(function () { if (at() !== cur) setCur(at()); }, 60); });
     function close(then) {
-      markIntroSeen(); logActivity(again ? "intro_reopened" : "intro_done", "Karte " + (cur + 1) + "/" + n);
+      markIntroSeen(); if (!again) markVersionSeen(APP_VERSION); // wer die Einführung gerade erst gesehen hat, ist auf dem aktuellen Stand – kein zusätzliches "Neu in …" direkt danach
+      logActivity(again ? "intro_reopened" : "intro_done", "Karte " + (cur + 1) + "/" + n);
       ov.classList.remove("open");
       setTimeout(function () { ov.remove(); if (then) then(); }, P("reduceMotion") ? 0 : 260);
     }
@@ -7355,6 +7313,54 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (e.key === "ArrowRight") go(cur + 1); else if (e.key === "ArrowLeft") go(cur - 1); else if (e.key === "Escape") close();
     });
     ov.tabIndex = -1; ov.focus({ preventScroll: true }); // keys work right away, without a focus ring on "Weiter"
+  }
+
+  // ---------- "Neu in dieser Version" (Mechanik seit 1.84, erstmals aktiv ab 1.85) ----------
+  // Zeigt bestehenden Nutzern einmalig nach einem Update eine kleine Karte im Stil der Einführungs-Wischkarten,
+  // mit der neuen Versionsnummer und 2–3 Stichpunkten. Nur für Versionen mit eigenem Eintrag unten; fehlt einer,
+  // wird stillschweigend nichts gezeigt (kein leeres "Neu in …"-Fenster).
+  var WHATS_NEW = {
+    "1.85": {
+      pts: [
+        "In „Meine Feedbacks“ jetzt nur noch Löschen per Wisch (Bearbeiten entfernt)",
+        "Status-Änderung und Antwort-Erkennung werden zu einer Mitteilung zusammengefasst, wenn beides innerhalb von 5 Minuten passiert"
+      ]
+    }
+  };
+  function lastSeenVersion() { var v = S("lastSeenVersion"); return v === undefined ? P("lastSeenVersion") : v; }
+  function markVersionSeen(v) { setS("lastSeenVersion", v); setP("lastSeenVersion", v); }
+  function maybeShowWhatsNew() {
+    if (document.getElementById("introOverlay")) return;
+    var g = document.getElementById("authGate");
+    if (g && !g.hidden) return;
+    var last = lastSeenVersion();
+    if (last === APP_VERSION) return;
+    var info = WHATS_NEW[APP_VERSION];
+    if (!info) { markVersionSeen(APP_VERSION); return; } // nichts zu zeigen für diese Version – trotzdem als gesehen merken
+    showWhatsNew(info);
+  }
+  function showWhatsNew(info) {
+    var old = document.getElementById("introOverlay"); if (old) old.remove();
+    var ov = document.createElement("div");
+    ov.id = "introOverlay"; ov.className = "intro-overlay"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Neu in dieser Version");
+    ov.innerHTML = '<div class="intro-card">' +
+      '<button type="button" class="intro-skip" id="whatsNewSkip">Schließen</button>' +
+      '<div class="intro-track" style="overflow:visible"><section class="intro-slide" data-i="0">' +
+      '<div class="intro-ic" style="background:var(--accent)">' + APP_LOGO_SVG + "</div>" +
+      "<h2>Neu in Version " + APP_VERSION + "</h2><p>Das hat sich getan:</p><ul>" + info.pts.map(function (p) { return "<li>" + p + "</li>"; }).join("") + "</ul></section></div>" +
+      '<div class="intro-actions"><button type="button" class="sheet-primary" id="whatsNewOk">Verstanden</button></div></div>';
+    document.body.appendChild(ov);
+    requestAnimationFrame(function () { ov.classList.add("open"); });
+    function close() {
+      markVersionSeen(APP_VERSION); logActivity("whats_new_seen", APP_VERSION);
+      ov.classList.remove("open");
+      setTimeout(function () { ov.remove(); }, P("reduceMotion") ? 0 : 260);
+    }
+    document.getElementById("whatsNewOk").addEventListener("click", function () { haptic(6); close(); });
+    document.getElementById("whatsNewSkip").addEventListener("click", function () { haptic(6); close(); });
+    ov.addEventListener("click", function (e) { if (e.target === ov) { haptic(6); close(); } });
+    ov.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    ov.tabIndex = -1; ov.focus({ preventScroll: true });
   }
 
   function openPushSheet(msgText) {
@@ -7476,8 +7482,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       "<section><h3>Feedback</h3><p>Nur wenn du Feedback sendest. Dann werden deine Nachricht, die gewählte Kategorie, deine E-Mail-Adresse und die App-Version gespeichert. " +
         "Wenn „Geräte-Infos anhängen“ eingeschaltet ist, kommen Angaben zu deinem Gerät hinzu, z. B. „iOS 18 · Safari · Home-Bildschirm-App · 402×874 · dunkel“ (System, Browser, Bildschirmgröße und Hell- oder Dunkelmodus). Zusätzlich wird das Feedback als E-Mail an <b>unido.support@gmail.com</b> weitergeleitet und liegt damit auch im Gmail-Postfach von Uni Do. " +
         "Eine Antwort darauf erhältst du an deine E-Mail-Adresse.</p>" +
-        "<p>Unter Einstellungen → Meine Feedbacks siehst du außerdem den Status deiner Nachrichten: „Eingegangen“, „In Arbeit“ oder „Erledigt“. Den Status setzt Philipp persönlich, indem er die eingegangene Mail in Gmail mit einem entsprechenden Label versieht – ein Server prüft das regelmäßig automatisch und liest dabei nur, <b>welches Label</b> gesetzt ist, nie den Inhalt der Mail. Zusätzlich wird weiterhin automatisch geprüft, <b>ob</b> im Gmail-Postfach von Uni Do bereits eine Antwort-Mail zu deinem Feedback verschickt wurde – auch hier nur der Status „beantwortet“ und der Zeitpunkt, nie der Antworttext selbst. Hast du Push-Mitteilungen an, bekommst du bei jeder Status-Änderung und sobald geantwortet wurde eine kurze Mitteilung." +
-        " In „Meine Feedbacks“ kannst du eigene Nachrichten per Wisch-Geste (nach links) auch nachträglich bearbeiten oder löschen, jeweils mit einer zweiten Bestätigung.</p></section>" +
+        "<p>Unter Einstellungen → Meine Feedbacks siehst du außerdem den Status deiner Nachrichten: „Eingegangen“, „In Arbeit“ oder „Erledigt“. Den Status setzt Philipp persönlich, indem er die eingegangene Mail in Gmail mit einem entsprechenden Label versieht – ein Server prüft das regelmäßig automatisch und liest dabei nur, <b>welches Label</b> gesetzt ist, nie den Inhalt der Mail. Zusätzlich wird weiterhin automatisch geprüft, <b>ob</b> im Gmail-Postfach von Uni Do bereits eine Antwort-Mail zu deinem Feedback verschickt wurde – auch hier nur der Status „beantwortet“ und der Zeitpunkt, nie der Antworttext selbst. Hast du Push-Mitteilungen an, bekommst du eine kurze Mitteilung bei einer Status-Änderung und sobald geantwortet wurde; passiert beides innerhalb weniger Minuten, bekommst du dafür nur eine einzige Mitteilung." +
+        " In „Meine Feedbacks“ kannst du eigene Nachrichten per Wisch-Geste (nach links) auch nachträglich löschen, mit einer zweiten Bestätigung.</p></section>" +
       "<section><h3>Weitere Dienste</h3><p>Die App wird über <b>GitHub Pages</b> bereitgestellt. Programmbausteine werden von <b>jsDelivr</b> und <b>cdnjs</b> geladen, E-Mails versendet <b>Google (Gmail)</b>, " +
         "und bei der Anmeldung mit Google ist <b>Google</b> beteiligt. Wie bei jeder Website wird diesen Diensten dabei deine IP-Adresse übermittelt.</p>" +
         "<p>Uni Do verwendet <b>keine Werbung, kein Tracking und verkauft keine Daten</b>.</p></section>" +
