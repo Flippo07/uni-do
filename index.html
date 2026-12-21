@@ -664,6 +664,20 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .fb-mine-btn { flex: 1; min-width: 9rem; font-size: 0.8rem; font-weight: 600; padding: 0.5rem 0.6rem; border-radius: 10px; border: none; background: var(--fill); color: var(--fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fb-mine-btn:active { opacity: 0.65; }
 .fb-mine-empty { font-size: 0.88rem; color: var(--fg-dim); line-height: 1.5; text-align: center; padding: 2rem 1rem; }
+/* ---- Status-Badge + Swipe-Aktionen (1.84) ---- */
+.fb-mine-stage { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.65rem; }
+.fb-mine-stage .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.fb-mine-stage.st-received { color: var(--fg-dim); } .fb-mine-stage.st-received .dot { background: var(--fg-dim); }
+.fb-mine-stage.st-in_progress { color: var(--orange); } .fb-mine-stage.st-in_progress .dot { background: var(--orange); }
+.fb-mine-stage.st-done { color: var(--green); } .fb-mine-stage.st-done .dot { background: var(--green); }
+.fb-swipe-wrap { position: relative; overflow: hidden; border-radius: 18px; isolation: isolate; box-shadow: inset 0 0 0 0.5px var(--separator); margin-bottom: 0.8rem; }
+.fb-swipe-wrap .swipe-fg { position: relative; background: var(--card); border-radius: inherit; touch-action: pan-y; will-change: transform; }
+.fb-swipe-bg { position: absolute; inset: 0; display: flex; align-items: stretch; justify-content: flex-end; border-radius: inherit; opacity: 0; transition: opacity .12s; }
+.fb-swipe-wrap.sw-on .fb-swipe-bg { opacity: 1; }
+.fb-swipe-bg button { border: none; color: #fff; font-size: 0.78rem; font-weight: 600; padding: 0 0.9rem; cursor: pointer; -webkit-tap-highlight-color: transparent; min-width: 5.2rem; }
+.fb-swipe-edit { background: var(--blue); }
+.fb-swipe-delete { background: var(--red); border-top-right-radius: inherit; border-bottom-right-radius: inherit; }
+.fb-edit-cats { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
 .auth-privacy-link { display: block; margin: 1rem auto 0; background: none; border: 0; color: var(--fg-dim); font: inherit; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .privacy { font-size: 0.9rem; line-height: 1.55; }
 .privacy .pv-intro { color: var(--fg-dim); margin: -0.2rem 0 0.9rem; }
@@ -2319,7 +2333,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
         (currentUser ? setNavRow("openMyFeedbackBtn", "chat", "blue", "Meine Feedbacks", "") : "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.83<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.84<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -7000,7 +7014,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.83", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.84", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7099,13 +7113,24 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var s = "Uni Do Feedback · " + cat + ": " + (first.length > 60 ? first.slice(0, 57) + "…" : first);
     return "Re: " + s + " [FB-" + f.id + "]";
   }
+  // Status seit 1.84: Philipp setzt "In Arbeit" / "Erledigt" per Gmail-Label auf die eingegangene Mail,
+  // ein Server prüft das regelmäßig und spiegelt es hierher (nur das Label wird gelesen, nie der Inhalt).
+  // "Erhalten" ist einfach der Ausgangszustand direkt nach dem Senden.
+  var FB_STAGES = { received: "Eingegangen", in_progress: "In Arbeit", done: "Erledigt" };
+  function fbStageHtml(status) {
+    var s = FB_STAGES[status] ? status : "received";
+    return '<div class="fb-mine-stage st-' + s + '"><span class="dot"></span>' + FB_STAGES[s] + "</div>";
+  }
   function openMyFeedbackSheet() {
     sheetBack("Einstellungen", openSettingsSheet);
     openSheet('<div class="sheet-title">Meine Feedbacks</div>' +
-      '<p class="dup-lead">Antworten kommen per E-Mail von unido.support@gmail.com. Hier siehst du nur, ob schon geantwortet wurde – der Antworttext selbst bleibt in deiner Mail-App.</p>' +
+      '<p class="dup-lead">Der Status kommt von Philipp persönlich. Zum Bearbeiten oder Löschen eine Nachricht nach links wischen.</p>' +
       '<div id="fbMineList"><div class="fb-mine-empty">Lädt …</div></div>');
     if (!currentUser) { document.getElementById("fbMineList").innerHTML = '<div class="fb-mine-empty">Dazu musst du angemeldet sein.</div>'; return; }
-    sb.from("feedback").select("id,category,message,created_at,answered_at").eq("user_id", currentUser.id).order("created_at", { ascending: false })
+    reloadMyFeedback();
+  }
+  function reloadMyFeedback() {
+    sb.from("feedback").select("id,category,message,created_at,answered_at,status").eq("user_id", currentUser.id).order("created_at", { ascending: false })
       .then(function (res) {
         var list = document.getElementById("fbMineList");
         if (!list) return; // Sheet inzwischen geschlossen
@@ -7115,18 +7140,21 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         list.innerHTML = rows.map(function (f) {
           var catLabel = (FB_CATS.filter(function (c) { return c[0] === f.category; })[0] || FB_CATS[0])[1];
           var sent = new Date(f.created_at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-          var status = f.answered_at
-            ? '<div class="fb-mine-status answered">Beantwortet am ' + new Date(f.answered_at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) + "</div>"
-            : '<div class="fb-mine-status pending">Gesendet am ' + sent + " · noch keine Antwort</div>";
-          return '<div class="focus-card fb-mine-card">' +
+          var answeredNote = f.answered_at
+            ? '<div class="fb-mine-status answered">Außerdem per E-Mail beantwortet am ' + new Date(f.answered_at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) + "</div>" : "";
+          var card = '<div class="focus-card fb-mine-card">' +
             '<div class="fb-mine-top"><span class="fb-mine-cat" style="background:' + FB_CAT_COLOR[f.category] + '">' + escapeHtml(catLabel) + "</span>" +
             '<span class="fb-mine-date">' + sent + "</span></div>" +
             '<div class="fb-mine-msg">' + escapeHtml(String(f.message || "").slice(0, 160)) + (f.message && f.message.length > 160 ? "…" : "") + "</div>" +
-            status +
+            fbStageHtml(f.status) + answeredNote +
             '<div class="fb-mine-actions">' +
             '<button type="button" class="fb-mine-btn" data-mail-open="1">Antwort in Mail-App ansehen</button>' +
             '<button type="button" class="fb-mine-btn" data-mail-reply="' + f.id + '">Per Mail antworten</button>' +
             "</div></div>";
+          return '<div class="fb-swipe-wrap" data-fb-id="' + f.id + '">' +
+            '<div class="fb-swipe-bg"><button type="button" class="fb-swipe-edit" data-fb-edit="' + f.id + '">Bearbeiten</button>' +
+            '<button type="button" class="fb-swipe-delete" data-fb-del="' + f.id + '">Löschen</button></div>' +
+            '<div class="swipe-fg">' + card + "</div></div>";
         }).join("");
         list.querySelectorAll("[data-mail-open]").forEach(function (btn) {
           btn.addEventListener("click", function () {
@@ -7144,7 +7172,110 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
             document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 0);
           });
         });
+        list.querySelectorAll("[data-fb-edit]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var f = rows.filter(function (x) { return String(x.id) === btn.getAttribute("data-fb-edit"); })[0];
+            if (f) { haptic(6); openEditFeedbackSheet(f); }
+          });
+        });
+        list.querySelectorAll("[data-fb-del]").forEach(function (btn) {
+          var armed = false;
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-fb-del");
+            if (!armed) { armed = true; haptic(10); btn.textContent = "Wirklich löschen?"; return; }
+            haptic(14); btn.disabled = true; btn.textContent = "Löscht …";
+            sb.from("feedback").delete().eq("id", id).then(function (res) {
+              if (res && res.error) { armed = false; btn.disabled = false; btn.textContent = "Löschen"; showToast("Löschen hat nicht geklappt. Bist du online?"); return; }
+              var wrap = list.querySelector('.fb-swipe-wrap[data-fb-id="' + id + '"]');
+              if (wrap) { wrap.style.transition = "opacity .22s ease, max-height .22s ease"; wrap.style.maxHeight = wrap.offsetHeight + "px"; requestAnimationFrame(function () { wrap.style.opacity = "0"; wrap.style.maxHeight = "0"; setTimeout(function () { wrap.remove(); }, 230); }); }
+              showToast("Feedback gelöscht");
+            });
+          });
+        });
+        wireFbSwipe(list);
       });
+  }
+  // einfaches Links-Wisch-Reveal für Bearbeiten/Löschen (eigenständig, da Meine-Feedbacks-Zeilen aus Supabase
+  // statt aus dem lokalen state kommen und keine "erledigt"-Geste wie bei Aufgaben/Prüfungen brauchen)
+  function wireFbSwipe(container) {
+    if (!container) return;
+    container.querySelectorAll(".fb-swipe-wrap").forEach(function (wrap) {
+      var fg = wrap.querySelector(".swipe-fg");
+      if (!fg || fg._fbSwipeWired) return;
+      fg._fbSwipeWired = true;
+      var REVEAL = 168;
+      var startX = 0, startY = 0, dx = 0, locked = null, dragging = false, open = false;
+      function setX(x, animate) { fg.style.transition = animate ? "transform .22s cubic-bezier(.22,.8,.3,1)" : "none"; fg.style.transform = "translateX(" + x + "px)"; }
+      function onStart(e) { var t = e.touches ? e.touches[0] : e; startX = t.clientX; startY = t.clientY; dx = 0; locked = null; dragging = true; fg.style.transition = "none"; }
+      function onMove(e) {
+        if (!dragging) return;
+        var t = e.touches ? e.touches[0] : e;
+        var ddx = t.clientX - startX, ddy = t.clientY - startY;
+        if (locked === null) {
+          if (Math.abs(ddx) < 6 && Math.abs(ddy) < 6) return;
+          locked = Math.abs(ddx) > Math.abs(ddy) ? "x" : "y";
+          if (locked === "y") { dragging = false; return; }
+        }
+        if (locked !== "x") return;
+        if (e.cancelable) e.preventDefault();
+        wrap.classList.add("sw-on");
+        dx = ddx;
+        var base = open ? -REVEAL : 0;
+        var x = base + dx;
+        if (x > 0) x = x * 0.25; // kein Rechts-Wisch bei Feedback – nur sanftes Gummiband
+        if (x < -REVEAL - 60) x = -REVEAL - 60 + (x - (-REVEAL - 60)) * 0.25;
+        setX(x, false);
+      }
+      function onEnd() {
+        if (!dragging) return;
+        dragging = false;
+        if (locked !== "x") { locked = null; return; }
+        var base = open ? -REVEAL : 0;
+        var finalX = base + dx;
+        if (finalX < -REVEAL * 0.55) { setX(-REVEAL, true); open = true; }
+        else { setX(0, true); open = false; setTimeout(function () { if (!open && !dragging) wrap.classList.remove("sw-on"); }, 240); }
+        locked = null;
+      }
+      fg.addEventListener("touchstart", onStart, { passive: true });
+      fg.addEventListener("touchmove", onMove, { passive: false });
+      fg.addEventListener("touchend", onEnd);
+      fg.addEventListener("touchcancel", function () { dragging = false; locked = null; setX(open ? -REVEAL : 0, true); if (!open) setTimeout(function () { if (!dragging) wrap.classList.remove("sw-on"); }, 240); });
+    });
+  }
+  function openEditFeedbackSheet(f) {
+    var draft = { cat: f.category, text: f.message || "" };
+    sheetBack("Meine Feedbacks", openMyFeedbackSheet);
+    var html = '<div class="sheet-title">Feedback bearbeiten</div>' +
+      '<div class="seg small fb-cats" id="fbEditCats" style="width:100%">' + FB_CATS.map(function (c) {
+        return '<button type="button" data-cat="' + c[0] + '"' + (draft.cat === c[0] ? ' class="active"' : "") + ">" + c[1] + "</button>"; }).join("") + "</div>" +
+      '<div class="field" style="margin-top:0.8rem"><label for="fbEditText">Deine Nachricht</label>' +
+      '<textarea id="fbEditText" rows="6" maxlength="4000">' + escapeHtml(draft.text) + '</textarea><div class="fb-count" id="fbEditCount"></div></div>' +
+      '<div class="field-error" id="fbEditMsg"></div>' +
+      '<button type="button" class="sheet-primary" id="fbEditSaveBtn">Speichern</button>' +
+      '<button type="button" class="sheet-secondary" id="fbEditCancelBtn">Abbrechen</button>';
+    openSheet(html);
+    var ta = document.getElementById("fbEditText"), cnt = document.getElementById("fbEditCount"), msg = document.getElementById("fbEditMsg");
+    var save = document.getElementById("fbEditSaveBtn");
+    function sync() { cnt.textContent = ta.value.length + " / 4000"; save.disabled = ta.value.trim().length < 3; }
+    sync();
+    ta.addEventListener("input", function () { draft.text = ta.value; msg.textContent = ""; sync(); });
+    document.getElementById("fbEditCats").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-cat]"); if (!b) return;
+      haptic(6); draft.cat = b.getAttribute("data-cat");
+      this.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
+    });
+    document.getElementById("fbEditCancelBtn").addEventListener("click", function () { haptic(6); openMyFeedbackSheet(); });
+    var armed = false;
+    save.addEventListener("click", function () {
+      var text = ta.value.trim();
+      if (text.length < 3) return;
+      if (!armed) { armed = true; haptic(10); save.textContent = "Wirklich speichern?"; return; }
+      haptic(8); save.disabled = true; save.textContent = "Wird gespeichert …"; msg.textContent = "";
+      sb.from("feedback").update({ category: draft.cat, message: text }).eq("id", f.id).then(function (res) {
+        if (res && res.error) { armed = false; save.disabled = false; save.textContent = "Wirklich speichern?"; msg.textContent = "Speichern hat nicht geklappt. Bist du online?"; return; }
+        openMyFeedbackSheet();
+      });
+    });
   }
   function openMyFeedbackFromPush() {
     var g = document.getElementById("authGate");
@@ -7345,7 +7476,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       "<section><h3>Feedback</h3><p>Nur wenn du Feedback sendest. Dann werden deine Nachricht, die gewählte Kategorie, deine E-Mail-Adresse und die App-Version gespeichert. " +
         "Wenn „Geräte-Infos anhängen“ eingeschaltet ist, kommen Angaben zu deinem Gerät hinzu, z. B. „iOS 18 · Safari · Home-Bildschirm-App · 402×874 · dunkel“ (System, Browser, Bildschirmgröße und Hell- oder Dunkelmodus). Zusätzlich wird das Feedback als E-Mail an <b>unido.support@gmail.com</b> weitergeleitet und liegt damit auch im Gmail-Postfach von Uni Do. " +
         "Eine Antwort darauf erhältst du an deine E-Mail-Adresse.</p>" +
-        "<p>Unter Einstellungen → Meine Feedbacks siehst du außerdem den Status deiner Nachrichten. Dafür prüft ein Server in regelmäßigen Abständen automatisch nur, <b>ob</b> im Gmail-Postfach von Uni Do bereits eine Antwort-Mail zu deinem Feedback verschickt wurde – der Inhalt dieser Antwort wird dabei nicht gelesen oder gespeichert, nur der Status „beantwortet“ und der Zeitpunkt. Hast du Push-Mitteilungen an, bekommst du zusätzlich eine kurze Mitteilung, sobald geantwortet wurde.</p></section>" +
+        "<p>Unter Einstellungen → Meine Feedbacks siehst du außerdem den Status deiner Nachrichten: „Eingegangen“, „In Arbeit“ oder „Erledigt“. Den Status setzt Philipp persönlich, indem er die eingegangene Mail in Gmail mit einem entsprechenden Label versieht – ein Server prüft das regelmäßig automatisch und liest dabei nur, <b>welches Label</b> gesetzt ist, nie den Inhalt der Mail. Zusätzlich wird weiterhin automatisch geprüft, <b>ob</b> im Gmail-Postfach von Uni Do bereits eine Antwort-Mail zu deinem Feedback verschickt wurde – auch hier nur der Status „beantwortet“ und der Zeitpunkt, nie der Antworttext selbst. Hast du Push-Mitteilungen an, bekommst du bei jeder Status-Änderung und sobald geantwortet wurde eine kurze Mitteilung." +
+        " In „Meine Feedbacks“ kannst du eigene Nachrichten per Wisch-Geste (nach links) auch nachträglich bearbeiten oder löschen, jeweils mit einer zweiten Bestätigung.</p></section>" +
       "<section><h3>Weitere Dienste</h3><p>Die App wird über <b>GitHub Pages</b> bereitgestellt. Programmbausteine werden von <b>jsDelivr</b> und <b>cdnjs</b> geladen, E-Mails versendet <b>Google (Gmail)</b>, " +
         "und bei der Anmeldung mit Google ist <b>Google</b> beteiligt. Wie bei jeder Website wird diesen Diensten dabei deine IP-Adresse übermittelt.</p>" +
         "<p>Uni Do verwendet <b>keine Werbung, kein Tracking und verkauft keine Daten</b>.</p></section>" +
