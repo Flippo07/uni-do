@@ -1045,14 +1045,20 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   backdrop-filter: blur(22px) saturate(1.5);
   -webkit-backdrop-filter: blur(22px) saturate(1.5);
   border-radius: 999px; padding: 0.3rem;
-  border: 1px solid var(--glass-edge);
-  box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset, 0 8px 28px rgba(0,0,0,0.3);
+  /* Die Kontur ist bewusst KEIN echtes CSS-"border" mehr (1.89): in Kombination mit
+     backdrop-filter + border-radius hat WebKit/Safari einen 1px-"border" im Ruhezustand
+     auf vielen Geräten praktisch unsichtbar gerendert (nur während laufender Transition/
+     Repaint – also beim Scrubbing – war er zu sehen). Ein inset-box-shadow rendert dagegen
+     zuverlässig in beiden Zuständen, daher jetzt Kontur + Glanz + Schatten rein über
+     box-shadow; "border: 1px solid transparent" hält nur die bisherige Kastengröße bei. */
+  border: 1px solid transparent;
+  box-shadow: 0 0 0 1px var(--glass-edge) inset, 0 1px 0 rgba(255,255,255,0.08) inset, 0 8px 28px rgba(0,0,0,0.3);
 }
 /* Die weiße Innen-Kontur oben ist für den dunklen Glas-Look gedacht; auf hellem Glas ist sie
    praktisch unsichtbar, darum wirkte die Umrandung im hellen Design im Ruhezustand wie "fehlend".
    Im hellen Design stattdessen eine dunkle, dafür etwas kräftigere Kontur + weicherer Schatten. */
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .tabbar { box-shadow: 0 1px 0 rgba(0,0,0,0.05) inset, 0 8px 24px rgba(0,0,0,0.14); } }
-:root[data-theme="light"] .tabbar { box-shadow: 0 1px 0 rgba(0,0,0,0.05) inset, 0 8px 24px rgba(0,0,0,0.14); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .tabbar { box-shadow: 0 0 0 1px var(--glass-edge) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 8px 24px rgba(0,0,0,0.14); } }
+:root[data-theme="light"] .tabbar { box-shadow: 0 0 0 1px var(--glass-edge) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 8px 24px rgba(0,0,0,0.14); }
 /* Während schnellem Scrollen kostet der Blur hinter der Bar jeden Frame neu Rechenzeit
    (iOS muss die Pixel unter der fixen, blurred Bar laufend neu sampeln) – das war das Ruckeln.
    Für die Dauer des Scrollens auf eine undurchsichtige Flat-Farbe ohne Blur wechseln (billig zu
@@ -1106,6 +1112,23 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 }
 .auth-gate[hidden] { display: none; }
 .auth-gate-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+/* ---- Ladescreen (1.89): liegt beim Start über allem (auch über dem Anmeldefenster), bis die
+   Anmelde-Überprüfung fertig ist — danach kommt je nach Ergebnis die App oder das Anmeldefenster
+   direkt zum Vorschein, ohne das kurze Aufblitzen des Anmeldefensters, das vorher auffiel.
+   Gleicher gemusterter Hintergrund wie das Anmeldefenster (per var(--fg)/var(--bg) theme-fest),
+   darum kein eigenes Hell/Dunkel-Umschalten nötig — folgt automatisch applyTheme(). */
+.splash-screen {
+  position: fixed; inset: 0; z-index: 9999; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity .35s ease; opacity: 1;
+}
+.splash-screen[hidden] { display: none; }
+.splash-screen.is-hiding { opacity: 0; pointer-events: none; }
+.splash-screen-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.splash-screen-mark { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.splash-screen-logo { width: 172px; height: 172px; color: var(--fg); }
+.splash-screen-word { font-size: 38px; font-weight: 700; letter-spacing: -0.02em; color: var(--fg); }
 /* centred when there's room, scrolls from the top on short screens (iPhone SE + registration form) */
 .auth-gate > * { flex: none; }
 .auth-gate-logo { margin-top: auto; }
@@ -1173,6 +1196,41 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 #safeTopProbe { position: fixed; top: 0; left: 0; width: 0; height: 0; padding-top: env(safe-area-inset-top, 0px); visibility: hidden; pointer-events: none; }
 </style>
 
+<!-- Ladescreen (1.89): bewusst AUSSERHALB von #app, als eigenes Geschwisterelement direkt unter
+     <body> — #app ist "position: fixed", was (anders als z. B. position:relative ohne eigenen
+     z-index) immer einen eigenen Stacking-Context aufspannt; ein z-index innerhalb von #app würde
+     daher gegen andere, später direkt unter <body> eingehängte Vollbild-Overlays (z. B. die
+     "Neu in dieser Version"-Karte) IMMER verlieren, egal wie hoch die Zahl ist. Außerhalb von
+     #app wirkt z-index:9999 global und liegt zuverlässig über allem. -->
+<div id="splashScreen" class="splash-screen">
+  <!-- eigene Kopie des Anmeldefenster-Musters (nicht die von #authGate geteilte #authBgPattern):
+       #authGate wird beim Verstecken auf display:none gesetzt, und eine <pattern>, deren Container
+       display:none ist, rendert dann nicht mehr, auch wenn andernorts per url(#id) referenziert –
+       der Ladescreen braucht daher eine eigenständige, nie versteckte Pattern-Definition. -->
+  <svg class="splash-screen-bg" width="100%" height="100%" aria-hidden="true">
+    <defs>
+      <pattern id="splashBgPattern" width="168" height="58" patternUnits="userSpaceOnUse" patternTransform="rotate(-13)">
+        <g opacity="0.065" transform="translate(2,4) scale(0.58)">
+          <path d="M24 6L4 15l20 9 20-9-20-9z" fill="var(--fg)"/>
+          <path d="M12 21v9c0 3 5.4 6 12 6s12-3 12-6v-9" stroke="var(--fg)" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <circle cx="38" cy="32" r="9" fill="var(--bg)" stroke="var(--fg)" stroke-width="2.4"/>
+          <path d="M34.3 32.2l2.6 2.6 5-5.2" stroke="var(--fg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </g>
+        <text x="40" y="33" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="18" font-weight="700" letter-spacing="0.2" fill="var(--fg)" opacity="0.065">Uni Do</text>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#splashBgPattern)"/>
+  </svg>
+  <div class="splash-screen-mark">
+    <svg class="splash-screen-logo" viewBox="0 0 48 48" fill="none">
+      <path d="M24 6L4 15l20 9 20-9-20-9z" fill="currentColor"/>
+      <path d="M12 21v9c0 3 5.4 6 12 6s12-3 12-6v-9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="38" cy="32" r="9" fill="var(--bg)" stroke="currentColor" stroke-width="2.4"/>
+      <path d="M34.3 32.2l2.6 2.6 5-5.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <div class="splash-screen-word">Uni Do</div>
+  </div>
+</div>
 <div id="app">
   <div id="authGate" class="auth-gate" data-mode="login">
     <svg class="auth-gate-bg" width="100%" height="100%" aria-hidden="true">
@@ -1885,8 +1943,20 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (was || pendingShareCode) setTimeout(openPendingShare, 350); // a shared link waits until the app is usable
     setTimeout(maybeShowIntro, 900);
   }
+  // Ladescreen (1.89): liegt beim Start über allem, bis die Anmelde-Überprüfung (initAuth) ein
+  // Ergebnis hat — erst dann wird er ausgeblendet, egal ob danach die App oder das Anmeldefenster
+  // zu sehen ist. So verschwindet das kurze Aufblitzen des Anmeldefensters beim kalten Start.
+  var splashHidden = false;
+  function hideSplash() {
+    if (splashHidden) return;
+    splashHidden = true;
+    var s = document.getElementById("splashScreen");
+    if (!s) return;
+    s.classList.add("is-hiding");
+    setTimeout(function () { s.hidden = true; }, 380); // nach dem Opacity-Fade (.35s) aus dem Layout nehmen
+  }
   function initAuth() {
-    if (!sb) { hideAuthGate(); return; }
+    if (!sb) { hideAuthGate(); hideSplash(); return; }
     // The Supabase script itself can load (e.g. in the Claude Artifact preview
     // sandbox, which allows the jsDelivr <script> tag) even where outgoing
     // fetch/XHR calls are blocked — in that case getSession() never resolves
@@ -1899,7 +1969,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var authFallbackTimer = setTimeout(function () {
       if (authSettled) return;
       authSettled = true;
-      hideAuthGate();
+      hideAuthGate(); hideSplash();
     }, 3500);
     sb.auth.getSession().then(function (res) {
       authSettled = true; clearTimeout(authFallbackTimer);
@@ -1909,9 +1979,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         renderAccountStatus(); hideAuthGate(); pullFromSupabase(); refreshPushSubscription();
       }
       // no session, but Supabase WAS reachable: keep the gate up so the user can log in
+      hideSplash();
     }, function () {
       authSettled = true; clearTimeout(authFallbackTimer);
       hideAuthGate(); // couldn't reach Supabase at all — fall back to local-only rather than trap the user
+      hideSplash();
     });
     // PASSWORD_RECOVERY fires once the user lands back here after clicking the
     // reset-password e-mail link — Supabase signs them into a short-lived
@@ -1921,7 +1993,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     sb.auth.onAuthStateChange(function (event, session) {
       if (event === "PASSWORD_RECOVERY" && session && session.user) {
         currentUser = userFromSession(session);
-        renderAccountStatus(); hideAuthGate();
+        renderAccountStatus(); hideAuthGate(); hideSplash();
         logActivity("auth_password_reset", "Link aus der E-Mail geöffnet");
         openPasswordRecoverySheet();
         return;
@@ -1933,6 +2005,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       } else {
         currentUser = null; renderAccountStatus();
       }
+      hideSplash(); // egal welcher Zweig: die Anmelde-Überprüfung ist jetzt in jedem Fall entschieden
     });
     // auth_login only for a real sign-in started on this device (password / Google), never for a
     // token refresh or a tab that re-validates its session; auth_signup once for a brand-new account
@@ -2363,7 +2436,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
         (currentUser ? setNavRow("openMyFeedbackBtn", "chat", "blue", "Meine Feedbacks", "", fbUnseen) : "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.88<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.89<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2703,18 +2776,41 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   // a sheet opened from another sheet (e.g. from "Plan verwalten") gets a "‹ back" link at the top;
   // sheetBack(label, fn) must be called right before openSheet() and is consumed by it
   var pendingSheetBack = null;
-  // beim Reintippen in einen Einstellungspunkt merken wir uns, wo die Liste gerade stand, damit
-  // "‹ zurück" wieder genau dort landet, statt die Liste immer ganz oben neu aufzubauen
-  function sheetBack(label, fn) { pendingSheetBack = { label: label, fn: fn, scrollTop: sheetEl.scrollTop }; }
+  // Welches Element zuletzt in einem Sheet angetippt wurde (Einstiegspunkt in ein Untermodul) —
+  // per Klick-Capture auf dem Sheet-Inhalt gemerkt, damit sheetBack() beim Verlassen weiß, welcher
+  // Punkt gerade geöffnet wurde, ohne dass jede einzelne Zeile das explizit melden muss (1.89).
+  var lastSheetClickId = null;
+  sheetContentEl.addEventListener("click", function (e) {
+    var el = e.target.closest("[id]");
+    lastSheetClickId = el ? el.id : null;
+  }, true);
+  // beim Reintippen in einen Punkt merken wir uns sowohl die alte Scroll-Position als auch,
+  // welches Element angetippt wurde, damit "‹ zurück" diesen Punkt wieder mittig zeigt (1.89),
+  // statt nur die rohe Scroll-Position wiederherzustellen (reicht nicht, wenn sich die Liste
+  // oberhalb der Zeile in der Höhe verändert hat, oder wirkt oben klebend/unten abgeschnitten).
+  function sheetBack(label, fn) { pendingSheetBack = { label: label, fn: fn, scrollTop: sheetEl.scrollTop, rowId: lastSheetClickId }; }
   var pendingRestoreScroll = null; // von "‹ zurück" gesetzt, von der nächsten openSheet()-Runde konsumiert
+  function centerSheetRow(rowId) {
+    var el = rowId && document.getElementById(rowId);
+    if (!el || !sheetEl.contains(el)) return false;
+    var r = el.getBoundingClientRect(), sr = sheetEl.getBoundingClientRect();
+    var top = sheetEl.scrollTop + (r.top - sr.top) - (sheetEl.clientHeight / 2) + (r.height / 2);
+    sheetEl.scrollTop = Math.max(0, top);
+    return true;
+  }
   function openSheet(html) {
     var back = pendingSheetBack; pendingSheetBack = null;
     var restoreTo = pendingRestoreScroll; pendingRestoreScroll = null;
     sheetContentEl.innerHTML = (back
       ? '<button type="button" class="sheet-back" id="sheetBackBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' + escapeHtml(back.label) + "</button>"
       : "") + html;
-    if (back) document.getElementById("sheetBackBtn").addEventListener("click", function () { haptic(6); pendingRestoreScroll = back.scrollTop; back.fn(); });
-    sheetEl.scrollTop = restoreTo !== null ? restoreTo : 0;
+    if (back) document.getElementById("sheetBackBtn").addEventListener("click", function () { haptic(6); pendingRestoreScroll = { scrollTop: back.scrollTop, rowId: back.rowId }; back.fn(); });
+    // zuerst roh positionieren (verhindert sichtbares Springen), danach – sobald das neue Layout
+    // steht – den gemerkten Punkt exakt mittig ausrichten, falls er in der neuen Liste noch existiert
+    sheetEl.scrollTop = restoreTo ? (restoreTo.scrollTop || 0) : 0;
+    if (restoreTo && restoreTo.rowId) {
+      requestAnimationFrame(function () { centerSheetRow(restoreTo.rowId); });
+    }
     sheetEl.classList.add("open");
     backdropEl.classList.add("open");
   }
@@ -7076,7 +7172,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.88", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.89", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7461,6 +7557,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "Einstellungen merken sich beim Zurückgehen aus einem Punkt (z. B. „Meine Feedbacks“) die Scroll-Position",
         "Helles Design: Umrandung der unteren Tableiste deutlicher sichtbar gemacht",
         "Rote Zahl am Home-Bildschirm-Icon, sobald sich beim eigenen Feedback etwas geändert hat"
+      ]
+    },
+    "1.89": {
+      pts: [
+        "Helles Design: Umrandung der unteren Tableiste jetzt dauerhaft sichtbar, nicht mehr nur beim Bewegen über die Leiste",
+        "Zurück aus einem Punkt in den Einstellungen zeigt die Liste jetzt genau an der zuletzt geöffneten Stelle, mittig statt oben klebend",
+        "Ruhiger Ladescreen mit Logo statt kurzem Aufblitzen des Anmeldefensters beim Öffnen der App"
       ]
     }
   };
