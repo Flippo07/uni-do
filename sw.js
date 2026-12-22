@@ -6,13 +6,21 @@ self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim(
 self.addEventListener("push", function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: "Uni Do", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Uni Do", {
+  var tasks = [self.registration.showNotification(d.title || "Uni Do", {
     body: d.body || "",
     tag: d.tag || undefined,
     icon: "icon-192.png",
     badge: "icon-192.png",
     data: { hash: /^#(home|schedule|tasks|exams|termine-pruefen|ergebnisse|feedback-mine)$/.test(d.url || "") ? d.url : "#home" }
-  }));
+  })];
+  // Rote Zahl am Home-Bildschirm-Icon (seit 1.88, Badging API): funktioniert auch bei geschlossener
+  // App, weil der Service Worker den Push-Event bearbeitet, ohne dass die App selbst laufen muss.
+  // "d.appBadge" (vom Server mitgeschickt) sagt, ob für diese Mitteilung ein Badge gesetzt werden soll;
+  // defensiv, da die API nicht auf jedem Gerät/Browser existiert.
+  if (d.appBadge && "setAppBadge" in self.navigator) {
+    tasks.push(self.navigator.setAppBadge(1).catch(function () {}));
+  }
+  e.waitUntil(Promise.all(tasks));
 });
 
 self.addEventListener("notificationclick", function (e) {

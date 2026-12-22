@@ -34,7 +34,7 @@
     --bg: #f2f2f7; --card: #ffffff; --card-2: #f2f2f5;
     --fg: #000000; --fg-dim: #6c6c70; --fg-faint: #aeaeb2;
     --separator: #e3e3e8; --fill: #ebebf0;
-    --glass: rgba(255,255,255,0.62); --glass-edge: rgba(0,0,0,0.06);
+    --glass: rgba(255,255,255,0.62); --glass-edge: rgba(0,0,0,0.14);
     --blue: #007aff; --red: #ff3b30; --orange: #ff9500;
     --green: #34c759; --purple: #af52de; --teal: #32ade6; --gray: #8e8e93;
     --pink: #ff2d55; --indigo: #5856d6; --amber: #e0a100; --mint: #00b8b0; --brown: #a2845e;
@@ -45,7 +45,7 @@
   --bg: #f2f2f7; --card: #ffffff; --card-2: #f2f2f5;
   --fg: #000000; --fg-dim: #6c6c70; --fg-faint: #aeaeb2;
   --separator: #e3e3e8; --fill: #ebebf0;
-  --glass: rgba(255,255,255,0.62); --glass-edge: rgba(0,0,0,0.06);
+  --glass: rgba(255,255,255,0.62); --glass-edge: rgba(0,0,0,0.14);
   --blue: #007aff; --red: #ff3b30; --orange: #ff9500;
   --green: #34c759; --purple: #af52de; --teal: #32ade6; --gray: #8e8e93;
   --pink: #ff2d55; --indigo: #5856d6; --amber: #e0a100; --mint: #00b8b0; --brown: #a2845e;
@@ -1048,6 +1048,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   border: 1px solid var(--glass-edge);
   box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset, 0 8px 28px rgba(0,0,0,0.3);
 }
+/* Die weiße Innen-Kontur oben ist für den dunklen Glas-Look gedacht; auf hellem Glas ist sie
+   praktisch unsichtbar, darum wirkte die Umrandung im hellen Design im Ruhezustand wie "fehlend".
+   Im hellen Design stattdessen eine dunkle, dafür etwas kräftigere Kontur + weicherer Schatten. */
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .tabbar { box-shadow: 0 1px 0 rgba(0,0,0,0.05) inset, 0 8px 24px rgba(0,0,0,0.14); } }
+:root[data-theme="light"] .tabbar { box-shadow: 0 1px 0 rgba(0,0,0,0.05) inset, 0 8px 24px rgba(0,0,0,0.14); }
 /* Während schnellem Scrollen kostet der Blur hinter der Bar jeden Frame neu Rechenzeit
    (iOS muss die Pixel unter der fixen, blurred Bar laufend neu sampeln) – das war das Ruckeln.
    Für die Dauer des Scrollens auf eine undurchsichtige Flat-Farbe ohne Blur wechseln (billig zu
@@ -2358,7 +2363,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
         (currentUser ? setNavRow("openMyFeedbackBtn", "chat", "blue", "Meine Feedbacks", "", fbUnseen) : "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.87<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.88<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2548,6 +2553,18 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var dot = document.getElementById("acctDot");
     var showSchedDot = n && S("issueDot") !== false;
     if (dot) dot.hidden = !(showSchedDot || fbUnseen);
+    syncAppIconBadge();
+  }
+  // 1.88: rote Zahl am Home-Bildschirm-Icon (Badging API, iOS/iPadOS ab 16.4 für zum Home-Bildschirm
+  // hinzugefügte Web-Apps) — bewusst nur an die Feedback-Änderung gekoppelt, nicht an die
+  // Stundenplan-Prüfpunkte. setAppBadge/clearAppBadge gibt es nicht überall; defensiv mit try/catch,
+  // damit ein fehlendes oder abgelehntes Badge nie den Rest der App stört.
+  function syncAppIconBadge() {
+    if (!("setAppBadge" in navigator)) return;
+    try {
+      var p = fbUnseen ? navigator.setAppBadge(1) : navigator.clearAppBadge();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
   }
   function issueBoxHtml() {
     var d = 0, o = 0;
@@ -2686,14 +2703,18 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   // a sheet opened from another sheet (e.g. from "Plan verwalten") gets a "‹ back" link at the top;
   // sheetBack(label, fn) must be called right before openSheet() and is consumed by it
   var pendingSheetBack = null;
-  function sheetBack(label, fn) { pendingSheetBack = { label: label, fn: fn }; }
+  // beim Reintippen in einen Einstellungspunkt merken wir uns, wo die Liste gerade stand, damit
+  // "‹ zurück" wieder genau dort landet, statt die Liste immer ganz oben neu aufzubauen
+  function sheetBack(label, fn) { pendingSheetBack = { label: label, fn: fn, scrollTop: sheetEl.scrollTop }; }
+  var pendingRestoreScroll = null; // von "‹ zurück" gesetzt, von der nächsten openSheet()-Runde konsumiert
   function openSheet(html) {
     var back = pendingSheetBack; pendingSheetBack = null;
+    var restoreTo = pendingRestoreScroll; pendingRestoreScroll = null;
     sheetContentEl.innerHTML = (back
       ? '<button type="button" class="sheet-back" id="sheetBackBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' + escapeHtml(back.label) + "</button>"
       : "") + html;
-    if (back) document.getElementById("sheetBackBtn").addEventListener("click", function () { haptic(6); back.fn(); });
-    sheetEl.scrollTop = 0;
+    if (back) document.getElementById("sheetBackBtn").addEventListener("click", function () { haptic(6); pendingRestoreScroll = back.scrollTop; back.fn(); });
+    sheetEl.scrollTop = restoreTo !== null ? restoreTo : 0;
     sheetEl.classList.add("open");
     backdropEl.classList.add("open");
   }
@@ -7055,7 +7076,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.87", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.88", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7434,6 +7455,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       pts: [
         "Die untere Tableiste ruckelt beim Scrollen nicht mehr (lief vorher wegen des Glas-Effekts manchmal etwas hakelig)"
       ]
+    },
+    "1.88": {
+      pts: [
+        "Einstellungen merken sich beim Zurückgehen aus einem Punkt (z. B. „Meine Feedbacks“) die Scroll-Position",
+        "Helles Design: Umrandung der unteren Tableiste deutlicher sichtbar gemacht",
+        "Rote Zahl am Home-Bildschirm-Icon, sobald sich beim eigenen Feedback etwas geändert hat"
+      ]
     }
   };
   function lastSeenVersion() { var v = S("lastSeenVersion"); return v === undefined ? P("lastSeenVersion") : v; }
@@ -7591,7 +7619,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       "<section><h3>Feedback</h3><p>Nur wenn du Feedback sendest. Dann werden deine Nachricht, die gewählte Kategorie, deine E-Mail-Adresse und die App-Version gespeichert. " +
         "Wenn „Geräte-Infos anhängen“ eingeschaltet ist, kommen Angaben zu deinem Gerät hinzu, z. B. „iOS 18 · Safari · Home-Bildschirm-App · 402×874 · dunkel“ (System, Browser, Bildschirmgröße und Hell- oder Dunkelmodus). Zusätzlich wird das Feedback als E-Mail an <b>unido.support@gmail.com</b> weitergeleitet und liegt damit auch im Gmail-Postfach von Uni Do. " +
         "Eine Antwort darauf erhältst du an deine E-Mail-Adresse.</p>" +
-        "<p>Unter Einstellungen → Meine Feedbacks siehst du außerdem den Status deiner Nachrichten: „Eingegangen“, „In Arbeit“ oder „Erledigt“. Den Status setzt Philipp persönlich, indem er die eingegangene Mail in Gmail mit einem entsprechenden Label versieht – ein Server prüft das regelmäßig automatisch und liest dabei nur, <b>welches Label</b> gesetzt ist, nie den Inhalt der Mail. Zusätzlich wird weiterhin automatisch geprüft, <b>ob</b> im Gmail-Postfach von Uni Do bereits eine Antwort-Mail zu deinem Feedback verschickt wurde – auch hier nur der Status „beantwortet“ und der Zeitpunkt, nie der Antworttext selbst. Hast du Push-Mitteilungen an, bekommst du eine kurze Mitteilung bei einer Status-Änderung und sobald geantwortet wurde; passiert beides innerhalb weniger Minuten, bekommst du dafür nur eine einzige Mitteilung." +
+        "<p>Unter Einstellungen → Meine Feedbacks siehst du außerdem den Status deiner Nachrichten: „Eingegangen“, „In Arbeit“ oder „Erledigt“. Den Status setzt Philipp persönlich, indem er die eingegangene Mail in Gmail mit einem entsprechenden Label versieht – ein Server prüft das regelmäßig automatisch und liest dabei nur, <b>welches Label</b> gesetzt ist, nie den Inhalt der Mail. Zusätzlich wird weiterhin automatisch geprüft, <b>ob</b> im Gmail-Postfach von Uni Do bereits eine Antwort-Mail zu deinem Feedback verschickt wurde – auch hier nur der Status „beantwortet“ und der Zeitpunkt, nie der Antworttext selbst. Hast du Push-Mitteilungen an, bekommst du eine kurze Mitteilung bei einer Status-Änderung und sobald geantwortet wurde; passiert beides innerhalb weniger Minuten, bekommst du dafür nur eine einzige Mitteilung. Bei einer Status- oder Antwort-Änderung kann zusätzlich eine rote Zahl am Home-Bildschirm-Symbol erscheinen (falls dein Gerät das unterstützt) – das ist nur eine Anzeige auf deinem Gerät, dafür werden keine zusätzlichen Daten gespeichert." +
         " In „Meine Feedbacks“ kannst du eigene Nachrichten per Wisch-Geste (nach links) auch nachträglich löschen, mit einer zweiten Bestätigung.</p></section>" +
       "<section><h3>Weitere Dienste</h3><p>Die App wird über <b>GitHub Pages</b> bereitgestellt. Programmbausteine werden von <b>jsDelivr</b> und <b>cdnjs</b> geladen, E-Mails versendet <b>Google (Gmail)</b>, " +
         "und bei der Anmeldung mit Google ist <b>Google</b> beteiligt. Wie bei jeder Website wird diesen Diensten dabei deine IP-Adresse übermittelt.</p>" +
