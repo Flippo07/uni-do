@@ -1048,6 +1048,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   border: 1px solid var(--glass-edge);
   box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset, 0 8px 28px rgba(0,0,0,0.3);
 }
+/* Während schnellem Scrollen kostet der Blur hinter der Bar jeden Frame neu Rechenzeit
+   (iOS muss die Pixel unter der fixen, blurred Bar laufend neu sampeln) – das war das Ruckeln.
+   Für die Dauer des Scrollens auf eine undurchsichtige Flat-Farbe ohne Blur wechseln (billig zu
+   zeichnen) und beim Stillstand sofort zurück zum Glas-Look. */
+.tabbar.sc-fast { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .tab-btn {
   pointer-events: auto; background: none; border: none; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
@@ -2353,7 +2358,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
         (currentUser ? setNavRow("openMyFeedbackBtn", "chat", "blue", "Meine Feedbacks", "", fbUnseen) : "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.86<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.87<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2659,6 +2664,20 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   tabbarEl.addEventListener("lostpointercapture", function (e) { if (e.target === tabbarEl && tabScrub && tabScrub.moved) endTabScrub(e, false); });
   window.addEventListener("resize", function () { placeTabPill(currentView(), false); });
   window.addEventListener("hashchange", renderRoute);
+
+  // Scroll-Ruckeln der Tabbar beheben: der Glas-Blur hinter der fixen Bar muss bei jedem
+  // Scroll-Frame neu berechnet werden – auf schwächeren Geräten/alten iPhones sichtbar langsamer
+  // Scroll. Während des Scrollens kurz auf eine blur-freie Flat-Farbe wechseln (sc-fast-Klasse,
+  // s. CSS) und kurz nach dem letzten Scroll-Event wieder auf den echten Glas-Look zurück.
+  // Scroll-Events bubbeln nicht, darum hier am document im Capture-Modus abgreifen (fängt alle
+  // .view-Container, egal welcher Tab gerade aktiv ist).
+  var tabbarScrollTO = null;
+  document.addEventListener("scroll", function (e) {
+    if (!e.target || e.target.nodeType !== 1 || !e.target.classList || !e.target.classList.contains("view")) return;
+    if (!tabbarScrollTO) tabbarEl.classList.add("sc-fast");
+    clearTimeout(tabbarScrollTO);
+    tabbarScrollTO = setTimeout(function () { tabbarEl.classList.remove("sc-fast"); tabbarScrollTO = null; }, 140);
+  }, { passive: true, capture: true });
 
   // ---------- sheet (bottom modal) ----------
   var sheetEl = document.getElementById("sheet");
@@ -7036,7 +7055,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.86", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.87", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7409,6 +7428,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       pts: [
         "Kleiner roter Punkt am Profil-Symbol und bei „Meine Feedbacks“, sobald sich der Status oder eine Antwort geändert hat",
         "Löschen eines eigenen Feedbacks fragt jetzt in einem kleinen Popup nach, statt ein zweites Mal auf den Wisch-Button zu tippen"
+      ]
+    },
+    "1.87": {
+      pts: [
+        "Die untere Tableiste ruckelt beim Scrollen nicht mehr (lief vorher wegen des Glas-Effekts manchmal etwas hakelig)"
       ]
     }
   };
