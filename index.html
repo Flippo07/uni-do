@@ -519,6 +519,7 @@ button.week-col-header:active { background: var(--fill); }
 .set-nav .set-ic { width: 30px; height: 30px; border-radius: 8px; flex: none; display: grid; place-items: center; color: #fff; }
 .set-nav .set-ic svg { width: 17px; height: 17px; }
 .set-nav .set-val { font-size: 0.84rem; color: var(--fg-dim); flex: none; max-width: 40%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.set-nav .set-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); flex: none; }
 .set-nav .set-chev { color: var(--fg-faint); font-size: 1.2rem; flex: none; }
 .set-row select { flex: none; max-width: 52%; background: var(--fill); border: 1px solid var(--separator); border-radius: 9px; padding: 0.4rem 0.55rem; color: var(--fg); font-size: 0.88rem; }
 .set-row .seg-field button { min-width: 0; padding: 0.45rem 0.3rem; }
@@ -653,6 +654,7 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 
 /* ---- Meine Feedbacks (1.82) ---- */
 .fb-mine-card { margin-bottom: 0.8rem; }
+.fb-swipe-wrap .fb-mine-card { margin-bottom: 0; } /* Abstand kommt vom Wrap selbst – sonst blieb unten ein unrunder Rand-Streifen stehen */
 .fb-mine-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
 .fb-mine-cat { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.18rem 0.55rem; border-radius: 999px; color: #fff; }
 .fb-mine-date { font-size: 0.78rem; color: var(--fg-dim); }
@@ -675,7 +677,26 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .fb-swipe-bg { position: absolute; inset: 0; display: flex; align-items: stretch; justify-content: flex-end; border-radius: inherit; opacity: 0; transition: opacity .12s; }
 .fb-swipe-wrap.sw-on .fb-swipe-bg { opacity: 1; }
 .fb-swipe-bg button { border: none; color: #fff; font-size: 0.78rem; font-weight: 600; padding: 0 0.9rem; cursor: pointer; -webkit-tap-highlight-color: transparent; min-width: 5.2rem; }
-.fb-swipe-delete { background: var(--red); border-top-right-radius: inherit; border-bottom-right-radius: inherit; }
+.fb-swipe-delete { background: var(--red); border-radius: inherit; }
+/* ---- 1.86: kleines Bestätigungs-Popup (iOS-Alert-Stil) statt zweitem Wisch-Tap ---- */
+.confirm-pop-bd { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.28); display: flex; align-items: center; justify-content: center; padding: 1.4rem;
+  opacity: 0; transition: opacity .18s ease; }
+.confirm-pop-bd.open { opacity: 1; }
+.confirm-pop {
+  width: 100%; max-width: 15.7rem; border-radius: 20px; overflow: hidden; text-align: center;
+  background: var(--glass); -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8);
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset, 0 18px 42px rgba(0,0,0,0.32);
+  transform: scale(1.06); transition: transform .22s cubic-bezier(.32,.72,0,1); }
+.confirm-pop-bd.open .confirm-pop { transform: scale(1); }
+.reduce-motion .confirm-pop-bd, .reduce-motion .confirm-pop { transition: none; }
+.confirm-pop-title { padding: 1.15rem 1.1rem 0.15rem; font-size: 0.96rem; font-weight: 600; color: var(--fg); }
+.confirm-pop-msg { padding: 0.15rem 1.1rem 1.05rem; font-size: 0.82rem; line-height: 1.4; color: var(--fg-dim); }
+.confirm-pop-actions { display: flex; border-top: 1px solid var(--glass-edge); }
+.confirm-pop-actions button { flex: 1; border: none; background: none; font: inherit; font-size: 1rem; padding: 0.72rem 0.5rem; cursor: pointer; -webkit-tap-highlight-color: transparent; color: var(--blue); }
+.confirm-pop-actions button:active { background: color-mix(in srgb, var(--fg) 10%, transparent); }
+.confirm-pop-actions button + button { border-left: 1px solid var(--glass-edge); }
+.confirm-pop-actions .cp-danger { color: var(--red); font-weight: 600; }
 .auth-privacy-link { display: block; margin: 1rem auto 0; background: none; border: 0; color: var(--fg-dim); font: inherit; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .privacy { font-size: 0.9rem; line-height: 1.55; }
 .privacy .pv-intro { color: var(--fg-dim); margin: -0.2rem 0 0.9rem; }
@@ -1666,6 +1687,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
   function pullFromSupabase() {
     if (!sb || !currentUser) return;
+    checkFeedbackUpdates();
     sb.from("user_state").select("payload, updated_at").eq("user_id", currentUser.id).maybeSingle()
       .then(function (res) {
         if (!firstPullDone) { firstPullDone = true; setTimeout(maybeShowIntro, 400); }
@@ -2329,9 +2351,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
       '<div class="settings-section-title">Über Uni Do</div>' +
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
-        (currentUser ? setNavRow("openMyFeedbackBtn", "chat", "blue", "Meine Feedbacks", "") : "") +
+        (currentUser ? setNavRow("openMyFeedbackBtn", "chat", "blue", "Meine Feedbacks", "", fbUnseen) : "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.85<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.86<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2519,7 +2541,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       b.setAttribute("aria-label", n + (n === 1 ? " Termin prüfen" : " Termine prüfen"));
     });
     var dot = document.getElementById("acctDot");
-    if (dot) dot.hidden = !n || S("issueDot") === false;
+    var showSchedDot = n && S("issueDot") !== false;
+    if (dot) dot.hidden = !(showSchedDot || fbUnseen);
   }
   function issueBoxHtml() {
     var d = 0, o = 0;
@@ -2851,9 +2874,10 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     return open + '<span class="set-ic" style="background:' + colorCss(color) + '">' + SET_ICONS[icon] + "</span>" +
       '<span class="set-label">' + label + "</span>" + (value ? '<span class="set-val">' + value + "</span>" : "") + '<span class="set-chev" aria-hidden="true">›</span>' + (tag === "label" ? "</label>" : "</button>");
   }
-  function setNavRow(id, icon, color, label, value) {
+  function setNavRow(id, icon, color, label, value, dot) {
     return '<button type="button" class="set-row set-nav" id="' + id + '"><span class="set-ic" style="background:' + (color === "accent" ? "var(--accent)" : colorCss(color)) + '">' + SET_ICONS[icon] + "</span>" +
-      '<span class="set-label">' + label + "</span>" + (value ? '<span class="set-val">' + escapeHtml(value) + "</span>" : "") + '<span class="set-chev" aria-hidden="true">›</span></button>';
+      '<span class="set-label">' + label + "</span>" + (value ? '<span class="set-val">' + escapeHtml(value) + "</span>" : "") +
+      (dot ? '<span class="set-dot" aria-hidden="true"></span>' : "") + '<span class="set-chev" aria-hidden="true">›</span></button>';
   }
   // controls bound to a setting (data-set) or a per-device pref (data-pref)
   function ctlSeg(key, opts, pref) {
@@ -7012,7 +7036,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.85", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.86", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7119,6 +7143,55 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var s = FB_STAGES[status] ? status : "received";
     return '<div class="fb-mine-stage st-' + s + '"><span class="dot"></span>' + FB_STAGES[s] + "</div>";
   }
+  // ---- 1.86: kleiner roter Punkt bei "Meine Feedbacks", wenn sich Status/Antwort geändert hat, seit zuletzt geöffnet ----
+  // rein lokal (localStorage je Gerät) gemerkt, welchen Stand man zuletzt gesehen hat; keine neuen Serverdaten nötig,
+  // nur Status + Antwort-Zeitpunkt aus der ohnehin schon geladenen "feedback"-Zeile.
+  var FB_SEEN_KEY = "unido_fb_seen";
+  var fbUnseen = false;
+  function fbSig(f) { return (f.status || "received") + "|" + (f.answered_at || ""); }
+  function fbSeenMap() { try { return JSON.parse(localStorage.getItem(FB_SEEN_KEY) || "{}"); } catch (e) { return {}; } }
+  function markFeedbackSeen(rows) {
+    var seed = {};
+    (rows || []).forEach(function (f) { seed[String(f.id)] = fbSig(f); });
+    try { localStorage.setItem(FB_SEEN_KEY, JSON.stringify(seed)); } catch (e) {}
+    fbUnseen = false;
+    updateIssueBadges();
+  }
+  function checkFeedbackUpdates() {
+    if (!sb || !currentUser) return;
+    try {
+      var q = sb.from("feedback").select("id,status,answered_at").eq("user_id", currentUser.id);
+      if (!q || typeof q.then !== "function") return; // z. B. unvollständiger Test-Mock ohne .then() auf eq()
+      q.then(function (res) {
+        if (!res || res.error) return;
+        var rows = res.data || [];
+        var firstRun = localStorage.getItem(FB_SEEN_KEY) === null;
+        if (firstRun) { markFeedbackSeen(rows); return; } // erster Lauf nach Update: nur Ausgangsstand merken, nicht gleich "neu" anzeigen
+        var seen = fbSeenMap(), unseen = false;
+        rows.forEach(function (f) { if (seen[String(f.id)] !== fbSig(f)) unseen = true; });
+        fbUnseen = unseen;
+        updateIssueBadges();
+      }, function () { /* offline – nächster Versuch beim nächsten Öffnen */ });
+    } catch (e) { /* defensiv: darf pullFromSupabase() nie blockieren */ }
+  }
+  // kleines, zentriertes Bestätigungs-Popup im Stil eines iOS-Alerts: Nachricht oben, darunter zwei
+  // gleich breite Felder nebeneinander (grau = Abbrechen, rot = destruktive Aktion). Ersetzt den
+  // zweiten Tap auf den Wisch-Button für Aktionen, deren Bestätigungstext zu lang für die Wisch-Leiste ist.
+  function openConfirmPopup(title, message, confirmLabel, onConfirm) {
+    var bd = document.createElement("div");
+    bd.className = "confirm-pop-bd";
+    bd.innerHTML = '<div class="confirm-pop" role="alertdialog" aria-modal="true">' +
+      '<div class="confirm-pop-title">' + escapeHtml(title) + '</div>' +
+      '<div class="confirm-pop-msg">' + escapeHtml(message) + '</div>' +
+      '<div class="confirm-pop-actions"><button type="button" data-cp-cancel>Abbrechen</button>' +
+      '<button type="button" class="cp-danger" data-cp-ok>' + escapeHtml(confirmLabel) + '</button></div></div>';
+    document.body.appendChild(bd);
+    requestAnimationFrame(function () { bd.classList.add("open"); });
+    function close() { bd.classList.remove("open"); setTimeout(function () { bd.remove(); }, 180); }
+    bd.addEventListener("click", function (e) { if (e.target === bd) close(); });
+    bd.querySelector("[data-cp-cancel]").addEventListener("click", function () { haptic(6); close(); });
+    bd.querySelector("[data-cp-ok]").addEventListener("click", function () { haptic(12); close(); onConfirm(); });
+  }
   function openMyFeedbackSheet() {
     sheetBack("Einstellungen", openSettingsSheet);
     openSheet('<div class="sheet-title">Meine Feedbacks</div>' +
@@ -7134,6 +7207,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         if (!list) return; // Sheet inzwischen geschlossen
         if (res.error) { list.innerHTML = '<div class="fb-mine-empty">Konnte nicht geladen werden. Bist du online?</div>'; return; }
         var rows = res.data || [];
+        markFeedbackSeen(rows);
         if (!rows.length) { list.innerHTML = '<div class="fb-mine-empty">Du hast noch kein Feedback gesendet.</div>'; return; }
         list.innerHTML = rows.map(function (f) {
           var catLabel = (FB_CATS.filter(function (c) { return c[0] === f.category; })[0] || FB_CATS[0])[1];
@@ -7170,17 +7244,22 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
           });
         });
         list.querySelectorAll("[data-fb-del]").forEach(function (btn) {
-          var armed = false;
           btn.addEventListener("click", function () {
             var id = btn.getAttribute("data-fb-del");
-            if (!armed) { armed = true; haptic(10); btn.textContent = "Wirklich löschen?"; return; }
-            haptic(14); btn.disabled = true; btn.textContent = "Löscht …";
-            sb.from("feedback").delete().eq("id", id).then(function (res) {
-              if (res && res.error) { armed = false; btn.disabled = false; btn.textContent = "Löschen"; showToast("Löschen hat nicht geklappt. Bist du online?"); return; }
-              var wrap = list.querySelector('.fb-swipe-wrap[data-fb-id="' + id + '"]');
-              if (wrap) { wrap.style.transition = "opacity .22s ease, max-height .22s ease"; wrap.style.maxHeight = wrap.offsetHeight + "px"; requestAnimationFrame(function () { wrap.style.opacity = "0"; wrap.style.maxHeight = "0"; setTimeout(function () { wrap.remove(); }, 230); }); }
-              showToast("Feedback gelöscht");
+            haptic(8);
+            var wrap = list.querySelector('.fb-swipe-wrap[data-fb-id="' + id + '"]');
+            var fg = wrap && wrap.querySelector(".swipe-fg");
+            function resetSwipe() { if (fg) { fg.style.transition = "transform .22s cubic-bezier(.22,.8,.3,1)"; fg.style.transform = "translateX(0)"; } if (wrap) setTimeout(function () { wrap.classList.remove("sw-on"); }, 240); }
+            openConfirmPopup("Feedback löschen?", "Die Nachricht wird dauerhaft entfernt.", "Löschen", function () {
+              haptic(14);
+              sb.from("feedback").delete().eq("id", id).then(function (res) {
+                if (res && res.error) { showToast("Löschen hat nicht geklappt. Bist du online?"); resetSwipe(); return; }
+                if (wrap) { wrap.style.transition = "opacity .22s ease, max-height .22s ease"; wrap.style.maxHeight = wrap.offsetHeight + "px"; requestAnimationFrame(function () { wrap.style.opacity = "0"; wrap.style.maxHeight = "0"; setTimeout(function () { wrap.remove(); }, 230); }); }
+                showToast("Feedback gelöscht");
+              });
             });
+            // Abbrechen im Popup schließt nur sich selbst – die Wisch-Leiste klappt trotzdem zu, wie man es von iOS-Listen kennt
+            setTimeout(resetSwipe, 20);
           });
         });
         wireFbSwipe(list);
@@ -7324,6 +7403,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       pts: [
         "In „Meine Feedbacks“ jetzt nur noch Löschen per Wisch (Bearbeiten entfernt)",
         "Status-Änderung und Antwort-Erkennung werden zu einer Mitteilung zusammengefasst, wenn beides innerhalb von 5 Minuten passiert"
+      ]
+    },
+    "1.86": {
+      pts: [
+        "Kleiner roter Punkt am Profil-Symbol und bei „Meine Feedbacks“, sobald sich der Status oder eine Antwort geändert hat",
+        "Löschen eines eigenen Feedbacks fragt jetzt in einem kleinen Popup nach, statt ein zweites Mal auf den Wisch-Button zu tippen"
       ]
     }
   };
