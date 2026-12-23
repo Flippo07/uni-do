@@ -1,13 +1,19 @@
 <!doctype html>
+<html lang="de">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<!-- 1.90: "maximum-scale=1" switched pinch-to-zoom off everywhere in the app — a real barrier for
+     anyone who needs to zoom in to read something. Dropped, so the browser's normal zoom just works. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Uni Do</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Uni Do">
 <meta name="theme-color" content="#0b0b0d" id="themeColorMeta">
 <meta name="color-scheme" content="dark" id="colorSchemeMeta">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<!-- 1.90: SRI-Prüfsumme ergänzt — ohne die hätte eine kompromittierte CDN-Antwort stillschweigend
+     fremden Code mit vollem Zugriff auf die Supabase-Session geladen. Hash geprüft gegen das
+     @supabase/supabase-js@2.45.4-npm-Paket (dist/umd/supabase.js), das jsDelivr identisch ausliefert. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <style>
 /* Layout: tab-app shell (header + 4 full-height views + liquid-glass bottom bar).
    Dark-first palette (Apple-dark inspired); light mode is the override branch.
@@ -26,29 +32,36 @@
   --blue: #0a84ff; --red: #ff453a; --orange: #ff9f0a;
   --green: #32d74b; --purple: #bf5af2; --teal: #5ac8e8; --gray: #8e8e93;
   --pink: #ff375f; --indigo: #5e5ce6; --amber: #ffd60a; --mint: #63e6e2; --brown: #ac8e68;
+  --green-text: var(--green); /* 1.90: small green text labels (e.g. "Jetzt") — same as --green, already legible on dark */
   --accent: var(--blue);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --bg: #f2f2f7; --card: #ffffff; --card-2: #f2f2f5;
-    --fg: #000000; --fg-dim: #6c6c70; --fg-faint: #aeaeb2;
+    /* 1.90: --fg-dim/--fg-faint darkened — the previous light-mode values read at roughly
+       2:1–3:1 contrast on white (measured for the "JETZT"/muted-text contrast fixes), well
+       under the 4.5:1 WCAG AA text minimum; these keep the same hierarchy (faint lighter
+       than dim) while both clearing ~4.5:1 */
+    --fg: #000000; --fg-dim: #58585c; --fg-faint: #6f6f6f;
     --separator: #e3e3e8; --fill: #ebebf0;
     --glass: rgba(255,255,255,0.62); --glass-edge: rgba(0,0,0,0.14);
     --blue: #007aff; --red: #ff3b30; --orange: #ff9500;
     --green: #34c759; --purple: #af52de; --teal: #32ade6; --gray: #8e8e93;
     --pink: #ff2d55; --indigo: #5856d6; --amber: #e0a100; --mint: #00b8b0; --brown: #a2845e;
+    --green-text: #15803d; /* 1.90: the plain --green (#34c759) as text-on-white reads at ~2.2:1 — this reads at ~5:1 */
     color-scheme: light;
   }
 }
 :root[data-theme="light"] {
   --bg: #f2f2f7; --card: #ffffff; --card-2: #f2f2f5;
-  --fg: #000000; --fg-dim: #6c6c70; --fg-faint: #aeaeb2;
+  --fg: #000000; --fg-dim: #58585c; --fg-faint: #6f6f6f;
   --separator: #e3e3e8; --fill: #ebebf0;
   --glass: rgba(255,255,255,0.62); --glass-edge: rgba(0,0,0,0.14);
   --blue: #007aff; --red: #ff3b30; --orange: #ff9500;
   --green: #34c759; --purple: #af52de; --teal: #32ade6; --gray: #8e8e93;
   --pink: #ff2d55; --indigo: #5856d6; --amber: #e0a100; --mint: #00b8b0; --brown: #a2845e;
+  --green-text: #15803d;
   color-scheme: light;
 }
 
@@ -76,6 +89,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: man
 /* The app shell is pinned to the real screen edges (not to the page's padded box): the
    views run all the way down behind the glass tab bar, header + bar handle the safe areas. */
 #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+/* 1.90: on a wide computer window (or a tablet/phone in landscape), the app used to stretch over
+   the full width, which looks like a mis-sized webpage rather than an app. Above 560px it's instead
+   capped to a phone-sized, centered column; the "transform" also makes #app the containing block
+   for every position:fixed element inside it (auth gate, fab, tab bar, game overlay, every view),
+   so all of those follow automatically without needing their own rule. The body's own --bg shows
+   through the margins either side, so no extra styling is needed there. */
+@media (min-width: 560px) {
+  #app, .splash-screen { left: 50%; right: auto; width: min(480px, 100vw); transform: translateX(-50%); }
+}
 
 /* Header */
 header {
@@ -189,7 +211,7 @@ h2.sec { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacin
   border: 2px solid transparent; border-top: 3px solid var(--c, var(--blue)); cursor: pointer; color: var(--fg);
 }
 .u-tile.active { background: color-mix(in srgb, var(--c, var(--blue)) 20%, var(--card)); border-color: var(--c, var(--blue)); }
-.u-tile.now .u-day { color: var(--green); }
+.u-tile.now .u-day { color: var(--green-text); }
 .u-day { font-size: 0.66rem; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
 .u-time { font-size: 0.92rem; font-weight: 700; }
 .upcoming-detail { padding: 0.85rem 1rem; margin-bottom: 1.4rem; }
@@ -431,6 +453,9 @@ button.week-col-header:active { background: var(--fill); }
 .pill-filter {
   flex: none; display: flex; align-items: center; gap: 0.35rem; padding: 0.38rem 0.8rem; border-radius: 999px;
   border: 1px solid var(--separator); background: var(--fill); color: var(--fg-dim); font-size: 0.8rem; font-weight: 500; cursor: pointer;
+  /* 1.90: a long module name used to just get hard-clipped with no "…" cue — now it's capped to a
+     readable pill width and properly ellipsized, same pattern as the other truncated labels in this file. */
+  max-width: 9.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .pill-filter .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .pill-filter.active { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -1056,9 +1081,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 }
 /* Die weiße Innen-Kontur oben ist für den dunklen Glas-Look gedacht; auf hellem Glas ist sie
    praktisch unsichtbar, darum wirkte die Umrandung im hellen Design im Ruhezustand wie "fehlend".
-   Im hellen Design stattdessen eine dunkle, dafür etwas kräftigere Kontur + weicherer Schatten. */
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .tabbar { box-shadow: 0 0 0 1px var(--glass-edge) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 8px 24px rgba(0,0,0,0.14); } }
-:root[data-theme="light"] .tabbar { box-shadow: 0 0 0 1px var(--glass-edge) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 8px 24px rgba(0,0,0,0.14); }
+   Im hellen Design stattdessen eine dunkle, dafür etwas kräftigere Kontur + weicherer Schatten.
+   1.90: der äußere Schatten (0.14 Deckkraft) wirkte als harter dunkler Streifen unter der Leiste —
+   jetzt deutlich weicher/heller (0.07), damit er nur noch als sanfte Tiefe und nicht als Fleck liest. */
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .tabbar { box-shadow: 0 0 0 1px var(--glass-edge) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 6px 18px rgba(0,0,0,0.07); } }
+:root[data-theme="light"] .tabbar { box-shadow: 0 0 0 1px var(--glass-edge) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 6px 18px rgba(0,0,0,0.07); }
 /* Während schnellem Scrollen kostet der Blur hinter der Bar jeden Frame neu Rechenzeit
    (iOS muss die Pixel unter der fixen, blurred Bar laufend neu sampeln) – das war das Ruckeln.
    Für die Dauer des Scrollens auf eine undurchsichtige Flat-Farbe ohne Blur wechseln (billig zu
@@ -1098,6 +1125,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
   background: var(--accent); color: #fff; font-size: 1.6rem; font-weight: 400; line-height: 1;
   display: flex; align-items: center; justify-content: center;
+  /* 1.90: border-radius only rounds what's painted — the button's actual (square) hit-box still
+     swallowed taps in its four corners, which on small phones often land right on a list's delete
+     button or a calendar entry sitting just behind/below the fab. clip-path makes the round shape
+     the real hit-box too, so taps just outside it reach what's visually behind the fab again. */
+  clip-path: circle(50%);
   /* glow follows the accent colour (fallback for very old browsers: soft neutral shadow) */
   box-shadow: 0 6px 18px rgba(0,0,0,0.3);
   box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 45%, transparent); transition: background-color .25s, box-shadow .25s, transform .1s;
@@ -1111,7 +1143,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   padding: calc(2rem + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) calc(2rem + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
 }
 .auth-gate[hidden] { display: none; }
-.auth-gate-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.auth-gate-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  /* 1.90: the repeating pattern used to run right behind "Willkommen zurück" + Untertitel, crossing
+     the letters and making the greeting harder to read; this fades it out in that zone (logo/title/
+     subtitle sit roughly centre-upper, per the auto-margin layout below) while it stays fully visible
+     further down, behind the card. */
+  -webkit-mask-image: radial-gradient(ellipse 70% 30% at 50% 32%, transparent 55%, #000 100%);
+  mask-image: radial-gradient(ellipse 70% 30% at 50% 32%, transparent 55%, #000 100%);
+}
 
 /* ---- Ladescreen (1.89): liegt beim Start über allem (auch über dem Anmeldefenster), bis die
    Anmelde-Überprüfung fertig ist — danach kommt je nach Ergebnis die App oder das Anmeldefenster
@@ -1433,6 +1473,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   "use strict";
   var STORAGE_KEY = "unido_state_v1";
   var SYNC_META_KEY = "unido_sync_meta_v1";
+  // Which account's data the local cache (STORAGE_KEY) currently belongs to (1.90).
+  // Without this, a session that silently expires (no explicit Abmelden) leaves the
+  // previous account's data sitting in localStorage; if someone else then signs in
+  // on the same device, that stale data would merge into — and get pushed to —
+  // the new account. guardAccountOwnership() resets the local cache instead whenever
+  // the signed-in user doesn't match whoever the cache was last confirmed for.
+  var STATE_OWNER_KEY = "unido_state_owner_v1";
   // module colours: palette names (theme-aware CSS tokens) or an own colour "#rrggbb"
   var PALETTE = ["blue", "red", "orange", "green", "purple", "teal", "pink", "indigo", "amber", "mint", "brown", "gray"];
   var COLOR_NAMES_DE = { blue: "Blau", red: "Rot", orange: "Orange", green: "Grün", purple: "Lila", teal: "Türkis", pink: "Pink", indigo: "Indigo", amber: "Gelb", mint: "Mint", brown: "Braun", gray: "Grau" };
@@ -1684,16 +1731,40 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     clearTimeout(syncTimer);
     syncTimer = setTimeout(attemptPush, 800);
   }
+  var pushPromise = null; // the in-flight (or chained) upload, or null when idle (1.90)
   function attemptPush() {
-    if (!sb || !currentUser || !syncMeta.pending) return;
+    if (!sb || !currentUser || !syncMeta.pending) return Promise.resolve(true);
+    if (pushPromise) {
+      // 1.90: a change arrived while an upload was already in flight. Previously this started
+      // a second, overlapping request — with no guaranteed response order, the older (already
+      // in-flight) write could land on the server AFTER the newer one and silently win, so the
+      // newer change never actually made it up. Now: wait for the current upload to finish,
+      // then push again — by then syncMeta/state already reflect this latest change.
+      return pushPromise.then(attemptPush, attemptPush);
+    }
     var ts = syncMeta.updatedAt;
     var payload = Object.assign({}, state, { email: currentUser.email || null }); // e-mail only for the admin overview; ignored when merging
-    sb.from("user_state").upsert({ user_id: currentUser.id, payload: payload, updated_at: new Date(ts).toISOString() }, { onConflict: "user_id" })
+    pushPromise = sb.from("user_state").upsert({ user_id: currentUser.id, payload: payload, updated_at: new Date(ts).toISOString() }, { onConflict: "user_id" })
       .then(function (res) {
-        if (res && res.error) return; // keep pending, retry later
-        syncMeta.pending = false;
-        saveSyncMeta();
-      }, function () { /* offline or sandboxed — stays pending, retried later */ });
+        pushPromise = null;
+        if (res && res.error) return false; // keep pending, retry later
+        if (syncMeta.updatedAt === ts) { syncMeta.pending = false; saveSyncMeta(); } // only clear if nothing newer arrived meanwhile
+        return true;
+      }, function () { pushPromise = null; return false; /* offline or sandboxed — stays pending, retried later */ });
+    return pushPromise;
+  }
+  // Resets the local cache if it belongs to a different account than the one now
+  // signed in (1.90) — see STATE_OWNER_KEY above. Call this BEFORE the first
+  // pullFromSupabase()/merge for a session, right after currentUser is set.
+  function guardAccountOwnership(userId) {
+    var owner = null;
+    try { owner = localStorage.getItem(STATE_OWNER_KEY); } catch (e) {}
+    if (owner && owner !== userId) {
+      state = buildEmptyState();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      syncMeta = { updatedAt: 0, pending: false }; saveSyncMeta();
+    }
+    try { localStorage.setItem(STATE_OWNER_KEY, userId); } catch (e) {}
   }
   // Conflict rule: per-item last-write-wins, not whole-device last-write-wins.
   // Each course/schedule-entry/task/exam carries its own updatedAt, stamped
@@ -1753,6 +1824,16 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (Object.keys(sv).length) merged.settings = { v: sv, t: st };
     return merged;
   }
+  // 1.90: key order independent comparison — mergeState() always reconstructs fresh objects
+  // (its own fixed key order), and Supabase's JSONB column doesn't preserve the original
+  // insertion order either, so a plain JSON.stringify(merged) !== JSON.stringify(remote)
+  // check used to read as "changed" on nearly every pull even when nothing actually differed,
+  // triggering a pointless upload right after opening the app.
+  function stableStringify(v) {
+    if (v === null || typeof v !== "object") return JSON.stringify(v);
+    if (Array.isArray(v)) return "[" + v.map(stableStringify).join(",") + "]";
+    return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + stableStringify(v[k]); }).join(",") + "}";
+  }
   function pullFromSupabase() {
     if (!sb || !currentUser) return;
     checkFeedbackUpdates();
@@ -1768,12 +1849,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
           return;
         }
         var remotePayload = Object.assign({}, data.payload); delete remotePayload.email;
-        var remoteJson = JSON.stringify(remotePayload);
         var merged = mergeState(state, remotePayload);
         state = merged;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         applySettings();
-        if (JSON.stringify(merged) !== remoteJson) {
+        if (stableStringify(merged) !== stableStringify(remotePayload)) {
           // this device contributed something the server doesn't have yet
           syncMeta.updatedAt = Date.now();
           syncMeta.pending = true;
@@ -1927,7 +2007,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (/already registered|already exists/i.test(m)) return "Für diese E-Mail gibt es schon ein Konto. Wechsle zu „Anmelden“.";
     if (/email not confirmed/i.test(m)) return "Bitte bestätige zuerst deine E-Mail-Adresse (Link in deinem Postfach, ggf. im Spam).";
     if (/rate limit|too many/i.test(m)) return "Zu viele Versuche. Bitte warte kurz und probier es dann noch mal.";
-    if (/password should be at least|weak password/i.test(m)) return "Das Passwort ist zu kurz oder zu schwach (mindestens 6 Zeichen).";
+    if (/password should be at least|weak password/i.test(m)) return "Das Passwort ist zu kurz oder zu schwach (mindestens " + PW_MIN + " Zeichen).";
     if (/unable to validate email|invalid email/i.test(m)) return "Bitte gib eine gültige E-Mail-Adresse ein.";
     return "Fehler: " + m;
   }
@@ -1976,6 +2056,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var session = res && res.data && res.data.session;
       if (session && session.user) {
         currentUser = userFromSession(session);
+        guardAccountOwnership(currentUser.id);
         renderAccountStatus(); hideAuthGate(); pullFromSupabase(); refreshPushSubscription();
       }
       // no session, but Supabase WAS reachable: keep the gate up so the user can log in
@@ -2000,10 +2081,19 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       }
       if (session && session.user) {
         currentUser = userFromSession(session);
+        guardAccountOwnership(currentUser.id);
         if (event === "SIGNED_IN") noteSignIn(session.user); // not on TOKEN_REFRESHED / INITIAL_SESSION
         renderAccountStatus(); hideAuthGate(); pullFromSupabase(); refreshPushSubscription();
       } else {
+        var wasSignedIn = !!currentUser;
         currentUser = null; renderAccountStatus();
+        // 1.90: a session that expires/becomes invalid on its own (not via "Abmelden", which
+        // already shows the gate itself) previously left the app looking normal while quietly
+        // unable to sync — changes piled up locally, undetected until the next restart.
+        if (wasSignedIn && !explicitSignOutInProgress) {
+          showAuthGate();
+          setAuthMsg("Deine Anmeldung ist abgelaufen. Bitte erneut anmelden — deine bisherigen Änderungen sind auf diesem Gerät gespeichert.", "error");
+        }
       }
       hideSplash(); // egal welcher Zweig: die Anmelde-Überprüfung ist jetzt in jedem Fall entschieden
     });
@@ -2137,7 +2227,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       haptic(10);
       msg.textContent = "Sende Link …";
       sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname }).then(function (res) {
-        msg.textContent = (res && res.error) ? "Fehler: " + res.error.message : "Link gesendet. Schau in dein Postfach und in den Spam-Ordner.";
+        // 1.90: zeigte Supabase-Fehlermeldungen bisher unübersetzt (auf Englisch) an
+        msg.textContent = (res && res.error) ? friendlyAuthError(res.error) : "Link gesendet. Schau in dein Postfach und in den Spam-Ordner.";
       }, function (e) { msg.textContent = "Nicht möglich: " + ((e && e.message) || "Netzwerk blockiert."); });
     });
   }
@@ -2167,7 +2258,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       haptic(10);
       msg.textContent = "Speichere …";
       sb.auth.updateUser({ password: pw }).then(function (res) {
-        if (res && res.error) { msg.textContent = "Fehler: " + res.error.message; return; }
+        if (res && res.error) { msg.textContent = friendlyAuthError(res.error); return; } // 1.90: war unübersetzt (Englisch)
         msg.textContent = "Passwort aktualisiert.";
         logActivity("auth_password_updated", null);
         setTimeout(function () { closeSheet2(); pullFromSupabase(); }, 600);
@@ -2175,7 +2266,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     });
   }
   // Tapping the profile icon opens Settings directly; signing out lives there.
-  function signOutNow() {
+  // 1.90: tries to save any not-yet-synced change first; only if that fails
+  // (or times out) does it warn before discarding it, instead of discarding
+  // it silently as before.
+  var explicitSignOutInProgress = false; // 1.90: tells the onAuthStateChange handler below this sign-out is deliberate, not an expired session
+  function signOutReal() {
+    explicitSignOutInProgress = true;
+    if (P("push")) { try { disablePush(); } catch (e) {} } // stop this device receiving push for the old account
     // log first (needs the session), then sign out — at most ~1.2 s wait, never blocking on errors
     if (sb) {
       var lp = logActivity("auth_logout", null), done = false;
@@ -2188,8 +2285,21 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     state = buildEmptyState();
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     syncMeta = { updatedAt: 0, pending: false }; saveSyncMeta();
+    try { localStorage.removeItem(STATE_OWNER_KEY); } catch (e) {}
     renderRoute();
     showAuthGate();
+    explicitSignOutInProgress = false;
+  }
+  function signOutNow() {
+    if (!syncMeta.pending || !sb || !currentUser) { signOutReal(); return; }
+    var settled = false;
+    function finish(saved) {
+      if (settled) return; settled = true;
+      if (saved) signOutReal();
+      else openConfirmPopup("Nicht gespeicherte Änderungen", "Deine letzten Änderungen konnten noch nicht gespeichert werden (z. B. keine Internetverbindung). Trotzdem abmelden? Diese Änderungen gehen dann verloren.", "Trotzdem abmelden", signOutReal);
+    }
+    attemptPush().then(function () { finish(!syncMeta.pending); }, function () { finish(false); });
+    setTimeout(function () { finish(!syncMeta.pending); }, 4000); // don't make the user wait forever offline
   }
   window.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && currentUser) pullFromSupabase(); });
   window.addEventListener("focus", function () { if (currentUser) pullFromSupabase(); });
@@ -2364,6 +2474,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         if (!state._deleted) state._deleted = { courses: {}, schedule: {}, tasks: {}, exams: {} };
         state.tasks.forEach(function (t) { if (t.reminder === undefined) t.reminder = null; if (t.reminderFired === undefined) t.reminderFired = false; });
         state.exams.forEach(function (ex) { if (ex.reminder === undefined) ex.reminder = null; if (ex.reminderFired === undefined) ex.reminderFired = false; });
+        // 1.90: mark every restored item as freshly changed. Without this, these items
+        // keep whatever updatedAt they had when the backup was taken — if signed in,
+        // the very next sync then merges them against the (unchanged) server copy
+        // item-by-item, and anything the server still has a newer timestamp for (or a
+        // newer deletion for) silently wins again, undoing the restore right after
+        // "Backup eingespielt" was shown.
+        [state.courses, state.schedule, state.tasks, state.exams].forEach(function (arr) { arr.forEach(touch); });
         saveState(); applySettings();
         renderRoute();
         if (sheetEl.classList.contains("open") && document.getElementById("settingsDataMsg")) { // refresh the counts on the settings page
@@ -2436,7 +2553,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
         (currentUser ? setNavRow("openMyFeedbackBtn", "chat", "blue", "Meine Feedbacks", "", fbUnseen) : "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.89<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.90<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2518,6 +2635,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
           (state[k] || []).forEach(function (x) { if (x && x.id) tomb[k][x.id] = now; });
         });
         state = buildEmptyState(); state._deleted = tomb;
+        // 1.90: "Alle Daten löschen" cleared only the synced app data (courses/schedule/tasks/
+        // exams) — the activity log, feedback and any shared-plan links stayed on the server.
+        // Best-effort, fire-and-forget like the rest of this app's server calls: a failure here
+        // (offline, or the delete policy not yet in place) never blocks or breaks the local reset.
+        if (sb && currentUser) {
+          try { sb.from("user_activity_log").delete().eq("user_id", currentUser.id).then(function () {}, function () {}); } catch (e) {}
+          try { sb.from("feedback").delete().eq("user_id", currentUser.id).then(function () {}, function () {}); } catch (e) {}
+          try { sb.from("shared_plans").delete().eq("owner_id", currentUser.id).then(function () {}, function () {}); } catch (e) {}
+        }
         saveState(); closeSheet(); renderRoute();
       });
     });
@@ -3921,7 +4047,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (!openTasks.length) th = '<div class="empty-row">Alles erledigt. Gut gemacht.</div>';
     openTasks.forEach(function (t) {
       var c = courseById(t.courseId);
-      th += '<div class="lecture-row"><button class="check" data-id="' + t.id + '" data-action="toggle-task"></button>' +
+      th += '<div class="lecture-row"><button class="check" data-id="' + t.id + '" data-action="toggle-task" aria-label="' + escapeHtml("Als erledigt markieren: " + t.text) + '"></button>' +
         '<button type="button" class="lecture-main lecture-link" data-reveal="task" data-id="' + t.id + '"><span class="lecture-title">' + escapeHtml(t.text) + "</span>" +
         (c ? '<div class="lecture-sub">' + escapeHtml(c.name) + "</div>" : "") + "</button></div>";
     });
@@ -4135,6 +4261,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     // hour rows start below the timeline's top padding → blocks and the now-line use the same offset
     var padTop = parseFloat(getComputedStyle(tl).paddingTop) || 0;
 
+    var dayOverlap = overlapLayout(scheduleOn(schedDate));
     scheduleOn(schedDate).forEach(function (it) {
       var c = courseById(it.courseId);
       var top = padTop + (toMinutes(it.start) - HOUR_START * 60) / 60 * HOUR_PX;
@@ -4142,6 +4269,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var block = document.createElement("div");
       block.className = "event-block";
       block.style.top = top + "px"; block.style.height = height + "px";
+      applyOverlapStyle(block, dayOverlap[it.id], "3.5rem", "0.6rem", 4);
       block.style.setProperty("--c", colorCss(c && c.color));
       block.innerHTML = '<div class="ev-title">' + escapeHtml(c ? c.name : "Kurs") + '</div><div class="ev-meta">' + COURSE_TYPES[entryType(it)] + " · " + it.start + "–" + it.end + (it.room ? " · " + escapeHtml(it.room) : "") + "</div>";
       block.addEventListener("click", function () { openLectureDetailSheet(it.id); });
@@ -4165,11 +4293,51 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     }
   }
 
+  // 1.90: side-by-side layout for entries that overlap in time, so two lectures at the
+  // same time no longer sit exactly on top of each other (one fully hiding the other)
+  // in the day and week grids. Groups entries into overlap clusters, then within each
+  // cluster assigns the smallest free column (classic calendar-layout sweep).
+  function overlapLayout(items) {
+    var sorted = items.slice().sort(function (a, b) { return toMinutes(a.start) - toMinutes(b.start) || toMinutes(a.end) - toMinutes(b.end); });
+    var map = {}, i = 0;
+    while (i < sorted.length) {
+      var cluster = [sorted[i]], clusterEnd = toMinutes(sorted[i].end), j = i + 1;
+      while (j < sorted.length && toMinutes(sorted[j].start) < clusterEnd) {
+        cluster.push(sorted[j]); clusterEnd = Math.max(clusterEnd, toMinutes(sorted[j].end)); j++;
+      }
+      var colEnds = [];
+      cluster.forEach(function (it) {
+        var s = toMinutes(it.start), e = toMinutes(it.end), c = 0;
+        while (colEnds[c] !== undefined && colEnds[c] > s) c++;
+        colEnds[c] = e;
+        map[it.id] = { col: c, cols: 0 };
+      });
+      cluster.forEach(function (it) { map[it.id].cols = colEnds.length; });
+      i = j;
+    }
+    return map;
+  }
+  function applyOverlapStyle(el, info, leftBase, rightBase, gapPx) {
+    if (!info || info.cols <= 1) return; // single column: keep the default full-width CSS
+    el.style.right = "auto";
+    el.style.left = "calc(" + leftBase + " + " + (info.col / info.cols) + " * (100% - " + leftBase + " - " + rightBase + "))";
+    el.style.width = "calc(" + (1 / info.cols) + " * (100% - " + leftBase + " - " + rightBase + ") - " + gapPx + "px)";
+  }
   // entries on a given calendar day: weekly ones by weekday, imported/dated ones only on their date
   function scheduleOn(dateObj) {
     var ds = dateStrOf(dateObj), wd = weekdayIdx(dateObj);
-    return state.schedule.filter(function (s) { return s.date ? s.date === ds : s.day === wd; })
-      .sort(function (a, b) { return toMinutes(a.start) - toMinutes(b.start); });
+    return state.schedule.filter(function (s) {
+      if (s.date) return s.date === ds;
+      if (s.day !== wd) return false;
+      // 1.90: respect an imported series' end date, skip dates and every-N-weeks interval
+      if (s.until && ds > s.until) return false;
+      if (s.exdates && s.exdates.indexOf(ds) !== -1) return false;
+      if (s.interval > 1 && s.anchor) {
+        var weeks = Math.round((mondayOf(dateObj).getTime() - mondayOf(parseDateStr(s.anchor)).getTime()) / (7 * 86400000));
+        if (((weeks % s.interval) + s.interval) % s.interval !== 0) return false;
+      }
+      return true;
+    }).sort(function (a, b) { return toMinutes(a.start) - toMinutes(b.start); });
   }
   function uniqueColorsForDate(dateObj) {
     var set = {}, out = [];
@@ -4208,13 +4376,16 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
     for (var dj = 0; dj < WEEK_DAYS; dj++) {
       var col = container.querySelector('.week-col-body[data-day="' + dj + '"]');
-      scheduleOn(addDays(monday, dj)).forEach(function (it) {
+      var dayItems = scheduleOn(addDays(monday, dj));
+      var weekOverlap = overlapLayout(dayItems);
+      dayItems.forEach(function (it) {
         var c = courseById(it.courseId);
         var top = (toMinutes(it.start) - HOUR_START * 60) / 60 * HOUR_PX;
         var height = Math.max(24, (toMinutes(it.end) - toMinutes(it.start)) / 60 * HOUR_PX - 2);
         var ev = document.createElement("div");
         ev.className = "week-event";
         ev.style.top = top + "px"; ev.style.height = height + "px";
+        applyOverlapStyle(ev, weekOverlap[it.id], "1px", "1px", 2);
         ev.style.setProperty("--c", colorCss(c && c.color));
         ev.title = (c ? c.name : "Kurs") + " (" + COURSE_TYPES[entryType(it)] + ") " + it.start + "–" + it.end;
         ev.innerHTML = '<div class="we-title">' + escapeHtml(c ? c.name : "Kurs") + '</div><div class="we-time">' + it.start + "</div>";
@@ -4309,6 +4480,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="field" style="display:flex; gap:0.6rem;"><div style="flex:1; min-width:0;"><label>Start</label><input type="time" id="editLecStart" value="' + item.start + '"></div><div style="flex:1; min-width:0;"><label>Ende</label><input type="time" id="editLecEnd" value="' + item.end + '"></div></div>' +
       '<div class="field"><label>Raum</label>' + roomPickerHtml("editLecRoom", item.room || "") + "</div>" +
       '<div class="field"><label>Notizen</label><textarea id="editLecNotes" rows="3">' + escapeHtml(item.notes || "") + "</textarea></div>" +
+      '<div class="field-error" id="editLecMsg"></div>' +
       '<button class="sheet-primary" id="saveLecEditBtn">Speichern</button>' +
       '<button class="sheet-secondary sheet-danger" id="deleteLecBtn">Vorlesung löschen</button>' +
       '<div style="margin-top:1.1rem;"><h2 class="sec" style="margin-bottom:0.5rem;">Aufgaben zu diesem Kurs</h2><div class="card">' + (linkedHtml || '<div class="empty-row">Keine verknüpften Aufgaben.</div>') + "</div></div>"
@@ -4323,6 +4495,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     });
     document.getElementById("saveLecEditBtn").addEventListener("click", function () {
       if (colorPickerInvalid("editLecColor")) return;
+      var newStart = document.getElementById("editLecStart").value || item.start;
+      var newEnd = document.getElementById("editLecEnd").value || item.end;
+      if (toMinutes(newEnd) <= toMinutes(newStart)) { // 1.90: "Ende vor Beginn" ging bisher kommentarlos durch
+        document.getElementById("editLecMsg").textContent = "Das Ende muss nach dem Start liegen.";
+        return;
+      }
       var name = document.getElementById("editLecName").value.trim();
       if (course) { if (name) course.name = name; course.color = pickedColor("editLecColor"); touch(course); }
       item.type = chosenType;
@@ -4330,8 +4508,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         item.date = document.getElementById("editLecDate").getAttribute("data-date") || item.date;
         item.day = weekdayIdx(parseDateStr(item.date));
       } else item.day = +document.getElementById("editLecDay").value;
-      item.start = document.getElementById("editLecStart").value || item.start;
-      item.end = document.getElementById("editLecEnd").value || item.end;
+      item.start = newStart;
+      item.end = newEnd;
       item.room = pickedRoom("editLecRoom");
       item.notes = document.getElementById("editLecNotes").value;
       touch(item);
@@ -4560,6 +4738,10 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         document.getElementById("lecSheetMsg").textContent = "Bitte Start- und Endzeit angeben.";
         return;
       }
+      if (toMinutes(end) <= toMinutes(start)) { // 1.90: "Ende vor Beginn" ging bisher kommentarlos durch
+        document.getElementById("lecSheetMsg").textContent = "Das Ende muss nach dem Start liegen.";
+        return;
+      }
       state.schedule.push(touch({ id: uid(), courseId: chosenCourseId, type: chosenType, date: lecDate, day: day, start: start, end: end, room: pickedRoom("lecRoom"), notes: "" }));
       logActivity("schedule_add", ((courseById(chosenCourseId) || {}).name || "Modul") + ", " + lecDate + " " + start + "–" + end);
       setSchedDate(parseDateStr(lecDate)); // keep the Plan on the week the lecture was created for
@@ -4619,13 +4801,19 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     return (s || "").replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\");
   }
   function parseICSDate(v) {
-    var m = (v || "").match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2}))?/);
+    var m = (v || "").match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/);
     if (!m) return null;
-    return {
-      dateStr: m[1] + "-" + m[2] + "-" + m[3],
-      h: m[4] !== undefined ? +m[4] : null,
-      mi: m[5] !== undefined ? +m[5] : null
-    };
+    if (m[4] === undefined) return { dateStr: m[1] + "-" + m[2] + "-" + m[3], h: null, mi: null };
+    if (m[7]) {
+      // 1.90: a trailing "Z" means the time is UTC, not local — reading the raw digits as
+      // local time (as before) landed every such event an hour too early in winter and two
+      // too early in summer (CET/CEST). Convert via a real UTC Date so the date can shift too.
+      var utc = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]));
+      return { dateStr: utc.getFullYear() + "-" + pad2(utc.getMonth() + 1) + "-" + pad2(utc.getDate()), h: utc.getHours(), mi: utc.getMinutes() };
+    }
+    // no "Z": either already a floating local time, or carries a TZID (full IANA zone
+    // conversion isn't attempted) — both are read as written, same as before.
+    return { dateStr: m[1] + "-" + m[2] + "-" + m[3], h: +m[4], mi: +m[5] };
   }
   function parseICSText(text) {
     var rawLines = text.split(/\r\n|\n|\r/);
@@ -4645,7 +4833,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var left = line.slice(0, idx);
       var value = line.slice(idx + 1);
       var key = left.split(";")[0].toUpperCase();
-      cur[key] = { value: value };
+      if (key === "EXDATE") { // 1.90: can repeat, and each line can list several comma-separated dates — collect all of them
+        (cur.EXDATE_LIST = cur.EXDATE_LIST || []).push.apply(cur.EXDATE_LIST, value.split(","));
+      } else cur[key] = { value: value };
     });
     var added = 0, failed = [];
     events.forEach(function (ev) {
@@ -4658,12 +4848,23 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var start = pad2(dtStart.h) + ":" + pad2(dtStart.mi);
       var end = pad2(dtEnd.h) + ":" + pad2(dtEnd.mi);
       var dayIdxs = [];
+      var rruleUntil = null, rruleInterval = 1, rruleExdates = [];
       if (ev.RRULE) {
         var bydayMatch = ev.RRULE.value.match(/BYDAY=([A-Z,]+)/i);
         if (bydayMatch) {
           bydayMatch[1].toUpperCase().split(",").forEach(function (code) {
             if (code in ICS_DAY_CODES) dayIdxs.push(ICS_DAY_CODES[code]);
           });
+        }
+        // 1.90: UNTIL (series end), INTERVAL (e.g. every 2 weeks) and EXDATE (single
+        // skipped dates) were previously ignored entirely — an imported series ran
+        // forever, every week, with no way to skip a cancelled date.
+        var untilMatch = ev.RRULE.value.match(/UNTIL=(\d{8})/);
+        if (untilMatch) { var u = untilMatch[1]; rruleUntil = u.slice(0, 4) + "-" + u.slice(4, 6) + "-" + u.slice(6, 8); }
+        var intervalMatch = ev.RRULE.value.match(/INTERVAL=(\d+)/);
+        if (intervalMatch) rruleInterval = Math.max(1, +intervalMatch[1]);
+        if (ev.EXDATE_LIST) {
+          ev.EXDATE_LIST.forEach(function (v) { var d = parseICSDate(v); if (d) rruleExdates.push(d.dateStr); });
         }
       }
       if (!dayIdxs.length) {
@@ -4679,6 +4880,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         // only explicit weekly series (RRULE) repeat; single events stay on their own date
         var item = { id: uid(), courseId: course.id, day: dayIdx, start: start, end: end, room: location, notes: "", src: "ics" };
         if (!ev.RRULE) item.date = dtStart.dateStr;
+        else {
+          item.anchor = dtStart.dateStr; // reference date for the INTERVAL (every-N-weeks) check in scheduleOn()
+          if (rruleUntil) item.until = rruleUntil;
+          if (rruleInterval > 1) item.interval = rruleInterval;
+          if (rruleExdates.length) item.exdates = rruleExdates.slice();
+        }
         state.schedule.push(touch(item));
         added++;
       });
@@ -5865,7 +6072,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       tags += '<span class="tag due ' + cls + '">' + formatDue(t.due) + "</span>";
     }
     if (t.priority === "high") tags += '<span class="tag"><span class="dot" style="background:var(--red)"></span>Hoch</span>';
-    var row = '<div class="row"><button class="check' + (t.done ? " checked" : "") + '" data-id="' + t.id + '" data-action="toggle-task">' + (t.done ? "✓" : "") + "</button>" +
+    var row = '<div class="row"><button class="check' + (t.done ? " checked" : "") + '" data-id="' + t.id + '" data-action="toggle-task" aria-label="' + escapeHtml((t.done ? "Als offen markieren: " : "Als erledigt markieren: ") + t.text) + '" aria-pressed="' + (t.done ? "true" : "false") + '">' + (t.done ? "✓" : "") + "</button>" +
       '<span class="row-main" data-action="open-task" data-id="' + t.id + '"><span class="row-title' + (t.done ? " done" : "") + '">' + escapeHtml(t.text) + "</span>" +
       (tags ? '<div class="row-tags">' + tags + "</div>" : "") + "</span>" +
       '<button class="row-del" data-del-task="' + t.id + '" title="Löschen">✕</button></div>';
@@ -5886,7 +6093,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         var ca = courseById(a.courseId), cb = courseById(b.courseId);
         var na = ca ? ca.name : "\uffff", nb = cb ? cb.name : "\uffff";
         if (na !== nb) return na.localeCompare(nb, "de"); if (da !== db) return da.localeCompare(db);
-      } else if (pa !== pb) return pa - pb;
+      } else {
+        if (pa !== pb) return pa - pb;
+        // 1.90: bei gleicher Priorität zuerst die nächste Frist — vorher landete hier direkt die
+        // zuletzt angelegte Aufgabe oben, unabhängig vom Fälligkeitsdatum.
+        if (da !== db) return da.localeCompare(db);
+      }
       return (b.createdAt || 0) - (a.createdAt || 0);
     });
     el.innerHTML = items.length ? items.map(taskRowHtml).join("") : '<div class="empty-row">Keine Einträge.</div>';
@@ -6087,8 +6299,22 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var cs = examCourseIds(ex).map(courseById).filter(Boolean);
     if (cs.length > 1) tags += '<span class="tag multi-mod" title="Modulübergreifend">' + cs.map(function (c) { return '<span class="dot" style="background:' + colorCss(c.color) + '"></span>'; }).join("") + escapeHtml(cs.map(function (c) { return c.name; }).join(" + ")) + "</span>";
     else if (cs.length) tags += '<span class="tag"><span class="dot" style="background:' + colorCss(cs[0].color) + '"></span>' + escapeHtml(cs[0].name) + "</span>";
-    if (ex.grade != null) tags += '<span class="tag grade-tag ' + (gradePassed(ex.grade) ? "ok" : "bad") + '">Note ' + fmtGrade(ex.grade) + "</span>";
-    var row = '<div class="row"><button class="check' + (ex.done ? " checked" : "") + '" data-id="' + ex.id + '" data-action="toggle-exam">' + (ex.done ? "✓" : "") + "</button>" +
+    if (ex.grade != null) {
+      // 1.90: "Note bestanden" las sich falsch für eine unbenotete (bestanden/nicht bestanden)
+      // Leistung — nur eine echte Zahlennote bekommt das Wort "Note" vorangestellt
+      var gLabel = ex.grade === "pass" ? "Bestanden" : ex.grade === "fail" ? "Nicht bestanden" : "Note " + fmtGrade(ex.grade);
+      tags += '<span class="tag grade-tag ' + (gradePassed(ex.grade) ? "ok" : "bad") + '">' + gLabel + "</span>";
+    }
+    else if (ex.gradeBy) {
+      // 1.90: bei getrennten Noten pro Modul (gradeBy) blieb das Notenetikett bisher ganz weg,
+      // weil hier nur die gemeinsame Note (ex.grade, bei Trennung immer null) geprüft wurde
+      var gbParts = examCourseIds(ex).map(function (cid) {
+        var c = courseById(cid), g = examGradeFor(ex, cid);
+        return (c && validGrade(g)) ? escapeHtml(c.name) + " " + fmtGrade(g) : null;
+      }).filter(Boolean);
+      if (gbParts.length) tags += '<span class="tag grade-tag">' + gbParts.join(" · ") + "</span>";
+    }
+    var row = '<div class="row"><button class="check' + (ex.done ? " checked" : "") + '" data-id="' + ex.id + '" data-action="toggle-exam" aria-label="' + escapeHtml((ex.done ? "Als offen markieren: " : "Als erledigt markieren: ") + ex.title) + '" aria-pressed="' + (ex.done ? "true" : "false") + '">' + (ex.done ? "✓" : "") + "</button>" +
       '<span class="row-main" data-action="open-exam" data-id="' + ex.id + '"><span class="row-title' + (ex.done ? " done" : "") + '">' + escapeHtml(ex.title) + '</span><div class="row-tags">' + tags + "</div>" +
       (pi && !ex.done ? '<div class="period-bar' + (pi.running ? "" : " idle") + '"><i style="width:' + pi.pct + '%"></i></div><div class="period-label">Bearbeitung · ' + pi.label + "</div>" : "") + "</span>" +
       '<button class="row-del" data-del-exam="' + ex.id + '" title="Löschen">✕</button></div>';
@@ -6919,7 +7145,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       courses: state.courses.filter(function (c) { return used[c.id]; }).map(function (c) { return { id: c.id, name: c.name, color: c.color }; }),
       schedule: state.schedule.map(function (x) { return { courseId: x.courseId, type: x.type || "lecture", date: x.date || null, day: x.day, start: x.start, end: x.end, room: x.room || "" }; })
     };
-    if (withExams) p.exams = state.exams.filter(function (x) { return !x.done; }).map(function (x) { return { title: x.title, type: x.type, date: x.date, courseId: x.courseId || null }; });
+    if (withExams) p.exams = state.exams.filter(function (x) { return !x.done; }).map(function (x) {
+      // 1.90: previously lost a second/third linked module, the Bearbeitungszeitraum
+      // start and the bestanden/Note split (gradeMode) on the way to the recipient
+      var o = { title: x.title, type: x.type, date: x.date, courseId: x.courseId || null };
+      var ids = examCourseIds(x); if (ids.length > 1) o.courseIds = ids;
+      if (x.type === "submission" && x.startDate) o.startDate = x.startDate;
+      if (x.gradeMode === "pf") o.gradeMode = "pf";
+      return o;
+    });
     return p;
   }
 
@@ -6952,7 +7186,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="code-input-row"><input type="text" id="shareCodeInput" placeholder="Code, z. B. ABCD-2345" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="200" style="font-size:16px; background:var(--fill); border:1px solid var(--separator); border-radius:10px; padding:0.6rem 0.7rem; color:var(--fg);">' +
         '<button class="sheet-primary" id="shareOpenBtn">Öffnen</button></div>' +
       '<div class="field-error" id="shareOpenErr"></div>' +
-      '<div class="set-note">Oder einfach den Link antippen, den du bekommen hast.</div>');
+      '<div class="set-note">Oder einfach den Link antippen, den du bekommen hast.</div>' +
+      // 1.90: ein geteilter Link konnte bisher nicht zurückgezogen werden, nur automatisch nach 30 Tagen ablaufen
+      (currentUser ? '<div class="settings-section-title">Deine geteilten Links</div><div id="mySharesHolder"><div class="set-note" style="margin-top:0">Lade …</div></div>' : ""));
     var ci = document.getElementById("shareCodeInput");
     function openTyped() {
       var raw = ci.value, m = /teilen-([A-Za-z0-9-]{8,9})/.exec(raw), code = normShareCode(m ? m[1] : raw);
@@ -7001,6 +7237,37 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
       showToast("Link markiert – jetzt kopieren");
     }
+    if (currentUser) renderMySharedPlans();
+  }
+  // 1.90: zeigt die eigenen aktiven geteilten Links mit Möglichkeit, einen davon sofort zurückzuziehen
+  // (statt nur auf den automatischen 30-Tage-Ablauf zu warten)
+  function renderMySharedPlans() {
+    var holder = document.getElementById("mySharesHolder");
+    if (!holder || !sb || !currentUser) return;
+    sb.from("shared_plans").select("code,created_at,expires_at").eq("owner_id", currentUser.id).order("created_at", { ascending: false })
+      .then(function (res) {
+        holder = document.getElementById("mySharesHolder"); if (!holder) return; // sheet may have changed meanwhile
+        if (!res || res.error) { holder.innerHTML = '<div class="set-note" style="margin-top:0">Konnte nicht geladen werden.</div>'; return; }
+        var rows = res.data || [];
+        if (!rows.length) { holder.innerHTML = '<div class="set-note" style="margin-top:0">Du hast aktuell keine geteilten Links.</div>'; return; }
+        holder.innerHTML = '<div class="set-group">' + rows.map(function (r) {
+          var exp = r.expires_at ? new Date(r.expires_at) : null;
+          var expTxt = exp ? "läuft ab " + exp.toLocaleDateString("de-DE") : "";
+          return '<div class="set-row"><span class="set-label">' + escapeHtml(fmtShareCode(r.code)) + '<span class="set-sub">' + expTxt + '</span></span>' +
+            '<button type="button" class="sheet-secondary sheet-danger" style="padding:0.3rem 0.7rem; font-size:0.82rem;" data-revoke-code="' + escapeHtml(r.code) + '">Zurückziehen</button></div>';
+        }).join("") + "</div>";
+        holder.querySelectorAll("[data-revoke-code]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var code = btn.getAttribute("data-revoke-code");
+            btn.disabled = true; btn.textContent = "…";
+            sb.from("shared_plans").delete().eq("owner_id", currentUser.id).eq("code", code).then(function (r2) {
+              if (r2 && r2.error) { btn.disabled = false; btn.textContent = "Zurückziehen"; showToast("Fehlgeschlagen"); return; }
+              logActivity("share_revoke", fmtShareCode(code));
+              showToast("Link zurückgezogen"); renderMySharedPlans();
+            }, function () { btn.disabled = false; btn.textContent = "Zurückziehen"; showToast("Fehlgeschlagen"); });
+          });
+        });
+      }, function () { var h = document.getElementById("mySharesHolder"); if (h) h.innerHTML = '<div class="set-note" style="margin-top:0">Konnte nicht geladen werden.</div>'; });
   }
 
   function openSharedPlan(code) {
@@ -7096,7 +7363,16 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(x.date || "")) || !x.title) return;
       var title = String(x.title).slice(0, 120);
       if (state.exams.some(function (e) { return e.title === title && e.date === x.date; })) { res.skipped++; return; }
-      state.exams.push(touch({ id: uid(), title: title, type: x.type === "submission" ? "submission" : "exam", date: x.date, courseId: cid || null, done: false, reminder: null, reminderFired: false, src: "share" }));
+      var item = { id: uid(), title: title, type: x.type === "submission" ? "submission" : "exam", date: x.date, courseId: cid || null, done: false, reminder: null, reminderFired: false, src: "share" };
+      // 1.90: carry over a second/third linked module, the Bearbeitungszeitraum start
+      // and bestanden/Note (gradeMode) too, not just the first module and the deadline
+      if (Array.isArray(x.courseIds) && x.courseIds.length) {
+        var ids2 = x.courseIds.map(function (oid) { return map[oid]; }).filter(Boolean);
+        if (ids2.length > 1) item.courseIds = ids2; else if (ids2.length === 1) item.courseId = ids2[0];
+      }
+      if (item.type === "submission" && /^\d{4}-\d{2}-\d{2}$/.test(String(x.startDate || ""))) item.startDate = x.startDate;
+      if (x.gradeMode === "pf") item.gradeMode = "pf";
+      state.exams.push(touch(item));
       res.exams++;
     });
     return res;
@@ -7172,7 +7448,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.89", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.90", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7331,7 +7607,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function openMyFeedbackSheet() {
     sheetBack("Einstellungen", openSettingsSheet);
     openSheet('<div class="sheet-title">Meine Feedbacks</div>' +
-      '<p class="dup-lead">Der Status kommt von Philipp persönlich. Zum Löschen eine Nachricht nach links wischen.</p>' +
+      '<p class="dup-lead">Der Status kommt von Flippo persönlich. Zum Löschen eine Nachricht nach links wischen.</p>' +
       '<div id="fbMineList"><div class="fb-mine-empty">Lädt …</div></div>');
     if (!currentUser) { document.getElementById("fbMineList").innerHTML = '<div class="fb-mine-empty">Dazu musst du angemeldet sein.</div>'; return; }
     reloadMyFeedback();
@@ -7565,6 +7841,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "Zurück aus einem Punkt in den Einstellungen zeigt die Liste jetzt genau an der zuletzt geöffneten Stelle, mittig statt oben klebend",
         "Ruhiger Ladescreen mit Logo statt kurzem Aufblitzen des Anmeldefensters beim Öffnen der App"
       ]
+    },
+    "1.90": {
+      pts: [
+        "Uni Do öffnet jetzt auch ohne Internetverbindung (zuletzt geladener Stand)",
+        "Überschneidende Termine im Tages- und Wochenplan stehen jetzt nebeneinander statt übereinander",
+        "Konto inklusive aller Daten kann jetzt direkt in der App gelöscht werden, nicht mehr nur per Mail",
+        "Datenschutztext überarbeitet: Verantwortlicher, Rechtsgrundlage und deine Rechte ergänzt",
+        "Zahlreiche kleinere Lesbarkeits- und Bedienungsverbesserungen (u. a. Kontrast im hellen Design, Zoomen wieder möglich)"
+      ]
     }
   };
   function lastSeenVersion() { var v = S("lastSeenVersion"); return v === undefined ? P("lastSeenVersion") : v; }
@@ -7691,6 +7976,10 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function privacyHtml() {
     return '<div class="sheet-title">Datenschutz</div><div class="privacy">' +
       '<p class="pv-intro">Uni Do ist ein privates, nicht kommerzielles Projekt. Diese Übersicht erklärt, welche Daten gespeichert werden, wo sie liegen und wer darauf zugreifen kann.</p>' +
+      "<section><h3>Verantwortlicher</h3><p>Verantwortlich für die Datenverarbeitung im Sinne der DSGVO ist Flippo, der Entwickler von Uni Do, erreichbar unter <b>unido.support@gmail.com</b>.</p></section>" +
+      "<section><h3>Rechtsgrundlage</h3><p>Deine Konto- und Inhaltsdaten werden verarbeitet, um Uni Do nutzbar zu machen und zwischen deinen Geräten zu synchronisieren (Art. 6 Abs. 1 lit. b DSGVO, Erfüllung des Nutzungsverhältnisses). " +
+        "Aktivitätsprotokoll und Absturzmeldungen dienen der Fehlersuche und Weiterentwicklung der App (Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse). " +
+        "Push-Mitteilungen beruhen auf deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit durch Ausschalten der Mitteilungen widerrufen kannst.</p></section>" +
       "<section><h3>Speicherung auf deinem Gerät</h3><p>Alle Einträge werden im Speicher deines Browsers auf deinem Gerät abgelegt. " +
         "PDF-Stundenpläne werden ausschließlich auf deinem Gerät ausgewertet. Die Datei wird nicht hochgeladen.</p></section>" +
       "<section><h3>Speicherung mit Konto</h3><p>Damit deine Daten auf allen Geräten synchron sind, werden sie zusätzlich bei <b>Supabase</b> auf Servern in der EU (Irland) gespeichert. Dazu gehören:</p><ul>" +
@@ -7707,13 +7996,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       "<section><h3>Aktivitätsprotokoll</h3><p>Zur Weiterentwicklung, also um Fehler zu finden und die App zu verbessern, wird bei Aktionen Folgendes protokolliert:</p><ul>" +
         "<li>die Art der Aktion, z. B. „Aufgabe erstellt“ oder „Anmeldung“</li><li>der Zeitpunkt</li>" +
         "<li>eine kurze Beschreibung, z. B. der Modulname oder ein gekürzter Titel</li></ul>" +
-        "<p>Es werden keine Standortdaten erfasst und keine Daten an Dritte weitergegeben.</p></section>" +
+        "<p>Es werden keine Standortdaten erfasst und keine Daten an Dritte weitergegeben. Einträge werden spätestens nach 365 Tagen automatisch gelöscht; über „Alle Daten löschen“ oder „Konto endgültig löschen“ geht es sofort.</p></section>" +
       "<section><h3>Absturzmeldungen</h3><p>Tritt in der App ein unerwarteter Programmfehler auf, werden automatisch der Fehlertext, die betroffene Programmstelle, die App-Version, die gerade geöffnete Ansicht und der Gerätetyp an <b>unido.support@gmail.com</b> gemeldet, ohne Bezug zu dir als Person. " +
         "Bei wiederholt demselben Fehler wird höchstens alle 15 Minuten eine Mail verschickt, um das Postfach nicht zu überlasten.</p></section>" +
       "<section><h3>Push-Mitteilungen</h3><p>Nur wenn du sie aktivierst. Dann werden eine Empfangsadresse für Mitteilungen und der Gerätetyp gespeichert. " +
         "Der Server berechnet deine Erinnerungen aus deinen synchronisierten Daten und versendet sie über den Mitteilungsdienst deines Geräts, beim iPhone über Apple. " +
         "Welche Erinnerungen bereits versendet wurden, wird drei Tage lang gespeichert, um doppelte Mitteilungen zu vermeiden. Bei Hinweisen auf doppelte oder überschneidende Termine sind es 30 Tage.</p></section>" +
-      "<section><h3>Stundenplan teilen</h3><p>Nur wenn du einen Link erstellst. Dann wird eine Kopie deiner Module und Termine 30 Tage lang auf dem Server gespeichert und ist über den Code abrufbar. " +
+      "<section><h3>Stundenplan teilen</h3><p>Nur wenn du einen Link erstellst. Dann wird eine Kopie deiner Module und Termine auf dem Server gespeichert und ist über den Code abrufbar, bis zu 30 Tage lang oder bis du ihn unter Einstellungen → Stundenplan teilen → Deine geteilten Links vorzeitig zurückziehst. " +
         "Aufgaben, Noten, Notizen und deine E-Mail-Adresse sind nicht enthalten.</p></section>" +
       "<section><h3>E-Mails</h3><p>Alle E-Mails von Uni Do kommen von <b>unido.support@gmail.com</b> und werden über <b>Google (Gmail)</b> versendet. Das sind:</p><ul>" +
         "<li>Kontomails: Bestätigung deiner E-Mail-Adresse und „Passwort vergessen“</li>" +
@@ -7722,13 +8011,16 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       "<section><h3>Feedback</h3><p>Nur wenn du Feedback sendest. Dann werden deine Nachricht, die gewählte Kategorie, deine E-Mail-Adresse und die App-Version gespeichert. " +
         "Wenn „Geräte-Infos anhängen“ eingeschaltet ist, kommen Angaben zu deinem Gerät hinzu, z. B. „iOS 18 · Safari · Home-Bildschirm-App · 402×874 · dunkel“ (System, Browser, Bildschirmgröße und Hell- oder Dunkelmodus). Zusätzlich wird das Feedback als E-Mail an <b>unido.support@gmail.com</b> weitergeleitet und liegt damit auch im Gmail-Postfach von Uni Do. " +
         "Eine Antwort darauf erhältst du an deine E-Mail-Adresse.</p>" +
-        "<p>Unter Einstellungen → Meine Feedbacks siehst du außerdem den Status deiner Nachrichten: „Eingegangen“, „In Arbeit“ oder „Erledigt“. Den Status setzt Philipp persönlich, indem er die eingegangene Mail in Gmail mit einem entsprechenden Label versieht – ein Server prüft das regelmäßig automatisch und liest dabei nur, <b>welches Label</b> gesetzt ist, nie den Inhalt der Mail. Zusätzlich wird weiterhin automatisch geprüft, <b>ob</b> im Gmail-Postfach von Uni Do bereits eine Antwort-Mail zu deinem Feedback verschickt wurde – auch hier nur der Status „beantwortet“ und der Zeitpunkt, nie der Antworttext selbst. Hast du Push-Mitteilungen an, bekommst du eine kurze Mitteilung bei einer Status-Änderung und sobald geantwortet wurde; passiert beides innerhalb weniger Minuten, bekommst du dafür nur eine einzige Mitteilung. Bei einer Status- oder Antwort-Änderung kann zusätzlich eine rote Zahl am Home-Bildschirm-Symbol erscheinen (falls dein Gerät das unterstützt) – das ist nur eine Anzeige auf deinem Gerät, dafür werden keine zusätzlichen Daten gespeichert." +
-        " In „Meine Feedbacks“ kannst du eigene Nachrichten per Wisch-Geste (nach links) auch nachträglich löschen, mit einer zweiten Bestätigung.</p></section>" +
+        "<p>Unter Einstellungen → Meine Feedbacks siehst du außerdem den Status deiner Nachrichten: „Eingegangen“, „In Arbeit“ oder „Erledigt“. Den Status setzt Flippo persönlich, indem er die eingegangene Mail in Gmail mit einem entsprechenden Label versieht – ein Server prüft das regelmäßig automatisch und liest dabei nur, <b>welches Label</b> gesetzt ist, nie den Inhalt der Mail. Zusätzlich wird weiterhin automatisch geprüft, <b>ob</b> im Gmail-Postfach von Uni Do bereits eine Antwort-Mail zu deinem Feedback verschickt wurde – auch hier nur der Status „beantwortet“ und der Zeitpunkt, nie der Antworttext selbst. Hast du Push-Mitteilungen an, bekommst du eine kurze Mitteilung bei einer Status-Änderung und sobald geantwortet wurde; passiert beides innerhalb weniger Minuten, bekommst du dafür nur eine einzige Mitteilung. Bei einer Status- oder Antwort-Änderung kann zusätzlich eine rote Zahl am Home-Bildschirm-Symbol erscheinen (falls dein Gerät das unterstützt) – das ist nur eine Anzeige auf deinem Gerät, dafür werden keine zusätzlichen Daten gespeichert." +
+        " In „Meine Feedbacks“ kannst du eigene Nachrichten per Wisch-Geste (nach links) auch nachträglich löschen, mit einer zweiten Bestätigung. Das entfernt den Eintrag aus Uni Do; eine bereits als E-Mail verschickte Kopie bleibt dabei im Gmail-Postfach von Uni Do erhalten, da eine verschickte E-Mail sich nicht zurückholen lässt.</p></section>" +
       "<section><h3>Weitere Dienste</h3><p>Die App wird über <b>GitHub Pages</b> bereitgestellt. Programmbausteine werden von <b>jsDelivr</b> und <b>cdnjs</b> geladen, E-Mails versendet <b>Google (Gmail)</b>, " +
         "und bei der Anmeldung mit Google ist <b>Google</b> beteiligt. Wie bei jeder Website wird diesen Diensten dabei deine IP-Adresse übermittelt.</p>" +
         "<p>Uni Do verwendet <b>keine Werbung, kein Tracking und verkauft keine Daten</b>.</p></section>" +
-      "<section><h3>Löschung und Kontakt</h3><p>Über „Alle Daten löschen“ in den Einstellungen entfernst du deine Inhalte auf allen Geräten. " +
-        "Für die vollständige Löschung deines Kontos oder eine Auskunft über deine gespeicherten Daten wende dich an <b>unido.support@gmail.com</b>.</p></section>" +
+      "<section><h3>Deine Rechte</h3><p>Du hast jederzeit das Recht auf Auskunft über deine gespeicherten Daten, auf Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen eine Verarbeitung, die auf berechtigtem Interesse beruht (Art. 15–21 DSGVO). " +
+        "Wende dich dafür an <b>unido.support@gmail.com</b>. Außerdem hast du das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren.</p></section>" +
+      "<section><h3>Löschung und Kontakt</h3><p>Über „Alle Daten löschen“ in den Einstellungen entfernst du deine Module, Termine, Aufgaben und Prüfungen auf allen Geräten sowie dein Aktivitätsprotokoll, dein Feedback und deine geteilten Links auf dem Server. " +
+        "Unter Konto → Konto endgültig löschen kannst du zusätzlich dein gesamtes Konto samt Anmeldedaten direkt in der App löschen, ohne dafür eine E-Mail schreiben zu müssen. " +
+        "Für Fragen oder eine Auskunft über deine gespeicherten Daten wende dich an <b>unido.support@gmail.com</b>.</p></section>" +
       '<p class="pv-foot">Stand: Dezember 2026</p></div>';
   }
   function openPrivacySheet(fromGate) {
@@ -7755,9 +8047,27 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="set-group" style="margin-top:0.9rem">' + setNavRow("openPwChangeBtn", "lock", "gray", pwLabel, "") + "</div>" +
       '<div class="set-note">' + (currentUser.hasPassword
         ? "Dein Passwort wird nur verschlüsselt gespeichert und kann von niemandem eingesehen werden, auch nicht vom Entwickler."
-        : "Du meldest dich mit Google an. Mit einem eigenen Passwort kannst du dich zusätzlich mit E-Mail und Passwort anmelden.") + "</div>");
+        : "Du meldest dich mit Google an. Mit einem eigenen Passwort kannst du dich zusätzlich mit E-Mail und Passwort anmelden.") + "</div>" +
+      // 1.90: Konto löschen ging bisher nur per Mail an den Support — jetzt direkt in der App
+      '<div class="set-group" style="margin-top:1.3rem;"><button type="button" class="set-row set-nav set-danger" id="deleteAccountBtn"><span class="set-ic" style="background:var(--red)">' + SET_ICONS.trash + '</span><span class="set-label">Konto endgültig löschen</span></button></div>');
     document.getElementById("openNameChangeBtn").addEventListener("click", function () { haptic(6); openNameChangeSheet(); });
     document.getElementById("openPwChangeBtn").addEventListener("click", function () { haptic(6); openPasswordChangeSheet(); });
+    document.getElementById("deleteAccountBtn").addEventListener("click", function () {
+      haptic(10);
+      openConfirmPopup(
+        "Konto endgültig löschen?",
+        "Dein Konto und alle deine Daten (Module, Termine, Aufgaben, Prüfungen, Feedback, Protokoll) werden unwiderruflich gelöscht. Das kann nicht rückgängig gemacht werden.",
+        "Konto löschen",
+        function () {
+          if (!sb) return;
+          sb.functions.invoke("delete-account", {}).then(function (res) {
+            if (res && res.error) { showToast("Löschen fehlgeschlagen. Bist du online?"); return; }
+            try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(STATE_OWNER_KEY); } catch (e) {}
+            signOutReal();
+          }, function () { showToast("Löschen fehlgeschlagen. Bist du online?"); });
+        }
+      );
+    });
   }
   // "Dein Name" — used only for the greeting on Heute; same user_metadata.full_name field Google fills in automatically (1.82)
   function openNameChangeSheet() {
@@ -7777,7 +8087,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       haptic(10); btn.disabled = true; msg.className = "auth-gate-msg"; msg.textContent = "Speichere …";
       sb.auth.updateUser({ data: { full_name: name } }).then(function (res) {
         btn.disabled = false;
-        if (res && res.error) { msg.textContent = "Fehler: " + res.error.message; msg.className = "auth-gate-msg is-error"; return; }
+        if (res && res.error) { msg.textContent = friendlyAuthError(res.error); msg.className = "auth-gate-msg is-error"; return; } // 1.90: war unübersetzt (Englisch)
         currentUser.name = firstNameOf(name);
         renderAccountStatus();
         logActivity("account_name", name ? "Name gesetzt" : "Name entfernt");
@@ -7830,10 +8140,36 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     });
   }
 
+  // 1.90: the red "Jetzt"-Linie and the Heute-Fokuskarte's Restzeit used to only update on the
+  // next full re-render (Tab wechseln, Datum ändern, …) — a tab left open in the background for a
+  // while silently fell behind. This nudges just the moving pieces every Minute, without rebuilding
+  // the whole Ansicht (so Scroll-Position & offene Sheets unangetastet bleiben).
+  function tickLiveClock() {
+    if (document.hidden) return;
+    var now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+    var tl = document.getElementById("timeline");
+    if (tl && dateStrOf(schedDate) === dateStrOf(now)) {
+      var line = tl.querySelector(".now-line");
+      if (line) {
+        if (mins >= HOUR_START * 60 && mins <= HOUR_END * 60) {
+          var padTop = parseFloat(getComputedStyle(tl).paddingTop) || 0;
+          line.style.top = (padTop + (mins - HOUR_START * 60) / 60 * HOUR_PX) + "px";
+        } else line.remove();
+      }
+    }
+    document.querySelectorAll(".week-now-line").forEach(function (line) {
+      if (mins >= HOUR_START * 60 && mins <= HOUR_END * 60) line.style.top = ((mins - HOUR_START * 60) / 60 * HOUR_PX) + "px";
+      else line.remove();
+    });
+    if (currentView() === "home") renderHome(); // "läuft jetzt" / "noch X Min" auf der Fokuskarte
+  }
+
   checkShareHash(); checkIssuesHash(); checkResultsHash();
   renderRoute();
   initAuth();
   checkReminders();
   setInterval(checkReminders, 60000);
+  setInterval(tickLiveClock, 60000);
 })();
 </script>
+</html>

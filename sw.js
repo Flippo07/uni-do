@@ -1,7 +1,33 @@
-// Uni Do – Service Worker: only push messages. Deliberately no caching,
-// so a new index.html on GitHub is always picked up right away.
+// Uni Do – Service Worker: push messages, plus (1.90) a minimal offline fallback for the
+// app shell itself. Previously no caching at all, so a dead spot/no signal meant the app
+// could not even open — not just "no fresh data", but a blank/failed load.
+// Strategy: always try the network first (so a new index.html on GitHub is still picked
+// up right away whenever there IS a connection — nothing here ever serves a stale page
+// over a working one), and only fall back to the last successfully loaded copy when the
+// network request fails outright. Only this app's own origin is touched; Supabase and
+// other API calls go to a different origin and are left alone (not cached, not intercepted).
+var SHELL_CACHE = "unido-shell-v1";
 self.addEventListener("install", function () { self.skipWaiting(); });
-self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });
+self.addEventListener("activate", function (e) {
+  e.waitUntil(Promise.all([
+    self.clients.claim(),
+    caches.keys().then(function (names) { return Promise.all(names.filter(function (n) { return n !== SHELL_CACHE; }).map(function (n) { return caches.delete(n); })); })
+  ]));
+});
+self.addEventListener("fetch", function (e) {
+  if (e.request.method !== "GET") return;
+  var url;
+  try { url = new URL(e.request.url); } catch (err) { return; }
+  if (url.origin !== self.location.origin) return; // never cache/intercept cross-origin (Supabase etc.)
+  e.respondWith(
+    fetch(e.request).then(function (res) {
+      if (res && res.ok) { var copy = res.clone(); caches.open(SHELL_CACHE).then(function (c) { c.put(e.request, copy); }).catch(function () {}); }
+      return res;
+    }).catch(function () {
+      return caches.match(e.request).then(function (hit) { return hit || caches.match("./index.html") || caches.match("/"); });
+    })
+  );
+});
 
 self.addEventListener("push", function (e) {
   var d = {};
