@@ -94,8 +94,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: man
    capped to a phone-sized, centered column; the "transform" also makes #app the containing block
    for every position:fixed element inside it (auth gate, fab, tab bar, game overlay, every view),
    so all of those follow automatically without needing their own rule. The body's own --bg shows
-   through the margins either side, so no extra styling is needed there. */
-@media (min-width: 560px) {
+   through the margins either side, so no extra styling is needed there.
+   23.12.: that capped column was meant for a phone/tablet turned sideways, not for an actual desktop
+   computer — there it just wastes most of a wide window again. Scoped to (pointer: coarse): true on
+   a phone or tablet (touch, no hover) in landscape, false on a real computer with a mouse/trackpad
+   (fine pointer, hover), which keeps full-width there regardless of window size. */
+@media (min-width: 560px) and (pointer: coarse) {
   #app, .splash-screen { left: 50%; right: auto; width: min(480px, 100vw); transform: translateX(-50%); }
 }
 
@@ -1084,8 +1088,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
    Im hellen Design stattdessen eine dunkle, dafür etwas kräftigere Kontur + weicherer Schatten.
    1.90: der äußere Schatten (0.14 Deckkraft) wirkte als harter dunkler Streifen unter der Leiste —
    jetzt deutlich weicher/heller (0.07), damit er nur noch als sanfte Tiefe und nicht als Fleck liest. */
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .tabbar { box-shadow: 0 0 0 1px var(--glass-edge) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 6px 18px rgba(0,0,0,0.07); } }
-:root[data-theme="light"] .tabbar { box-shadow: 0 0 0 1px var(--glass-edge) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 6px 18px rgba(0,0,0,0.07); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .tabbar { box-shadow: 0 0 0 1px var(--glass-edge) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 6px 18px rgba(0,0,0,0.07); backdrop-filter: blur(22px) saturate(2); -webkit-backdrop-filter: blur(22px) saturate(2); } }
+:root[data-theme="light"] .tabbar { box-shadow: 0 0 0 1px var(--glass-edge) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 6px 18px rgba(0,0,0,0.07); backdrop-filter: blur(22px) saturate(2); -webkit-backdrop-filter: blur(22px) saturate(2); }
+/* 23.12.: die eigentliche "Glas"-Fläche hinter dem aktiven Tab (.tab-pill) war im Ruhezustand nur
+   rgba(255,255,255,0.1) — auf dem ohnehin fast weißen hellen Glas dadurch praktisch unsichtbar; nur
+   beim Ziehen (.scrubbing, Regel weiter unten) war überhaupt etwas zu sehen. Darum wirkte die Leiste
+   im Ruhezustand wie eine flache weiße Fläche statt wie Glas. Jetzt auch in Ruhe sichtbar (dezenter
+   als beim Ziehen), zusammen mit der stärkeren Sättigung oben der eigentliche "andere Ansatz". */
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .tab-pill { background: rgba(255,255,255,0.55); box-shadow: 0 1px 3px rgba(0,0,0,0.1); } }
+:root[data-theme="light"] .tab-pill { background: rgba(255,255,255,0.55); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 /* Während schnellem Scrollen kostet der Blur hinter der Bar jeden Frame neu Rechenzeit
    (iOS muss die Pixel unter der fixen, blurred Bar laufend neu sampeln) – das war das Ruckeln.
    Für die Dauer des Scrollens auf eine undurchsichtige Flat-Farbe ohne Blur wechseln (billig zu
@@ -2553,7 +2564,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
         (currentUser ? setNavRow("openMyFeedbackBtn", "chat", "blue", "Meine Feedbacks", "", fbUnseen) : "") +
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.90<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.91<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -7448,7 +7459,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.90", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.91", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7849,6 +7860,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "Konto inklusive aller Daten kann jetzt direkt in der App gelöscht werden, nicht mehr nur per Mail",
         "Datenschutztext überarbeitet: Verantwortlicher, Rechtsgrundlage und deine Rechte ergänzt",
         "Zahlreiche kleinere Lesbarkeits- und Bedienungsverbesserungen (u. a. Kontrast im hellen Design, Zoomen wieder möglich)"
+      ]
+    },
+    "1.91": {
+      pts: [
+        "Am Computer nutzt die App wieder die volle Fensterbreite; auf Handy/Tablet bleibt die schmale, zentrierte Spalte",
+        "Helles Design: die Glas-Fläche hinter dem aktiven Tab ist jetzt auch im Ruhezustand sichtbar, nicht nur beim Ziehen"
       ]
     }
   };
