@@ -133,6 +133,7 @@ main { flex: 1; min-height: 0; position: relative; }
   display: none;
   position: absolute; inset: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch; /* 25.12.: flüssigeres (Momentum-)Scrollen in der Home-Bildschirm-App */
   padding: 1.1rem max(18px, env(safe-area-inset-right, 0px)) calc(9rem + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
 }
 .view.active { display: block; }
@@ -1139,10 +1140,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 :root[data-theme="light"] .tabbar.scrubbing .tab-pill { background: rgba(255,255,255,0.75); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
 @media (prefers-reduced-motion: reduce) { .tab-pill { transition: none; } }
 
-/* FAB: sits just above the glass bar on the right, never covering it */
+/* FAB: sits just above the glass bar on the right, never covering it
+   25.12.: Abstand zur Tabbar von 6.45rem auf 7.1rem vergrößert, damit der Plus-Button nicht so
+   nah an der Tableiste klebt. */
 .fab {
   pointer-events: auto; position: fixed; right: max(18px, env(safe-area-inset-right, 0px));
-  bottom: calc(var(--tabbar-gap) + 6.45rem); z-index: 21;
+  bottom: calc(var(--tabbar-gap) + 7.1rem); z-index: 21;
   width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
   background: var(--accent); color: #fff; font-size: 1.6rem; font-weight: 400; line-height: 1;
   display: flex; align-items: center; justify-content: center;
@@ -1256,7 +1259,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 :root { --home-gap: 0px; }
 #app, .game-overlay, .sheet-backdrop, .auth-gate, .auth-gate-bg, .plan-fade, .sheet, .tabbar-wrap { bottom: calc(0px - var(--home-gap)); }
 .undo-toast { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px) - var(--home-gap)); }
-.fab { bottom: calc(var(--tabbar-gap) + 6.45rem - var(--home-gap)); }
+.fab { bottom: calc(var(--tabbar-gap) + 7.1rem - var(--home-gap)); }
 #safeTopProbe { position: fixed; top: 0; left: 0; width: 0; height: 0; padding-top: env(safe-area-inset-top, 0px); visibility: hidden; pointer-events: none; }
 </style>
 
@@ -2590,7 +2593,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") +
         setNavRow("openChangelogBtn", "history", "teal", "Änderungsverlauf", "") +
         setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.95<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.96<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -7487,7 +7490,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.95", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.96", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7918,6 +7921,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     "1.95": {
       pts: [
         "Fehler behoben: Auf manchen iPhones hatte die in 1.93 geänderte Android-Rand-Anpassung die normale Statusleiste fälschlich als Lücke behandelt und die App dadurch viel zu weit nach unten verschoben, sodass die eigene Tableiste kaum noch sichtbar war – wieder auf den zuvor bewährten, sicheren Stand zurückgesetzt"
+      ]
+    },
+    "1.96": {
+      pts: [
+        "Abstand zwischen dem Plus-Knopf und der unteren Tableiste vergrößert, damit er nicht mehr so nah an der Leiste klebt",
+        "Scrollen in Heute/Plan/Aufgaben/Prüfungen etwas flüssiger (Momentum-Scrolling als Home-Bildschirm-App ergänzt)"
       ]
     }
   };
