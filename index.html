@@ -1610,7 +1610,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var root = document.documentElement, acc = S("accent");
     root.style.setProperty("--accent", ACCENTS.indexOf(acc) !== -1 ? "var(--" + acc + ")" : "var(--blue)");
     root.classList.toggle("reduce-motion", !!P("reduceMotion"));
-    root.classList.toggle("font-large", !!P("fontLarge"));
+    var wasLarge = root.classList.contains("font-large"), nowLarge = !!P("fontLarge");
+    root.classList.toggle("font-large", nowLarge);
+    // größere Schrift kann die Breite der Reiter-Beschriftungen (z. B. "Prüfungen") ändern —
+    // zwischengespeicherte Tab-Positionen (s. placeTabPill) dann neu messen lassen
+    if (wasLarge !== nowLarge && typeof invalidateTabPillRects === "function") invalidateTabPillRects();
   }
   var ACCENTS = ["blue", "indigo", "purple", "pink", "red", "orange", "green", "teal"];
 
@@ -2605,7 +2609,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") +
         setNavRow("openChangelogBtn", "history", "teal", "Änderungsverlauf", "") +
         setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.99<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version ' + APP_VERSION + '<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2871,12 +2875,28 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     tabPillEl.style.left = left + "px"; // painted with the bar itself (see CSS) — always drawn where it really is
     if (!animate) requestAnimationFrame(function () { requestAnimationFrame(function () { tabPillEl.classList.remove("no-anim"); }); });
   }
-  function placeTabPill(view, animate) {
-    var b = tabbarEl.querySelector('.tab-btn[data-view="' + view + '"]');
-    if (!b || !b.offsetWidth) return;
-    placePillAt(b.offsetLeft, b.offsetWidth, animate !== false && tabPillEl.style.width !== "");
+  // 25.12.: Die vier Tab-Positionen (offsetLeft/offsetWidth) ändern sich praktisch nie (nur bei
+  // Fenstergröße oder größerer Schrift) — bei JEDEM Reiter-Wechsel neu zu messen, zwingt den
+  // Browser aber, das komplette Layout der Seite sofort neu zu berechnen (inkl. des gerade erst
+  // eingefügten, bei "Prüfungen" recht umfangreichen Inhalts), was auf langsameren Handys spürbar
+  // ruckelte. Die Positionen werden jetzt einmal gemessen und zwischengespeichert; Fenstergröße
+  // und größere Schrift (Einstellungen → Anpassen) leeren den Zwischenspeicher gezielt.
+  var tabPillRectCache = null;
+  function tabPillRectsCached() {
+    if (!tabPillRectCache) {
+      tabPillRectCache = {};
+      tabBtns().forEach(function (b) { tabPillRectCache[b.getAttribute("data-view")] = { left: b.offsetLeft, width: b.offsetWidth }; });
+    }
+    return tabPillRectCache;
   }
-  window.addEventListener("resize", function () { placeTabPill(currentView(), false); });
+  function invalidateTabPillRects() { tabPillRectCache = null; }
+  function placeTabPill(view, animate) {
+    var r = tabPillRectsCached()[view];
+    if (!r || !r.width) { invalidateTabPillRects(); r = tabPillRectsCached()[view]; }
+    if (!r || !r.width) return;
+    placePillAt(r.left, r.width, animate !== false && tabPillEl.style.width !== "");
+  }
+  window.addEventListener("resize", function () { invalidateTabPillRects(); placeTabPill(currentView(), false); });
   window.addEventListener("hashchange", renderRoute);
 
   // Scroll-Ruckeln der Tabbar beheben: der Glas-Blur hinter der fixen Bar muss bei jedem
@@ -5946,6 +5966,14 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   // |dy|, so vertical list scrolling is never hijacked.
   function wireSwipeRows(container) {
     if (!container) return;
+    // 25.12.: Anhängen der Wisch-Listener per setTimeout hinter den aktuellen Durchlauf gestellt,
+    // statt direkt im selben Durchlauf wie das innerHTML-Rendern — ein reines requestAnimationFrame
+    // reicht dafür nicht, da es noch VOR dem Zeichnen des neuen Bildschirms läuft (gleicher Frame).
+    // Erst setTimeout(…, 0) lässt den Browser den schon fertigen neuen Bildschirm (z. B. beim
+    // Wechsel zu "Prüfungen") erst anzeigen, bevor die dafür unnötige Wisch-Verkabelung pro Zeile
+    // läuft. Zum Antippen/Scrollen macht das keinen Unterschied, nur das Wischen reagiert minimal
+    // später.
+    setTimeout(function () {
     container.querySelectorAll(".swipe-wrap").forEach(function (wrap) {
       var fg = wrap.querySelector(".swipe-fg");
       if (!fg || fg._swipeWired) return;
@@ -6014,6 +6042,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var bgDel = wrap.querySelector(".swipe-bg-delete"), bgOk = wrap.querySelector(".swipe-bg-complete");
       if (bgDel) bgDel.addEventListener("click", function () { deleteWithUndo(kind, id); });
       if (bgOk) bgOk.addEventListener("click", function () { kind === "task" ? toggleTaskDone(id) : toggleExamDone(id); });
+    });
     });
   }
 
@@ -7497,7 +7526,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.99", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "2.00", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7951,6 +7980,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       pts: [
         "In den Einstellungen geht ein Wisch vom linken Bildschirmrand nach rechts jetzt eine Ebene zurück (z. B. von „Anpassen“ zu „Einstellungen“), wie die bekannte Zurück-Geste",
         "Die vier Haupt-Reiter (Heute/Plan/Aufgaben/Prüfungen) lassen sich nicht mehr durch Ziehen über die Tableiste wechseln – nur noch durch Antippen"
+      ]
+    },
+    "2.00": {
+      pts: [
+        "Wechsel zwischen den Haupt-Reitern (besonders zu „Prüfungen & Abgaben“) ruckelt auf dem Handy nicht mehr – Ursache war unnötige Mess- und Verkabelungsarbeit, die bei jedem Reiter-Wechsel das komplette Seiten-Layout neu berechnen ließ"
       ]
     }
   };
