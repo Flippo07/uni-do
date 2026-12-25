@@ -2590,7 +2590,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") +
         setNavRow("openChangelogBtn", "history", "teal", "Änderungsverlauf", "") +
         setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.93<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.94<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -7487,7 +7487,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.93", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.94", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7908,6 +7908,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       pts: [
         "Als Home-Bildschirm-App blendet sich die Android-Systemleiste jetzt automatisch aus; ein Wisch vom Bildschirmrand holt sie kurz zurück",
         "Korrektur an der in 1.92 gebauten Android-Anpassung des unteren Rands: eine Bedingung hat sie bisher immer auf 0 gesetzt, griff also noch nicht – jetzt richtig aktiv"
+      ]
+    },
+    "1.94": {
+      pts: [
+        "Der Vollbildmodus aus 1.93 blendete auf manchen Android-Geräten nicht nur die Systemleiste, sondern auch die eigene Tableiste von Uni Do aus – deshalb zurückgenommen, Verhalten wieder wie vor 1.93"
       ]
     }
   };
