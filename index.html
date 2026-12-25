@@ -2775,7 +2775,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var entering = v !== lastRouteView; lastRouteView = v;
     VIEWS.forEach(function (name) { document.getElementById("view-" + name).classList.toggle("active", name === v); });
     document.querySelectorAll(".tab-btn").forEach(function (btn) { btn.classList.toggle("active", btn.getAttribute("data-view") === v); });
-    if (tabbarEl && !tabScrub) placeTabPill(v, true);
+    if (tabbarEl) placeTabPill(v, true);
     if (v === "home") renderHome();
     if (v === "schedule") {
       var flashing = !!pendingFlashEntryId;
@@ -2862,9 +2862,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     try { view.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { view.scrollTop = 0; }
   }
 
-  // ---------- tab bar: sliding pill + drag-to-switch (Instagram-style) ----------
+  // ---------- tab bar: sliding pill (tap-only — dragging/scrubbing across the bar no longer switches tabs) ----------
   var tabbarEl = document.getElementById("tabbar"), tabPillEl = document.getElementById("tabPill");
-  var tabScrub = null;
   function tabBtns() { return Array.prototype.slice.call(tabbarEl.querySelectorAll(".tab-btn")); }
   function placePillAt(left, width, animate) {
     if (!animate) tabPillEl.classList.add("no-anim");
@@ -2877,60 +2876,6 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (!b || !b.offsetWidth) return;
     placePillAt(b.offsetLeft, b.offsetWidth, animate !== false && tabPillEl.style.width !== "");
   }
-  function tabAtX(clientX) {
-    var btns = tabBtns(), best = btns[0], bestD = Infinity;
-    btns.forEach(function (b) { var r = b.getBoundingClientRect(), d = Math.abs(clientX - (r.left + r.width / 2)); if (d < bestD) { bestD = d; best = b; } });
-    return best;
-  }
-  tabbarEl.addEventListener("pointerdown", function (e) {
-    if (e.button && e.button !== 0) return;
-    var b = tabAtX(e.clientX);
-    tabScrub = { id: e.pointerId, x0: e.clientX, moved: false, target: b };
-  });
-  tabbarEl.addEventListener("pointermove", function (e) {
-    if (!tabScrub || e.pointerId !== tabScrub.id) return;
-    if (!tabScrub.moved && Math.abs(e.clientX - tabScrub.x0) < 6) return;
-    if (!tabScrub.moved) {
-      tabScrub.moved = true; tabbarEl.classList.add("scrubbing");
-      try { tabbarEl.setPointerCapture(e.pointerId); } catch (err) {} // keep following the finger past the bar's edge
-    }
-    tabScrub.x = e.clientX;
-    if (!tabScrub.raf) tabScrub.raf = requestAnimationFrame(scrubFrame); // at most one update per screen frame
-  });
-  function scrubFrame() {
-    var sc = tabScrub; if (!sc) return; sc.raf = null;
-    var barR = tabbarEl.getBoundingClientRect(), b = tabAtX(sc.x);
-    var w = b.offsetWidth, padL = tabBtns()[0].offsetLeft, maxL = tabbarEl.clientWidth - padL - w;
-    var left = Math.max(padL, Math.min(maxL, sc.x - barR.left - w / 2));
-    placePillAt(left, w, true); // pill follows the finger (smoothed by a very short CSS glide)
-    if (b !== sc.target) { sc.target = b; haptic(5); tabBtns().forEach(function (x) { x.classList.toggle("hover", x === b); }); }
-    else if (!b.classList.contains("hover")) b.classList.add("hover");
-  }
-  function endTabScrub(e, cancel) {
-    if (!tabScrub || (e && e.pointerId !== tabScrub.id)) return;
-    var sc = tabScrub; tabScrub = null; if (sc.raf) cancelAnimationFrame(sc.raf);
-    tabbarEl.classList.remove("scrubbing");
-    tabBtns().forEach(function (x) { x.classList.remove("hover"); });
-    suppressTabClick = true; setTimeout(function () { suppressTabClick = false; }, 450);
-    if (!sc.moved) { // a tap (even with a little wobble) switches right away; the click that follows is ignored
-      if (cancel || !e || tabAtX(e.clientX) !== sc.target) return;
-      var tv = sc.target.getAttribute("data-view");
-      haptic(8);
-      if (tv !== currentView()) goto(tv); else scrollViewToTop(tv);
-      return;
-    }
-    if (e && e.type === "pointerup") sc.target = tabAtX(e.clientX); // the very last finger position counts, even between frames
-    var v = sc.target.getAttribute("data-view");
-    if (cancel || v === currentView()) { placeTabPill(currentView(), true); return; }
-    placeTabPill(v, true);
-    haptic(8); goto(v);
-  }
-  var suppressTabClick = false;
-  tabbarEl.addEventListener("pointerup", function (e) { endTabScrub(e, false); });
-  tabbarEl.addEventListener("pointercancel", function (e) { endTabScrub(e, true); });
-  // only the bar's own capture counts — a tab button losing its implicit touch capture
-  // (because the bar takes over) bubbles up here too and must not end the drag
-  tabbarEl.addEventListener("lostpointercapture", function (e) { if (e.target === tabbarEl && tabScrub && tabScrub.moved) endTabScrub(e, false); });
   window.addEventListener("resize", function () { placeTabPill(currentView(), false); });
   window.addEventListener("hashchange", renderRoute);
 
@@ -6989,7 +6934,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var g = e.target.closest("[data-goto]");
     if (g) { haptic(8); goto(g.getAttribute("data-goto")); }
     var t = e.target.closest(".tab-btn");
-    if (t && !suppressTabClick) {
+    if (t) {
       haptic(8);
       var tv = t.getAttribute("data-view");
       if (tv === currentView()) scrollViewToTop(tv); else goto(tv);
@@ -8004,7 +7949,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     },
     "1.99": {
       pts: [
-        "In den Einstellungen geht ein Wisch vom linken Bildschirmrand nach rechts jetzt eine Ebene zurück (z. B. von „Anpassen“ zu „Einstellungen“), wie die bekannte Zurück-Geste"
+        "In den Einstellungen geht ein Wisch vom linken Bildschirmrand nach rechts jetzt eine Ebene zurück (z. B. von „Anpassen“ zu „Einstellungen“), wie die bekannte Zurück-Geste",
+        "Die vier Haupt-Reiter (Heute/Plan/Aufgaben/Prüfungen) lassen sich nicht mehr durch Ziehen über die Tableiste wechseln – nur noch durch Antippen"
       ]
     }
   };
