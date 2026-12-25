@@ -1,5 +1,11 @@
 <!doctype html>
 <html lang="de">
+<!-- 25.12.: beim Testen von 1.92 aufgefallen, dass hier bisher kein <meta charset> stand — die Seite
+     verließ sich allein auf den Content-Type-Header des Servers für UTF-8. GitHub Pages setzt den zwar
+     korrekt, aber das ist nicht garantiert (z. B. je nach Hosting kann das abweichen) und macht Umlaute/
+     Sonderzeichen sonst zu Zeichensalat. Jetzt explizit und, wie von Browsern verlangt, als erstes
+     Element im Kopf, damit es sicher innerhalb der ersten 1024 Bytes steht. -->
+<meta charset="UTF-8">
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- 1.90: "maximum-scale=1" switched pinch-to-zoom off everywhere in the app — a real barrier for
      anyone who needs to zoom in to read something. Dropped, so the browser's normal zoom just works. -->
@@ -1085,11 +1091,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 }
 /* Die weiße Innen-Kontur oben ist für den dunklen Glas-Look gedacht; auf hellem Glas ist sie
    praktisch unsichtbar, darum wirkte die Umrandung im hellen Design im Ruhezustand wie "fehlend".
-   Im hellen Design stattdessen eine dunkle, dafür etwas kräftigere Kontur + weicherer Schatten.
+   Im hellen Design stattdessen eine dunkle Kontur + weicherer Schatten.
    1.90: der äußere Schatten (0.14 Deckkraft) wirkte als harter dunkler Streifen unter der Leiste —
-   jetzt deutlich weicher/heller (0.07), damit er nur noch als sanfte Tiefe und nicht als Fleck liest. */
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .tabbar { box-shadow: 0 0 0 1px var(--glass-edge) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 6px 18px rgba(0,0,0,0.07); backdrop-filter: blur(22px) saturate(2); -webkit-backdrop-filter: blur(22px) saturate(2); } }
-:root[data-theme="light"] .tabbar { box-shadow: 0 0 0 1px var(--glass-edge) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 6px 18px rgba(0,0,0,0.07); backdrop-filter: blur(22px) saturate(2); -webkit-backdrop-filter: blur(22px) saturate(2); }
+   jetzt deutlich weicher/heller (0.07), damit er nur noch als sanfte Tiefe und nicht als Fleck liest.
+   25.12.: die Kontur selbst nutzte --glass-edge (rgba(0,0,0,0.14)), dieselbe kräftige Farbe wie bei
+   harten Trennlinien/Pop-up-Rändern anderswo in der App – auf der Tabbar wirkte das zu stark/grau.
+   Jetzt eine eigene, deutlich hellere Kontur (0.07) nur für die Tabbar, der Rest der App bleibt
+   bei --glass-edge unverändert. */
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .tabbar { box-shadow: 0 0 0 1px rgba(0,0,0,0.07) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 6px 18px rgba(0,0,0,0.07); backdrop-filter: blur(22px) saturate(2); -webkit-backdrop-filter: blur(22px) saturate(2); } }
+:root[data-theme="light"] .tabbar { box-shadow: 0 0 0 1px rgba(0,0,0,0.07) inset, 0 1px 0 rgba(0,0,0,0.05) inset, 0 6px 18px rgba(0,0,0,0.07); backdrop-filter: blur(22px) saturate(2); -webkit-backdrop-filter: blur(22px) saturate(2); }
 /* 23.12.: die eigentliche "Glas"-Fläche hinter dem aktiven Tab (.tab-pill) war im Ruhezustand nur
    rgba(255,255,255,0.1) — auf dem ohnehin fast weißen hellen Glas dadurch praktisch unsichtbar; nur
    beim Ziehen (.scrubbing, Regel weiter unten) war überhaupt etwas zu sehen. Darum wirkte die Leiste
@@ -1237,13 +1247,16 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 }
 
 
-/* iOS home-screen app: the page sits under the status bar, but iOS reports the screen
-   as shorter by about the status bar height. --ios-gap (measured in JS, else 0) pulls
-   everything pinned to the bottom edge back down to the real screen edge. */
-:root { --ios-gap: 0px; }
-#app, .game-overlay, .sheet-backdrop, .auth-gate, .auth-gate-bg, .plan-fade, .sheet, .tabbar-wrap { bottom: calc(0px - var(--ios-gap)); }
-.undo-toast { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px) - var(--ios-gap)); }
-.fab { bottom: calc(var(--tabbar-gap) + 6.45rem - var(--ios-gap)); }
+/* Home-screen app (iOS and, 25.12., Android gleichermaßen): die Seite sitzt unter der
+   Statusleiste, aber das Betriebssystem meldet den Bildschirm als kürzer, als er wirklich
+   ist (um die Statusleisten-Höhe). --home-gap (in JS gemessen, sonst 0) zieht alles, was
+   am unteren Rand "klebt", wieder auf die echte Bildschirmkante zurück. Die Messung selbst
+   korrigiert sich automatisch: tritt der Effekt auf einem Gerät nicht auf (z. B. meist bei
+   Android), bleibt --home-gap bei 0px – es wird also nicht blind nur für iOS gerechnet. */
+:root { --home-gap: 0px; }
+#app, .game-overlay, .sheet-backdrop, .auth-gate, .auth-gate-bg, .plan-fade, .sheet, .tabbar-wrap { bottom: calc(0px - var(--home-gap)); }
+.undo-toast { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px) - var(--home-gap)); }
+.fab { bottom: calc(var(--tabbar-gap) + 6.45rem - var(--home-gap)); }
 #safeTopProbe { position: fixed; top: 0; left: 0; width: 0; height: 0; padding-top: env(safe-area-inset-top, 0px); visibility: hidden; pointer-events: none; }
 </style>
 
@@ -2124,6 +2137,17 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if (created && Date.now() - created < 48 * 3600000 && !seen) {
         try { localStorage.setItem(key, "1"); } catch (e) {}
         logActivity("auth_signup", "Neues Konto" + (method ? " (" + method + ")" : ""));
+        // 25.12.: brandneue Konten starten im Dunkelmodus statt "System" — unabhängig davon, was
+        // das Gerät/Betriebssystem gerade eingestellt hat. Nur wenn auf diesem Gerät noch keine
+        // explizite Wahl gespeichert ist (deckt sowohl Passwort- als auch Google-Registrierung ab,
+        // da hier über das echte Konto-Erstellungsdatum erkannt wird, nicht über das Formular).
+        try {
+          if (!localStorage.getItem(THEME_KEY)) {
+            localStorage.setItem(THEME_KEY, "dark");
+            currentTheme = "dark";
+            applyTheme("dark");
+          }
+        } catch (e) {}
       } else { try { localStorage.setItem(key, "1"); } catch (e) {} }
       if (method) logActivity("auth_login", method === "google" ? "Google" : "E-Mail & Passwort");
     }
@@ -2563,8 +2587,10 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       '<div class="settings-section-title">Über Uni Do</div>' +
       '<div class="set-group" style="margin-bottom:0.7rem">' + setNavRow("openFeedbackBtn", "chat", "accent", "Feedback &amp; Fehler melden", "") +
         (currentUser ? setNavRow("openMyFeedbackBtn", "chat", "blue", "Meine Feedbacks", "", fbUnseen) : "") +
-        setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") + setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.91<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+        setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") +
+        setNavRow("openChangelogBtn", "history", "teal", "Änderungsverlauf", "") +
+        setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.92<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -2597,6 +2623,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var mfB = document.getElementById("openMyFeedbackBtn");
     if (mfB) mfB.addEventListener("click", function () { haptic(6); openMyFeedbackSheet(); });
     document.getElementById("openIntroBtn").addEventListener("click", function () { haptic(6); closeSheet(); setTimeout(function () { showIntro(true); }, 280); });
+    document.getElementById("openChangelogBtn").addEventListener("click", function () { haptic(6); openChangelogSheet(); });
     var accB = document.getElementById("openAccountBtn");
     if (accB) accB.addEventListener("click", function () { haptic(6); openAccountSheet(); });
 
@@ -3139,7 +3166,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     broom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5 10 12M6.5 12h8l1.5 8.5H5z"/><path d="M9 16.5v4M12.5 16.5v4"/></svg>',
     reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg>',
-    sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'
+    sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+    history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5V9h4.5"/><path d="M12 8v4.3l3 2"/></svg>'
   };
   // row for the Daten group: a button or (for the file picker) a label
   function dataRow(tag, id, icon, color, label, value) {
@@ -7459,7 +7487,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.91", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.92", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7867,6 +7895,14 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "Am Computer nutzt die App wieder die volle Fensterbreite; auf Handy/Tablet bleibt die schmale, zentrierte Spalte",
         "Helles Design: die Glas-Fläche hinter dem aktiven Tab ist jetzt auch im Ruhezustand sichtbar, nicht nur beim Ziehen"
       ]
+    },
+    "1.92": {
+      pts: [
+        "Neu in den Einstellungen: „Änderungsverlauf“ zeigt jederzeit, was sich in welcher Version getan hat",
+        "Neue Konten starten jetzt im Dunkelmodus statt im Systemmodus",
+        "Als Home-Bildschirm-App passt sich der untere Rand jetzt auf Android genauso an die Systemleiste an wie auf dem iPhone",
+        "Helles Design: Umrandung der unteren Tableiste dezenter statt kräftig grau"
+      ]
     }
   };
   function lastSeenVersion() { var v = S("lastSeenVersion"); return v === undefined ? P("lastSeenVersion") : v; }
@@ -7903,6 +7939,29 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     ov.addEventListener("click", function (e) { if (e.target === ov) { haptic(6); close(); } });
     ov.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
     ov.tabIndex = -1; ov.focus({ preventScroll: true });
+  }
+
+  // ---------- Änderungsverlauf (25.12.) ----------
+  // Die "Neu in dieser Version"-Karte oben zeigt den Verlauf nur einmalig direkt nach einem
+  // Update, danach ist sie weg. Hier derselbe Inhalt (WHATS_NEW), aber jederzeit über die
+  // Einstellungen abrufbar, neueste Version zuerst. Versionen ohne eigenen WHATS_NEW-Eintrag
+  // (z. B. sehr frühe oder reine Infrastruktur-Versionen) tauchen hier bewusst nicht auf.
+  function openChangelogSheet() {
+    var versions = Object.keys(WHATS_NEW).sort(function (a, b) {
+      var pa = a.split(".").map(Number), pb = b.split(".").map(Number);
+      return (pb[0] - pa[0]) || (pb[1] - pa[1]);
+    });
+    var html = '<div class="sheet-title">Änderungsverlauf</div>' +
+      '<p style="font-size:0.82rem; color:var(--fg-dim); margin:-0.4rem 0 0.9rem;">Was sich in den letzten Versionen von Uni Do getan hat.</p>' +
+      versions.map(function (v) {
+        var info = WHATS_NEW[v];
+        return '<div class="changelog-entry" style="margin-bottom:1.1rem;">' +
+          '<div style="font-weight:700; font-size:0.95rem; margin-bottom:0.35rem;">Version ' + v + (v === APP_VERSION ? ' <span style="font-weight:500; color:var(--fg-dim); font-size:0.78rem;">(aktuell)</span>' : "") + "</div>" +
+          '<ul style="margin:0; padding-left:1.2rem; font-size:0.85rem; color:var(--fg-dim); line-height:1.5;">' +
+          info.pts.map(function (p) { return "<li>" + p + "</li>"; }).join("") + "</ul></div>";
+      }).join("");
+    sheetBack("Einstellungen", openSettingsSheet);
+    openSheet(html);
   }
 
   function openPushSheet(msgText) {
@@ -7963,11 +8022,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
 
 
-  // ---- iOS home-screen app: fill the strip iOS leaves empty at the bottom (see --ios-gap) ----
+  // ---- Home-screen app: fill the strip the OS leaves empty at the bottom (see --home-gap) ----
+  // 25.12.: vorher nur für iOS gemessen; jetzt für jede Home-Bildschirm-App (iOS wie Android),
+  // da die Messung selbstkorrigierend ist (siehe Kommentar bei --home-gap oben in der CSS).
   (function () {
-    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
     var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-    if (!ios || !standalone) return;
+    if (!standalone) return;
     var probe = document.createElement("div"); probe.id = "safeTopProbe"; document.body.appendChild(probe);
     var last = -1;
     function fix() {
@@ -7977,7 +8037,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var gap = Math.round(full - window.innerHeight);
       if (top <= 0 || gap < 0) gap = 0;
       if (gap > 80) return; // keyboard open or similar: keep the last value
-      if (gap !== last) { last = gap; document.documentElement.style.setProperty("--ios-gap", gap + "px"); }
+      if (gap !== last) { last = gap; document.documentElement.style.setProperty("--home-gap", gap + "px"); }
     }
     fix();
     window.addEventListener("resize", fix);
