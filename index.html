@@ -2605,7 +2605,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") +
         setNavRow("openChangelogBtn", "history", "teal", "Änderungsverlauf", "") +
         setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.98<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.99<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -4281,6 +4281,49 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       }
     }, { passive: true });
     bodyEl.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
+  })();
+
+  // 25.12.: Wisch vom linken Bildschirmrand nach rechts geht einen Reiter zurück (wie die native
+  // iOS-Zurück-Geste) — die App hat keinen Navigations-Stapel, "zurück" heißt hier: zum vorherigen
+  // der vier Haupt-Reiter (Heute → Plan → Aufgaben → Prüfungen). Reagiert nur, wenn der Wisch
+  // wirklich direkt am linken Rand beginnt (sonst würde normales Wischen in Listen/Formularen
+  // gestört), nicht während ein Sheet, der Game-Overlay oder das Anmeldefenster offen ist, und
+  // nicht innerhalb von "Plan" bzw. der "Folgende Kurse"-Leiste auf "Heute" — dort hat ein Wisch
+  // am Rand schon eine eigene Bedeutung (Tag zurück bzw. horizontales Scrollen der Kursliste).
+  (function () {
+    var EDGE = 24; // px vom linken Bildschirmrand, in denen der Wisch beginnen muss
+    var sx = 0, sy = 0, st = 0, tracking = false, decided = false, horizontal = false;
+    function blocked(target) {
+      return sheetEl.classList.contains("open") || sheet2El.classList.contains("open") ||
+        !document.getElementById("gameOverlay").hidden ||
+        !document.getElementById("authGate").hidden ||
+        !!target.closest("#scheduleBody, #upcomingStrip");
+    }
+    document.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1 || e.touches[0].clientX > EDGE || blocked(e.target)) { tracking = false; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+      tracking = true; decided = false; horizontal = false;
+    }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (!tracking || decided) return;
+      var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      decided = true;
+      horizontal = dx > 0 && dx > Math.abs(dy) * 1.3; // nur ein Wisch nach rechts zählt hier
+      if (!horizontal) tracking = false;
+    }, { passive: true });
+    document.addEventListener("touchend", function (e) {
+      if (!tracking || !horizontal) { tracking = false; return; }
+      tracking = false;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      var fast = Date.now() - st < 300 && dx > 30;
+      if (dx > 0 && (dx > 55 || fast) && dx > Math.abs(dy) * 1.3) {
+        var idx = VIEWS.indexOf(currentView());
+        if (idx > 0) { haptic(8); goto(VIEWS[idx - 1]); }
+      }
+    }, { passive: true });
+    document.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
   })();
 
   function renderWeekStrip() {
@@ -7502,7 +7545,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.98", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.99", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7950,6 +7993,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     "1.98": {
       pts: [
         "Die „Neu in dieser Version“-Karte beim Start kam oft erst, wenn die normale Ansicht schon eine Weile zu sehen war – erscheint jetzt direkt nach dem Ladescreen"
+      ]
+    },
+    "1.99": {
+      pts: [
+        "Wisch vom linken Bildschirmrand nach rechts geht jetzt einen Reiter zurück (Heute/Plan/Aufgaben/Prüfungen), wie die bekannte Zurück-Geste"
       ]
     }
   };
