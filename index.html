@@ -2590,7 +2590,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") +
         setNavRow("openChangelogBtn", "history", "teal", "Änderungsverlauf", "") +
         setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.94<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.95<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -7487,7 +7487,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.94", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.95", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7914,6 +7914,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       pts: [
         "Der Vollbildmodus aus 1.93 blendete auf manchen Android-Geräten nicht nur die Systemleiste, sondern auch die eigene Tableiste von Uni Do aus – deshalb zurückgenommen, Verhalten wieder wie vor 1.93"
       ]
+    },
+    "1.95": {
+      pts: [
+        "Fehler behoben: Auf manchen iPhones hatte die in 1.93 geänderte Android-Rand-Anpassung die normale Statusleiste fälschlich als Lücke behandelt und die App dadurch viel zu weit nach unten verschoben, sodass die eigene Tableiste kaum noch sichtbar war – wieder auf den zuvor bewährten, sicheren Stand zurückgesetzt"
+      ]
     }
   };
   function lastSeenVersion() { var v = S("lastSeenVersion"); return v === undefined ? P("lastSeenVersion") : v; }
@@ -8034,26 +8039,26 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 
 
   // ---- Home-screen app: fill the strip the OS leaves empty at the bottom (see --home-gap) ----
-  // 25.12.: vorher nur für iOS gemessen; jetzt für jede Home-Bildschirm-App (iOS wie Android),
-  // da die Messung selbstkorrigierend ist (siehe Kommentar bei --home-gap oben in der CSS).
+  // 25.12., nachts: Der Versuch (1.93), das auch ohne die env(safe-area-inset-top)-Prüfung für
+  // Android zu berechnen, hat auf einem iPhone ohne Notch (dort ist env(safe-area-inset-top) = 0)
+  // einen falschen, viel zu großen Wert ergeben — die normale Statusleiste wurde fälschlich als
+  // "Lücke" behandelt und die App dadurch viel zu weit nach unten gezogen (Tabbar kaum noch
+  // sichtbar). Deshalb zurück auf die ursprüngliche, lange bewährte Bedingung: Nur anwenden, wenn
+  // wir sicher unter einer echten Display-Aussparung sitzen (env(safe-area-inset-top) > 0) — sonst
+  // ist die Höhendifferenz die ganz normale, keine zu kompensierende Lücke. Android meldet dieses
+  // Signal zwar so gut wie nie, bleibt also wie vor 1.92 unverändert bei 0 (kein neuer Schaden,
+  // nur kein zusätzlicher Nutzen) — Sicherheit vor Risiko, bis es einen zuverlässigeren Weg gibt.
   (function () {
     var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
     if (!standalone) return;
+    var probe = document.createElement("div"); probe.id = "safeTopProbe"; document.body.appendChild(probe);
     var last = -1;
     function fix() {
-      // 25.12., Nachbesserung: hier stand vorher eine zusätzliche Bedingung ("nur anwenden,
-      // wenn env(safe-area-inset-top) > 0 ist"), die auf iOS sinnvoll war (kein Notch -> kein
-      // Gap-Bug), auf Android aber fast immer fehlschlägt: Android meldet safe-area-inset-top so
-      // gut wie nie > 0 (das gilt dort nur für eine Display-Kamera-Aussparung, nicht für die
-      // normale Statusleiste). Dadurch blieb --home-gap auf Android praktisch immer bei 0, obwohl
-      // die eigentliche Lücke am unteren Rand (über der Systemleiste/den Android-Tasten) sehr wohl
-      // da war. Jetzt zählt nur noch die reine Höhendifferenz, mit denselben Sicherheitsnetzen wie
-      // zuvor (negativ -> 0, unplausibel groß -> alten Wert behalten, z. B. bei offener Tastatur
-      // oder im Android-Mehrfensterbetrieb).
+      var top = parseFloat(getComputedStyle(probe).paddingTop) || 0; // > 0: die Seite sitzt wirklich unter einer Aussparung
       var portrait = window.innerHeight >= window.innerWidth;
       var full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
       var gap = Math.round(full - window.innerHeight);
-      if (gap < 0) gap = 0;
+      if (top <= 0 || gap < 0) gap = 0;
       if (gap > 80) return; // keyboard open or similar: keep the last value
       if (gap !== last) { last = gap; document.documentElement.style.setProperty("--home-gap", gap + "px"); }
     }
