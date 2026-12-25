@@ -2590,7 +2590,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") +
         setNavRow("openChangelogBtn", "history", "teal", "Änderungsverlauf", "") +
         setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.92<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.93<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -7487,7 +7487,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.92", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.93", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7903,6 +7903,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "Als Home-Bildschirm-App passt sich der untere Rand jetzt auf Android genauso an die Systemleiste an wie auf dem iPhone",
         "Helles Design: Umrandung der unteren Tableiste dezenter statt kräftig grau"
       ]
+    },
+    "1.93": {
+      pts: [
+        "Als Home-Bildschirm-App blendet sich die Android-Systemleiste jetzt automatisch aus; ein Wisch vom Bildschirmrand holt sie kurz zurück",
+        "Korrektur an der in 1.92 gebauten Android-Anpassung des unteren Rands: eine Bedingung hat sie bisher immer auf 0 gesetzt, griff also noch nicht – jetzt richtig aktiv"
+      ]
     }
   };
   function lastSeenVersion() { var v = S("lastSeenVersion"); return v === undefined ? P("lastSeenVersion") : v; }
@@ -8028,14 +8034,21 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   (function () {
     var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
     if (!standalone) return;
-    var probe = document.createElement("div"); probe.id = "safeTopProbe"; document.body.appendChild(probe);
     var last = -1;
     function fix() {
-      var top = parseFloat(getComputedStyle(probe).paddingTop) || 0; // > 0: the page really sits under the status bar
+      // 25.12., Nachbesserung: hier stand vorher eine zusätzliche Bedingung ("nur anwenden,
+      // wenn env(safe-area-inset-top) > 0 ist"), die auf iOS sinnvoll war (kein Notch -> kein
+      // Gap-Bug), auf Android aber fast immer fehlschlägt: Android meldet safe-area-inset-top so
+      // gut wie nie > 0 (das gilt dort nur für eine Display-Kamera-Aussparung, nicht für die
+      // normale Statusleiste). Dadurch blieb --home-gap auf Android praktisch immer bei 0, obwohl
+      // die eigentliche Lücke am unteren Rand (über der Systemleiste/den Android-Tasten) sehr wohl
+      // da war. Jetzt zählt nur noch die reine Höhendifferenz, mit denselben Sicherheitsnetzen wie
+      // zuvor (negativ -> 0, unplausibel groß -> alten Wert behalten, z. B. bei offener Tastatur
+      // oder im Android-Mehrfensterbetrieb).
       var portrait = window.innerHeight >= window.innerWidth;
       var full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
       var gap = Math.round(full - window.innerHeight);
-      if (top <= 0 || gap < 0) gap = 0;
+      if (gap < 0) gap = 0;
       if (gap > 80) return; // keyboard open or similar: keep the last value
       if (gap !== last) { last = gap; document.documentElement.style.setProperty("--home-gap", gap + "px"); }
     }
