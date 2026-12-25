@@ -1049,7 +1049,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   border-radius: 20px 20px 0 0;
   padding: 0.6rem max(18px, env(safe-area-inset-right, 0px)) calc(1.3rem + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
   max-height: 82vh; overflow-y: auto;
-  overscroll-behavior: none; -webkit-overflow-scrolling: touch;
+  /* 25.12.: beim Scrollen im Formular wirkte das Erreichen des oberen/unteren Endes wie ein harter,
+     ruckartiger Stopp ("Rasten") statt eines sanften Abbremsens. Grund: overscroll-behavior:none
+     unterdrückt nicht nur das Durchreichen an die Seite dahinter (das soll es auch weiterhin), sondern
+     auf iOS zusätzlich jedes eigene Ausfedern am Rand. "contain" verhindert das Durchreichen genauso,
+     lässt innerhalb des Sheets aber wieder ein weiches Ausfedern zu. Falls dadurch die früher behobene
+     graue Fläche beim Überziehen zurückkommt: wieder auf "none" zurücksetzen. */
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   transform: translateY(105%) translateZ(0);
   transition: transform .26s cubic-bezier(.32,.72,0,1);
   box-shadow: 0 -8px 30px rgba(0,0,0,0.3);
@@ -1141,11 +1147,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 @media (prefers-reduced-motion: reduce) { .tab-pill { transition: none; } }
 
 /* FAB: sits just above the glass bar on the right, never covering it
-   25.12.: Abstand zur Tabbar von 6.45rem auf 7.1rem vergrößert, damit der Plus-Button nicht so
+   25.12.: Abstand zur Tabbar von 6.45rem auf 7.9rem vergrößert, damit der Plus-Button nicht so
    nah an der Tableiste klebt. */
 .fab {
   pointer-events: auto; position: fixed; right: max(18px, env(safe-area-inset-right, 0px));
-  bottom: calc(var(--tabbar-gap) + 7.1rem); z-index: 21;
+  bottom: calc(var(--tabbar-gap) + 7.9rem); z-index: 21;
   width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
   background: var(--accent); color: #fff; font-size: 1.6rem; font-weight: 400; line-height: 1;
   display: flex; align-items: center; justify-content: center;
@@ -1259,7 +1265,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 :root { --home-gap: 0px; }
 #app, .game-overlay, .sheet-backdrop, .auth-gate, .auth-gate-bg, .plan-fade, .sheet, .tabbar-wrap { bottom: calc(0px - var(--home-gap)); }
 .undo-toast { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px) - var(--home-gap)); }
-.fab { bottom: calc(var(--tabbar-gap) + 7.1rem - var(--home-gap)); }
+.fab { bottom: calc(var(--tabbar-gap) + 7.9rem - var(--home-gap)); }
 #safeTopProbe { position: fixed; top: 0; left: 0; width: 0; height: 0; padding-top: env(safe-area-inset-top, 0px); visibility: hidden; pointer-events: none; }
 </style>
 
@@ -2593,7 +2599,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") +
         setNavRow("openChangelogBtn", "history", "teal", "Änderungsverlauf", "") +
         setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.96<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.97<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -7490,7 +7496,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.96", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.97", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7927,6 +7933,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       pts: [
         "Abstand zwischen dem Plus-Knopf und der unteren Tableiste vergrößert, damit er nicht mehr so nah an der Leiste klebt",
         "Scrollen in Heute/Plan/Aufgaben/Prüfungen etwas flüssiger (Momentum-Scrolling als Home-Bildschirm-App ergänzt)"
+      ]
+    },
+    "1.97": {
+      pts: [
+        "Abstand zwischen Plus-Knopf und Tableiste noch einmal deutlich vergrößert (1.96 hat dafür noch nicht gereicht)",
+        "Scrollen in den Neu-Anlegen-Fenstern (Aufgabe/Prüfung/Vorlesung): Erreichen des oberen/unteren Endes bremst jetzt weich ab statt hart zu stoppen"
       ]
     }
   };
