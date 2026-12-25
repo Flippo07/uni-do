@@ -2054,7 +2054,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var was = g && !g.hidden;
     if (g) g.hidden = true;
     if (was || pendingShareCode) setTimeout(openPendingShare, 350); // a shared link waits until the app is usable
-    setTimeout(maybeShowIntro, 900);
+    // 25.12.: lag bisher bei 900ms, deutlich länger als der Ladescreen-Ausblendeffekt (.35s Fade,
+    // bei 380ms ganz weg – siehe hideSplash()). Dadurch war die normale Ansicht oft schon eine
+    // ganze Weile ohne irgendetwas davor sichtbar, bevor die "Neu in dieser Version"-Karte kam.
+    // 420ms liegt knapp nach dem Ladescreen-Ende, ändert an der Entscheidungslogik in
+    // maybeShowIntro() selbst nichts (introSeen()-Nutzer hängen ohnehin nicht an firstPullDone;
+    // bei ganz neuen Konten übernimmt weiterhin der firstPullDone-Retry das korrekte Timing).
+    setTimeout(maybeShowIntro, 420);
   }
   // Ladescreen (1.89): liegt beim Start über allem, bis die Anmelde-Überprüfung (initAuth) ein
   // Ergebnis hat — erst dann wird er ausgeblendet, egal ob danach die App oder das Anmeldefenster
@@ -2599,7 +2605,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         setNavRow("openIntroBtn", "sparkle", "indigo", "Einführung ansehen", "") +
         setNavRow("openChangelogBtn", "history", "teal", "Änderungsverlauf", "") +
         setNavRow("openPrivacyBtn", "lock", "gray", "Datenschutz", "") + "</div>" +
-      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.97<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
+      '<p style="font-size:0.8rem; color:var(--fg-dim); line-height:1.5; margin:0;">Uni Do · Version 1.98<br>Stundenplan, Aufgaben und Prüfungen an einem Ort. Daten liegen lokal auf dem Gerät und, bei Anmeldung, zusätzlich synchronisiert über Supabase.</p>' +
       '<div class="about-credit" id="aboutCredit">Entwickelt von <strong>Flippo</strong></div>';
     openSheet(html);
 
@@ -7496,7 +7502,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "1.97", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "1.98", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7939,6 +7945,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       pts: [
         "Abstand zwischen Plus-Knopf und Tableiste noch einmal deutlich vergrößert (1.96 hat dafür noch nicht gereicht)",
         "Scrollen in den Neu-Anlegen-Fenstern (Aufgabe/Prüfung/Vorlesung): Erreichen des oberen/unteren Endes bremst jetzt weich ab statt hart zu stoppen"
+      ]
+    },
+    "1.98": {
+      pts: [
+        "Die „Neu in dieser Version“-Karte beim Start kam oft erst, wenn die normale Ansicht schon eine Weile zu sehen war – erscheint jetzt direkt nach dem Ladescreen"
       ]
     }
   };
