@@ -4283,24 +4283,34 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     bodyEl.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
   })();
 
-  // 25.12.: Wisch vom linken Bildschirmrand nach rechts geht einen Reiter zurück (wie die native
-  // iOS-Zurück-Geste) — die App hat keinen Navigations-Stapel, "zurück" heißt hier: zum vorherigen
-  // der vier Haupt-Reiter (Heute → Plan → Aufgaben → Prüfungen). Reagiert nur, wenn der Wisch
-  // wirklich direkt am linken Rand beginnt (sonst würde normales Wischen in Listen/Formularen
-  // gestört), nicht während ein Sheet, der Game-Overlay oder das Anmeldefenster offen ist, und
-  // nicht innerhalb von "Plan" bzw. der "Folgende Kurse"-Leiste auf "Heute" — dort hat ein Wisch
-  // am Rand schon eine eigene Bedeutung (Tag zurück bzw. horizontales Scrollen der Kursliste).
+  // 25.12.: Wisch vom linken Bildschirmrand nach rechts geht eine Ebene zurück (wie die native
+  // iOS-Zurück-Geste). Das betrifft die Einstellungen, die intern über sheetBack() eine Kette von
+  // Unterpunkten bilden (z. B. "Anpassen" → "Einstellungen", "Farbauswahl" → "Anpassen"): ist dort
+  // ein "‹ zurück"-Knopf (#sheetBackBtn) vorhanden, löst der Wisch genau den aus. Ist das Haupt-
+  // Sheet ohne "‹ zurück" offen (man ist bereits auf der obersten Ebene, z. B. direkt in
+  // "Einstellungen"), schließt der Wisch stattdessen das Sheet komplett. Ist gar kein Sheet offen,
+  // passiert nichts — die vier Haupt-Reiter (Heute/Plan/Aufgaben/Prüfungen) sind gleichrangig,
+  // kein "zurück" dafür. Reagiert nur, wenn der Wisch wirklich direkt am linken Rand beginnt
+  // (sonst würde normales Wischen in Listen/Formularen gestört), nicht während der Game-Overlay
+  // oder das Anmeldefenster offen ist.
   (function () {
     var EDGE = 24; // px vom linken Bildschirmrand, in denen der Wisch beginnen muss
     var sx = 0, sy = 0, st = 0, tracking = false, decided = false, horizontal = false;
-    function blocked(target) {
-      return sheetEl.classList.contains("open") || sheet2El.classList.contains("open") ||
-        !document.getElementById("gameOverlay").hidden ||
+    function blocked() {
+      return !document.getElementById("gameOverlay").hidden ||
         !document.getElementById("authGate").hidden ||
-        !!target.closest("#scheduleBody, #upcomingStrip");
+        (!sheetEl.classList.contains("open") && !sheet2El.classList.contains("open"));
+    }
+    function goBackOneLevel() {
+      if (sheet2El.classList.contains("open")) { haptic(8); closeSheet2(); return; }
+      if (sheetEl.classList.contains("open")) {
+        var backBtn = document.getElementById("sheetBackBtn");
+        haptic(8);
+        if (backBtn) backBtn.click(); else closeSheet();
+      }
     }
     document.addEventListener("touchstart", function (e) {
-      if (e.touches.length !== 1 || e.touches[0].clientX > EDGE || blocked(e.target)) { tracking = false; return; }
+      if (e.touches.length !== 1 || e.touches[0].clientX > EDGE || blocked()) { tracking = false; return; }
       sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
       tracking = true; decided = false; horizontal = false;
     }, { passive: true });
@@ -4318,10 +4328,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       var t = e.changedTouches[0];
       var dx = t.clientX - sx, dy = t.clientY - sy;
       var fast = Date.now() - st < 300 && dx > 30;
-      if (dx > 0 && (dx > 55 || fast) && dx > Math.abs(dy) * 1.3) {
-        var idx = VIEWS.indexOf(currentView());
-        if (idx > 0) { haptic(8); goto(VIEWS[idx - 1]); }
-      }
+      if (dx > 0 && (dx > 55 || fast) && dx > Math.abs(dy) * 1.3) goBackOneLevel();
     }, { passive: true });
     document.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
   })();
@@ -7997,7 +8004,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     },
     "1.99": {
       pts: [
-        "Wisch vom linken Bildschirmrand nach rechts geht jetzt einen Reiter zurück (Heute/Plan/Aufgaben/Prüfungen), wie die bekannte Zurück-Geste"
+        "In den Einstellungen geht ein Wisch vom linken Bildschirmrand nach rechts jetzt eine Ebene zurück (z. B. von „Anpassen“ zu „Einstellungen“), wie die bekannte Zurück-Geste"
       ]
     }
   };
