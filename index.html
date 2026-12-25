@@ -1176,11 +1176,16 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
 .auth-gate-bg {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   /* 1.90: the repeating pattern used to run right behind "Willkommen zurück" + Untertitel, crossing
-     the letters and making the greeting harder to read; this fades it out in that zone (logo/title/
+     the letters and making the greeting harder to read; this dims it in that zone (logo/title/
      subtitle sit roughly centre-upper, per the auto-margin layout below) while it stays fully visible
-     further down, behind the card. */
-  -webkit-mask-image: radial-gradient(ellipse 70% 30% at 50% 32%, transparent 55%, #000 100%);
-  mask-image: radial-gradient(ellipse 70% 30% at 50% 32%, transparent 55%, #000 100%);
+     further down, behind the card.
+     25.12.: the first version had a flat "transparent 55%" plateau — a hard-edged zero-opacity disc,
+     not a soft fade — which hid the pattern completely across that whole inner zone and left a flat,
+     visibly black ellipse sitting on the textured background (reported on iPhone too). Replaced with a
+     single continuous ramp that never drops to full transparency, so some pattern always shows through,
+     even right behind the text — no more hard edge, no more solid dark patch. */
+  -webkit-mask-image: radial-gradient(ellipse 70% 30% at 50% 32%, rgba(0,0,0,0.4) 0%, #000 100%);
+  mask-image: radial-gradient(ellipse 70% 30% at 50% 32%, rgba(0,0,0,0.4) 0%, #000 100%);
 }
 
 /* ---- Ladescreen (1.89): liegt beim Start über allem (auch über dem Anmeldefenster), bis die
@@ -7526,7 +7531,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "2.00", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "2.01", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7985,6 +7990,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     "2.00": {
       pts: [
         "Wechsel zwischen den Haupt-Reitern (besonders zu „Prüfungen & Abgaben“) ruckelt auf dem Handy nicht mehr – Ursache war unnötige Mess- und Verkabelungsarbeit, die bei jedem Reiter-Wechsel das komplette Seiten-Layout neu berechnen ließ"
+      ]
+    },
+    "2.01": {
+      pts: [
+        "Schwarzer Fleck im gemusterten Hintergrund des Anmeldefensters (rund um „Willkommen zurück“) behoben – das Muster bleibt dort jetzt durchgehend sichtbar statt an einer Stelle komplett auszublenden"
       ]
     }
   };
