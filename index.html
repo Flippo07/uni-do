@@ -2784,7 +2784,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var entering = v !== lastRouteView; lastRouteView = v;
     VIEWS.forEach(function (name) { document.getElementById("view-" + name).classList.toggle("active", name === v); });
     document.querySelectorAll(".tab-btn").forEach(function (btn) { btn.classList.toggle("active", btn.getAttribute("data-view") === v); });
-    if (tabbarEl) placeTabPill(v, true);
+    if (tabbarEl && !tabScrub) placeTabPill(v, true);
     if (v === "home") renderHome();
     if (v === "schedule") {
       var flashing = !!pendingFlashEntryId;
@@ -2871,8 +2871,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     try { view.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { view.scrollTop = 0; }
   }
 
-  // ---------- tab bar: sliding pill (tap-only — dragging/scrubbing across the bar no longer switches tabs) ----------
+  // ---------- tab bar: sliding pill + drag-to-switch (Instagram-style) ----------
+  // 26.12.: Auf Philipps Wunsch wieder eingebaut, nachdem es in 1.99 entfernt worden war — die
+  // Ziehen/Scrubben-Funktion war gewollt, nur die (separate) Rand-Wisch-Geste aus 1.99 nicht mehr.
   var tabbarEl = document.getElementById("tabbar"), tabPillEl = document.getElementById("tabPill");
+  var tabScrub = null;
   function tabBtns() { return Array.prototype.slice.call(tabbarEl.querySelectorAll(".tab-btn")); }
   function placePillAt(left, width, animate) {
     if (!animate) tabPillEl.classList.add("no-anim");
@@ -2901,6 +2904,64 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (!r || !r.width) return;
     placePillAt(r.left, r.width, animate !== false && tabPillEl.style.width !== "");
   }
+  function tabAtX(clientX) {
+    var btns = tabBtns(), best = btns[0], bestD = Infinity;
+    btns.forEach(function (b) { var r = b.getBoundingClientRect(), d = Math.abs(clientX - (r.left + r.width / 2)); if (d < bestD) { bestD = d; best = b; } });
+    return best;
+  }
+  tabbarEl.addEventListener("pointerdown", function (e) {
+    if (e.button && e.button !== 0) return;
+    var b = tabAtX(e.clientX);
+    tabScrub = { id: e.pointerId, x0: e.clientX, moved: false, target: b };
+  });
+  tabbarEl.addEventListener("pointermove", function (e) {
+    if (!tabScrub || e.pointerId !== tabScrub.id) return;
+    if (!tabScrub.moved && Math.abs(e.clientX - tabScrub.x0) < 6) return;
+    if (!tabScrub.moved) {
+      tabScrub.moved = true; tabbarEl.classList.add("scrubbing");
+      try { tabbarEl.setPointerCapture(e.pointerId); } catch (err) {} // keep following the finger past the bar's edge
+    }
+    tabScrub.x = e.clientX;
+    if (!tabScrub.raf) tabScrub.raf = requestAnimationFrame(scrubFrame); // at most one update per screen frame
+  });
+  function scrubFrame() {
+    var sc = tabScrub; if (!sc) return; sc.raf = null;
+    var barR = tabbarEl.getBoundingClientRect(), b = tabAtX(sc.x);
+    // 26.12.: Breite/Rand kommen aus dem gleichen Zwischenspeicher wie bei placeTabPill (s. oben) —
+    // beim Ziehen wird so pro Frame nur die wirklich nötige Fingerposition (getBoundingClientRect)
+    // neu gelesen, nicht erneut offsetWidth/offsetLeft aller vier Tabs.
+    var rects = tabPillRectsCached(), w = rects[b.getAttribute("data-view")].width, padL = rects[tabBtns()[0].getAttribute("data-view")].left;
+    var maxL = tabbarEl.clientWidth - padL - w;
+    var left = Math.max(padL, Math.min(maxL, sc.x - barR.left - w / 2));
+    placePillAt(left, w, true); // pill follows the finger (smoothed by a very short CSS glide)
+    if (b !== sc.target) { sc.target = b; haptic(5); tabBtns().forEach(function (x) { x.classList.toggle("hover", x === b); }); }
+    else if (!b.classList.contains("hover")) b.classList.add("hover");
+  }
+  function endTabScrub(e, cancel) {
+    if (!tabScrub || (e && e.pointerId !== tabScrub.id)) return;
+    var sc = tabScrub; tabScrub = null; if (sc.raf) cancelAnimationFrame(sc.raf);
+    tabbarEl.classList.remove("scrubbing");
+    tabBtns().forEach(function (x) { x.classList.remove("hover"); });
+    suppressTabClick = true; setTimeout(function () { suppressTabClick = false; }, 450);
+    if (!sc.moved) { // a tap (even with a little wobble) switches right away; the click that follows is ignored
+      if (cancel || !e || tabAtX(e.clientX) !== sc.target) return;
+      var tv = sc.target.getAttribute("data-view");
+      haptic(8);
+      if (tv !== currentView()) goto(tv); else scrollViewToTop(tv);
+      return;
+    }
+    if (e && e.type === "pointerup") sc.target = tabAtX(e.clientX); // the very last finger position counts, even between frames
+    var v = sc.target.getAttribute("data-view");
+    if (cancel || v === currentView()) { placeTabPill(currentView(), true); return; }
+    placeTabPill(v, true);
+    haptic(8); goto(v);
+  }
+  var suppressTabClick = false;
+  tabbarEl.addEventListener("pointerup", function (e) { endTabScrub(e, false); });
+  tabbarEl.addEventListener("pointercancel", function (e) { endTabScrub(e, true); });
+  // only the bar's own capture counts — a tab button losing its implicit touch capture
+  // (because the bar takes over) bubbles up here too and must not end the drag
+  tabbarEl.addEventListener("lostpointercapture", function (e) { if (e.target === tabbarEl && tabScrub && tabScrub.moved) endTabScrub(e, false); });
   window.addEventListener("resize", function () { invalidateTabPillRects(); placeTabPill(currentView(), false); });
   window.addEventListener("hashchange", renderRoute);
 
@@ -4251,56 +4312,6 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       }
     }, { passive: true });
     bodyEl.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
-  })();
-
-  // 25.12.: Wisch vom linken Bildschirmrand nach rechts geht eine Ebene zurück (wie die native
-  // iOS-Zurück-Geste). Das betrifft die Einstellungen, die intern über sheetBack() eine Kette von
-  // Unterpunkten bilden (z. B. "Anpassen" → "Einstellungen", "Farbauswahl" → "Anpassen"): ist dort
-  // ein "‹ zurück"-Knopf (#sheetBackBtn) vorhanden, löst der Wisch genau den aus. Ist das Haupt-
-  // Sheet ohne "‹ zurück" offen (man ist bereits auf der obersten Ebene, z. B. direkt in
-  // "Einstellungen"), schließt der Wisch stattdessen das Sheet komplett. Ist gar kein Sheet offen,
-  // passiert nichts — die vier Haupt-Reiter (Heute/Plan/Aufgaben/Prüfungen) sind gleichrangig,
-  // kein "zurück" dafür. Reagiert nur, wenn der Wisch wirklich direkt am linken Rand beginnt
-  // (sonst würde normales Wischen in Listen/Formularen gestört), nicht während der Game-Overlay
-  // oder das Anmeldefenster offen ist.
-  (function () {
-    var EDGE = 24; // px vom linken Bildschirmrand, in denen der Wisch beginnen muss
-    var sx = 0, sy = 0, st = 0, tracking = false, decided = false, horizontal = false;
-    function blocked() {
-      return !document.getElementById("gameOverlay").hidden ||
-        !document.getElementById("authGate").hidden ||
-        (!sheetEl.classList.contains("open") && !sheet2El.classList.contains("open"));
-    }
-    function goBackOneLevel() {
-      if (sheet2El.classList.contains("open")) { haptic(8); closeSheet2(); return; }
-      if (sheetEl.classList.contains("open")) {
-        var backBtn = document.getElementById("sheetBackBtn");
-        haptic(8);
-        if (backBtn) backBtn.click(); else closeSheet();
-      }
-    }
-    document.addEventListener("touchstart", function (e) {
-      if (e.touches.length !== 1 || e.touches[0].clientX > EDGE || blocked()) { tracking = false; return; }
-      sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
-      tracking = true; decided = false; horizontal = false;
-    }, { passive: true });
-    document.addEventListener("touchmove", function (e) {
-      if (!tracking || decided) return;
-      var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
-      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-      decided = true;
-      horizontal = dx > 0 && dx > Math.abs(dy) * 1.3; // nur ein Wisch nach rechts zählt hier
-      if (!horizontal) tracking = false;
-    }, { passive: true });
-    document.addEventListener("touchend", function (e) {
-      if (!tracking || !horizontal) { tracking = false; return; }
-      tracking = false;
-      var t = e.changedTouches[0];
-      var dx = t.clientX - sx, dy = t.clientY - sy;
-      var fast = Date.now() - st < 300 && dx > 30;
-      if (dx > 0 && (dx > 55 || fast) && dx > Math.abs(dy) * 1.3) goBackOneLevel();
-    }, { passive: true });
-    document.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
   })();
 
   function renderWeekStrip() {
@@ -6968,7 +6979,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var g = e.target.closest("[data-goto]");
     if (g) { haptic(8); goto(g.getAttribute("data-goto")); }
     var t = e.target.closest(".tab-btn");
-    if (t) {
+    if (t && !suppressTabClick) {
       haptic(8);
       var tv = t.getAttribute("data-view");
       if (tv === currentView()) scrollViewToTop(tv); else goto(tv);
@@ -7531,7 +7542,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "2.01", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "2.02", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -7995,6 +8006,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     "2.01": {
       pts: [
         "Schwarzer Fleck im gemusterten Hintergrund des Anmeldefensters (rund um „Willkommen zurück“) behoben – das Muster bleibt dort jetzt durchgehend sichtbar statt an einer Stelle komplett auszublenden"
+      ]
+    },
+    "2.02": {
+      pts: [
+        "Die vier Haupt-Reiter (Heute/Plan/Aufgaben/Prüfungen) lassen sich wieder durch Ziehen über die Tableiste wechseln (wie vor 1.99), zusätzlich zum Antippen",
+        "Die Rand-Wisch-Geste aus 1.99 (Wisch vom linken Bildschirmrand nach rechts) wurde wieder entfernt"
       ]
     }
   };
