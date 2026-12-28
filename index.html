@@ -1588,7 +1588,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     palette: ["blue", "red", "orange", "green", "purple", "teal", "pink", "indigo", "amber", "mint", "brown", "gray"],
     favColors: [], rooms: [], defType: "lecture",
     planView: "day", hourStart: 7, hourEnd: 21, weekend: false, defDuration: 90, scrollNow: true,
-    homeTasks: 3, upcomingCount: 8, homeLinked: true,
+    homeTasks: 3, upcomingCount: 8, homeLinked: true, upcomingDate: true,
     defPriority: "normal", taskSort: "priority", hideDoneDays: 0, defReminder: "none", remTime: "09:00", remPresets: [], remOpts: null,
     accent: "blue", ectsGoal: 180, overlapOk: [],
     pushCourse: 10, pushExam: 1, pushTask: "day", pushItems: true, pushResults: true, pushIssues: true, issueBadge: true, issueDot: true, issueBox: true
@@ -3325,6 +3325,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         rowSeg("homeTasks", "Offene Aufgaben auf „Heute“", [[3, "3"], [5, "5"], [10, "10"], [0, "Alle"]]) +
         rowSeg("upcomingCount", "Kurse unter „Folgende Kurse“", [[4, "4"], [6, "6"], [8, "8"], [12, "12"]]) +
         rowSwitch("homeLinked", "„Für diesen Kurs offen“", "Aufgaben & Prüfungen zum laufenden Kurs") +
+        rowSwitch("upcomingDate", "Datum/Countdown anzeigen", "Wenn ein Kurs unter „Folgende Kurse“ nicht heute oder morgen ist") +
       "</div>");
   }
   function openSetTasksSheet() {
@@ -4152,15 +4153,30 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     } else {
       stripEl.innerHTML = upcoming.map(function (it, i) {
         var c = courseById(it.s.courseId);
+        // 28.12.: Ein Kurs, der nicht heute/morgen stattfindet (z. B. erst in 1–2 Wochen), zeigte hier
+        // nur die bloße Wochentags-Abkürzung ("Mo") — ohne Datum konnte man nicht erkennen, ob das der
+        // nächste Montag gemeint war oder einer danach. Ab einem Tag Abstand steht jetzt (einstellbar
+        // unter Einstellungen → Anpassen → Heute) stattdessen "Morgen" bzw. das kurze Datum in der Kachel.
+        var dayLabel = it.label;
+        if (!it.isNow && it.off >= 1 && S("upcomingDate")) {
+          dayLabel = it.off === 1 ? "Morgen" : addDays(new Date(), it.off).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+        }
         return '<button type="button" class="u-tile' + (i === selectedUpcomingIndex ? " active" : "") + (it.isNow ? " now" : "") + '" data-idx="' + i + '" style="--c:' + colorCss(c && c.color) + '">' +
-          '<span class="u-day">' + escapeHtml(it.label) + '</span><span class="u-time tabular">' + it.s.start + "</span></button>";
+          '<span class="u-day">' + escapeHtml(dayLabel) + '</span><span class="u-time tabular">' + it.s.start + "</span></button>";
       }).join("");
       var sel = upcoming[selectedUpcomingIndex];
       var sc = courseById(sel.s.courseId);
       var dur = toMinutes(sel.s.end) - toMinutes(sel.s.start);
+      var whenText;
+      if (sel.isNow) whenText = "Läuft jetzt";
+      else if (sel.off >= 1 && S("upcomingDate")) {
+        var shortDate = addDays(new Date(), sel.off).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+        var countdown = sel.off === 1 ? "morgen" : sel.off === 7 ? "in einer Woche" : "in " + sel.off + " Tagen";
+        whenText = sel.label + ", " + shortDate + " · " + countdown;
+      } else whenText = sel.label;
       detailEl.innerHTML = '<button type="button" class="course-link" data-open-cal="' + dateStrOf(addDays(new Date(), sel.off || 0)) + '" data-entry="' + sel.s.id + '" aria-label="' + escapeHtml(sc ? sc.name : "Kurs") + ' im Kalender öffnen"><div class="ud-row"><div>' +
         '<div class="ud-title"><span class="focus-course-dot" style="background:' + colorCss(sc && sc.color) + '"></span>' + escapeHtml(sc ? sc.name : "Kurs") + "</div>" +
-        '<div class="ud-meta">' + (sel.isNow ? "Läuft jetzt · " : sel.label + " · ") + sel.s.start + "–" + sel.s.end + " (" + dur + " Min.)" + (sel.s.room ? " · " + escapeHtml(sel.s.room) : "") + "</div>" +
+        '<div class="ud-meta">' + escapeHtml(whenText) + " · " + sel.s.start + "–" + sel.s.end + " (" + dur + " Min.)" + (sel.s.room ? " · " + escapeHtml(sel.s.room) : "") + "</div>" +
         '</div><span class="ud-chev" aria-hidden="true">›</span></div></button>';
     }
   }
@@ -7542,7 +7558,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "2.02", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "2.03", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -8012,6 +8028,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       pts: [
         "Die vier Haupt-Reiter (Heute/Plan/Aufgaben/Prüfungen) lassen sich wieder durch Ziehen über die Tableiste wechseln (wie vor 1.99), zusätzlich zum Antippen",
         "Die Rand-Wisch-Geste aus 1.99 (Wisch vom linken Bildschirmrand nach rechts) wurde wieder entfernt"
+      ]
+    },
+    "2.03": {
+      pts: [
+        "„Folgende Kurse“ auf „Heute“ zeigt bei einem Kurs, der nicht heute oder morgen ist, jetzt das Datum und einen Countdown (z. B. „in einer Woche“) statt nur den Wochentag – abschaltbar unter Einstellungen → Anpassen → Heute"
       ]
     }
   };
