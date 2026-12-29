@@ -759,7 +759,9 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .share-code { font-size: 2rem; font-weight: 700; letter-spacing: 0.12em; text-align: center; font-variant-numeric: tabular-nums; padding: 0.9rem 0.5rem 0.2rem; user-select: all; -webkit-user-select: all; }
 .share-link { font-size: 0.8rem; color: var(--fg-dim); text-align: center; word-break: break-all; padding: 0 0.5rem 0.9rem; user-select: all; -webkit-user-select: all; }
 .share-box { background: var(--card-2); border-radius: 14px; margin-bottom: 0.8rem; }
-.share-btns { display: flex; gap: 0.5rem; }
+/* 29.12.: eigener Abstand zum "Teilen …"-Knopf darüber — ohne das wirkte die Reihe
+   "Link kopieren"/"Code kopieren" zu eng/gequetscht direkt darunter (siehe Screenshot). */
+.share-btns { display: flex; gap: 0.5rem; margin-top: 0.7rem; }
 .share-btns > button { flex: 1; margin-top: 0 !important; }
 .code-input-row { display: flex; gap: 0.5rem; }
 .code-input-row input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
@@ -2777,7 +2779,15 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     var h = (location.hash || "").replace("#", "");
     return VIEWS.indexOf(h) !== -1 ? h : "home";
   }
-  function goto(view) { location.hash = view; }
+  // 29.12.: ersetzt location.hash (das jeden Reiter-Wechsel als eigenen Verlaufs-Eintrag
+  // anlegt) durch replaceState — sonst sammelt sich beim normalen Hin- und Herwechseln zwischen
+  // Heute/Plan/Aufgaben/Prüfungen ein langer Browser-Verlauf an, durch den iOS' eigene
+  // Rand-Wisch-zurück-Geste (als Home-Bildschirm-App) wahllos hindurchspringt — siehe die
+  // Rand-Wisch-Geste weiter unten, die diese native Geste jetzt gezielt abfängt.
+  function goto(view) {
+    try { history.replaceState(null, "", location.pathname + location.search + "#" + view); renderRoute(); }
+    catch (e) { location.hash = view; }
+  }
   var lastRouteView = null;
   function renderRoute() {
     var v = currentView();
@@ -4328,6 +4338,65 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       }
     }, { passive: true });
     bodyEl.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
+  })();
+
+  // 29.12.: Rand-Wisch-Geste neu aufgesetzt (nach dem Entfernen in 2.02 war ungewollt auch das
+  // einzige übrig geblieben, was diese Stelle je getan hatte: nämlich nichts — die 1.99/2.02-
+  // Fassung hat nie preventDefault() aufgerufen, war also rein beobachtend und hat die native
+  // iOS-Zurück-Wisch-Geste von Home-Bildschirm-Apps nie wirklich verhindert. Genau die native
+  // Geste war die Ursache für den gemeldeten schwarzen Blitz (iOS' eigener Übergangs-Schnappschuss)
+  // und das wahllose Tab-Springen (sie navigiert einfach durch den Browser-Verlauf zurück, der sich
+  // durch frühere Verlaufseinträge angesammelt hatte — seit der goto()-Umstellung weiter oben auf
+  // replaceState sammelt sich beim normalen Reiter-Wechsel gar kein Verlauf mehr an). Diese Fassung
+  // hier fängt den Wisch am Rand aktiv ab (preventDefault, damit die native Geste gar nicht erst
+  // startet) und wirkt ausschließlich innerhalb eines offenen Einstellungsfensters: dort geht sie
+  // eine Ebene zurück (oder schließt das Fenster auf oberster Ebene) — flüssig per eigenem JS,
+  // ganz ohne den nativen Übergang und damit ohne den schwarzen Blitz. Ist kein Fenster offen
+  // (Heute/Plan/Aufgaben/Prüfungen), wird der Wisch nur stillschweigend abgefangen — er löst
+  // ausdrücklich KEINEN Tab-Wechsel aus, das soll hier komplett raus.
+  (function () {
+    var EDGE = 24; // px vom Bildschirmrand (links und rechts), in denen der Wisch beginnen muss
+    var sx = 0, sy = 0, st = 0, tracking = false, decided = false, horizontal = false, fromLeft = false;
+    function sheetOpen() { return sheetEl.classList.contains("open") || sheet2El.classList.contains("open"); }
+    function blocked() {
+      return !document.getElementById("gameOverlay").hidden || !document.getElementById("authGate").hidden;
+    }
+    function goBackOneLevel() {
+      if (sheet2El.classList.contains("open")) { haptic(8); closeSheet2(); return; }
+      if (sheetEl.classList.contains("open")) {
+        var backBtn = document.getElementById("sheetBackBtn");
+        haptic(8);
+        if (backBtn) backBtn.click(); else closeSheet();
+      }
+    }
+    document.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1 || blocked()) { tracking = false; return; }
+      var x = e.touches[0].clientX;
+      fromLeft = x <= EDGE;
+      if (!fromLeft && x < window.innerWidth - EDGE) { tracking = false; return; }
+      sx = x; sy = e.touches[0].clientY; st = Date.now();
+      tracking = true; decided = false; horizontal = false;
+    }, { passive: true }); // noch nichts blockieren — erst wenn klar ist, dass es wirklich ein waagerechter Rand-Wisch ist
+    document.addEventListener("touchmove", function (e) {
+      if (!tracking) return;
+      var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (!decided) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        decided = true;
+        horizontal = Math.abs(dx) > Math.abs(dy) * 1.3 && (fromLeft ? dx > 0 : dx < 0); // nur nach innen zählt
+        if (!horizontal) { tracking = false; return; }
+      }
+      if (horizontal && e.cancelable) e.preventDefault(); // hier und nur hier: die native Zurück-Geste darf gar nicht erst starten
+    }, { passive: false });
+    document.addEventListener("touchend", function (e) {
+      if (!tracking || !horizontal) { tracking = false; return; }
+      tracking = false;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      var fast = Date.now() - st < 300 && Math.abs(dx) > 30;
+      if ((Math.abs(dx) > 55 || fast) && Math.abs(dx) > Math.abs(dy) * 1.3 && sheetOpen()) goBackOneLevel();
+    }, { passive: true });
+    document.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
   })();
 
   function renderWeekStrip() {
@@ -7573,7 +7642,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "2.04", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "2.05", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -8053,6 +8122,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     "2.04": {
       pts: [
         "Beim Teilen des Stundenplans gibt es jetzt einen eigenen Knopf, um nur den reinen Code zu kopieren – neben dem bisherigen Knopf für den ganzen Link"
+      ]
+    },
+    "2.05": {
+      pts: [
+        "Rand-Wisch-Geste repariert: kein schwarzer Blitz mehr und kein versehentliches Wechseln zwischen Heute/Plan/Aufgaben/Prüfungen – ein Wisch vom Rand geht jetzt nur noch innerhalb eines geöffneten Einstellungsfensters flüssig eine Ebene zurück, sonst passiert nichts",
+        "Beim Teilen des Stundenplans mehr Abstand zwischen dem „Teilen …“-Knopf und „Link kopieren“/„Code kopieren“",
+        "Als Home-Bildschirm-App auf Android merkt sich die App jetzt, dass sie im Hochformat bleiben soll (auf dem iPhone unterstützt iOS das bei Web-Apps leider nicht – dort dreht sich die App wie bisher mit)"
       ]
     }
   };
