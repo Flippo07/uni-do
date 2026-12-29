@@ -7274,8 +7274,9 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     if (created) {
       top = '<div class="share-box"><div class="share-code" id="shareCode">' + fmtShareCode(created.code) + "</div>" +
         '<div class="share-link" id="shareLink">' + escapeHtml(shareLinkFor(created.code)) + "</div></div>" +
-        '<div class="share-btns">' + (navigator.share ? '<button class="sheet-primary" id="shareNativeBtn">Teilen …</button>' : "") +
-        '<button class="' + (navigator.share ? "sheet-secondary" : "sheet-primary") + '" id="shareCopyBtn">Link kopieren</button></div>' +
+        (navigator.share ? '<button class="sheet-primary" id="shareNativeBtn">Teilen …</button>' : "") +
+        '<div class="share-btns"><button class="' + (navigator.share ? "sheet-secondary" : "sheet-primary") + '" id="shareCopyBtn">Link kopieren</button>' +
+        '<button class="' + (navigator.share ? "sheet-secondary" : "sheet-primary") + '" id="shareCopyCodeBtn">Code kopieren</button></div>' +
         '<div class="set-note" id="shareMsg">' + created.summary + ". Gültig 30 Tage. Spätere Änderungen werden nicht übertragen.</div>";
     } else if (!currentUser) {
       top = '<div class="set-note" style="margin-top:0">Zum Teilen musst du angemeldet sein, weil der Plan kurz über den Server weitergegeben wird.</div>';
@@ -7340,12 +7341,26 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
           navigator.clipboard.writeText(link).then(done, function () { selectShareLink(); });
         } catch (e) { selectShareLink(); }
       });
+      // 2.04: eigener Knopf, um nur den reinen Code zu kopieren (z. B. fürs Home-Bildschirm-Widget, das nur den Code braucht)
+      document.getElementById("shareCopyCodeBtn").addEventListener("click", function () {
+        haptic(8);
+        var done = function () { showToast("Code kopiert"); };
+        try {
+          navigator.clipboard.writeText(fmtShareCode(created.code)).then(done, function () { selectShareCode(); });
+        } catch (e) { selectShareCode(); }
+      });
     }
     function selectShareLink() {
       var el = document.getElementById("shareLink"); if (!el) return;
       var r = document.createRange(); r.selectNodeContents(el);
       var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
       showToast("Link markiert – jetzt kopieren");
+    }
+    function selectShareCode() {
+      var el = document.getElementById("shareCode"); if (!el) return;
+      var r = document.createRange(); r.selectNodeContents(el);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      showToast("Code markiert – jetzt kopieren");
     }
     if (currentUser) renderMySharedPlans();
   }
@@ -7558,7 +7573,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "2.03", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "2.04", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -8033,6 +8048,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
     "2.03": {
       pts: [
         "„Folgende Kurse“ auf „Heute“ zeigt bei einem Kurs, der nicht heute oder morgen ist, jetzt das Datum und einen Countdown (z. B. „in einer Woche“) statt nur den Wochentag – abschaltbar unter Einstellungen → Anpassen → Heute"
+      ]
+    },
+    "2.04": {
+      pts: [
+        "Beim Teilen des Stundenplans gibt es jetzt einen eigenen Knopf, um nur den reinen Code zu kopieren – neben dem bisherigen Knopf für den ganzen Link"
       ]
     }
   };
