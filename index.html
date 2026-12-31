@@ -7642,7 +7642,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "2.05", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "2.06", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -8130,6 +8130,11 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "Beim Teilen des Stundenplans mehr Abstand zwischen dem „Teilen …“-Knopf und „Link kopieren“/„Code kopieren“",
         "Als Home-Bildschirm-App auf Android merkt sich die App jetzt, dass sie im Hochformat bleiben soll (auf dem iPhone unterstützt iOS das bei Web-Apps leider nicht – dort dreht sich die App wie bisher mit)"
       ]
+    },
+    "2.06": {
+      pts: [
+        "Datenschutztext überarbeitet: vollständiger Name statt Spitzname beim Verantwortlichen, Hinweis zur Datenübermittlung an Google in die USA (EU-US Data Privacy Framework), Speicherdauer für Konto-, Feedback- und Absturzdaten ergänzt"
+      ]
     }
   };
   function lastSeenVersion() { var v = S("lastSeenVersion"); return v === undefined ? P("lastSeenVersion") : v; }
@@ -8287,7 +8292,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   function privacyHtml() {
     return '<div class="sheet-title">Datenschutz</div><div class="privacy">' +
       '<p class="pv-intro">Uni Do ist ein privates, nicht kommerzielles Projekt. Diese Übersicht erklärt, welche Daten gespeichert werden, wo sie liegen und wer darauf zugreifen kann.</p>' +
-      "<section><h3>Verantwortlicher</h3><p>Verantwortlich für die Datenverarbeitung im Sinne der DSGVO ist Flippo, der Entwickler von Uni Do, erreichbar unter <b>unido.support@gmail.com</b>.</p></section>" +
+      "<section><h3>Verantwortlicher</h3><p>Verantwortlich für die Datenverarbeitung im Sinne der DSGVO ist Philipp Fleischer, der Entwickler von Uni Do, erreichbar unter <b>unido.support@gmail.com</b>.</p></section>" +
       "<section><h3>Rechtsgrundlage</h3><p>Deine Konto- und Inhaltsdaten werden verarbeitet, um Uni Do nutzbar zu machen und zwischen deinen Geräten zu synchronisieren (Art. 6 Abs. 1 lit. b DSGVO, Erfüllung des Nutzungsverhältnisses). " +
         "Aktivitätsprotokoll und Absturzmeldungen dienen der Fehlersuche und Weiterentwicklung der App (Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse). " +
         "Push-Mitteilungen beruhen auf deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit durch Ausschalten der Mitteilungen widerrufen kannst.</p></section>" +
@@ -8298,7 +8303,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "<li>dein Passwort, ausschließlich <b>verschlüsselt</b> als sogenannter Hash. Es kann von niemandem eingesehen werden, auch nicht vom Entwickler.</li>" +
         "<li>dein Name, falls du ihn angibst: freiwillig bei der Registrierung, später änderbar unter Konto → Dein Name, oder automatisch aus deinem Google-Konto bei Anmeldung mit Google. Er wird nur für die Begrüßung auf „Heute“ verwendet.</li>" +
         "<li>bei Anmeldung mit Google zusätzlich: dein Profilbild aus deinem Google-Konto</li>" +
-        "<li>deine Inhalte: Module, Termine, Aufgaben, Prüfungen, Noten und Einstellungen</li></ul></section>" +
+        "<li>deine Inhalte: Module, Termine, Aufgaben, Prüfungen, Noten und Einstellungen</li></ul>" +
+        "<p>Diese Daten werden gespeichert, solange dein Konto besteht, und bei „Konto endgültig löschen“ vollständig entfernt.</p></section>" +
       '<section class="pv-honest"><h3>Einsicht durch den Entwickler</h3><ul>' +
         '<li><span class="pv-yes">Einsehbar:</span> E-Mail-Adresse, Zeitpunkt der Registrierung und der letzten Synchronisation, Anzahl deiner Einträge, das Aktivitätsprotokoll sowie Feedback, das du sendest.</li>' +
         '<li><span class="pv-no">Nicht einsehbar:</span> dein Passwort.</li></ul>' +
@@ -8309,7 +8315,8 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "<li>eine kurze Beschreibung, z. B. der Modulname oder ein gekürzter Titel</li></ul>" +
         "<p>Es werden keine Standortdaten erfasst und keine Daten an Dritte weitergegeben. Einträge werden spätestens nach 365 Tagen automatisch gelöscht; über „Alle Daten löschen“ oder „Konto endgültig löschen“ geht es sofort.</p></section>" +
       "<section><h3>Absturzmeldungen</h3><p>Tritt in der App ein unerwarteter Programmfehler auf, werden automatisch der Fehlertext, die betroffene Programmstelle, die App-Version, die gerade geöffnete Ansicht und der Gerätetyp an <b>unido.support@gmail.com</b> gemeldet, ohne Bezug zu dir als Person. " +
-        "Bei wiederholt demselben Fehler wird höchstens alle 15 Minuten eine Mail verschickt, um das Postfach nicht zu überlasten.</p></section>" +
+        "Bei wiederholt demselben Fehler wird höchstens alle 15 Minuten eine Mail verschickt, um das Postfach nicht zu überlasten. " +
+        "Da kein Bezug zu einzelnen Personen besteht, werden diese Meldungen serverseitig ohne feste Löschfrist aufbewahrt, um wiederkehrende Fehler zu erkennen.</p></section>" +
       "<section><h3>Push-Mitteilungen</h3><p>Nur wenn du sie aktivierst. Dann werden eine Empfangsadresse für Mitteilungen und der Gerätetyp gespeichert. " +
         "Der Server berechnet deine Erinnerungen aus deinen synchronisierten Daten und versendet sie über den Mitteilungsdienst deines Geräts, beim iPhone über Apple. " +
         "Welche Erinnerungen bereits versendet wurden, wird drei Tage lang gespeichert, um doppelte Mitteilungen zu vermeiden. Bei Hinweisen auf doppelte oder überschneidende Termine sind es 30 Tage.</p></section>" +
@@ -8323,11 +8330,14 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
         "Wenn „Geräte-Infos anhängen“ eingeschaltet ist, kommen Angaben zu deinem Gerät hinzu, z. B. „iOS 18 · Safari · Home-Bildschirm-App · 402×874 · dunkel“ (System, Browser, Bildschirmgröße und Hell- oder Dunkelmodus). Zusätzlich wird das Feedback als E-Mail an <b>unido.support@gmail.com</b> weitergeleitet und liegt damit auch im Gmail-Postfach von Uni Do. " +
         "Eine Antwort darauf erhältst du an deine E-Mail-Adresse.</p>" +
         "<p>Unter Einstellungen → Meine Feedbacks siehst du außerdem den Status deiner Nachrichten: „Eingegangen“, „In Arbeit“ oder „Erledigt“. Den Status setzt Flippo persönlich, indem er die eingegangene Mail in Gmail mit einem entsprechenden Label versieht – ein Server prüft das regelmäßig automatisch und liest dabei nur, <b>welches Label</b> gesetzt ist, nie den Inhalt der Mail. Zusätzlich wird weiterhin automatisch geprüft, <b>ob</b> im Gmail-Postfach von Uni Do bereits eine Antwort-Mail zu deinem Feedback verschickt wurde – auch hier nur der Status „beantwortet“ und der Zeitpunkt, nie der Antworttext selbst. Hast du Push-Mitteilungen an, bekommst du eine kurze Mitteilung bei einer Status-Änderung und sobald geantwortet wurde; passiert beides innerhalb weniger Minuten, bekommst du dafür nur eine einzige Mitteilung. Bei einer Status- oder Antwort-Änderung kann zusätzlich eine rote Zahl am Home-Bildschirm-Symbol erscheinen (falls dein Gerät das unterstützt) – das ist nur eine Anzeige auf deinem Gerät, dafür werden keine zusätzlichen Daten gespeichert." +
-        " In „Meine Feedbacks“ kannst du eigene Nachrichten per Wisch-Geste (nach links) auch nachträglich löschen, mit einer zweiten Bestätigung. Das entfernt den Eintrag aus Uni Do; eine bereits als E-Mail verschickte Kopie bleibt dabei im Gmail-Postfach von Uni Do erhalten, da eine verschickte E-Mail sich nicht zurückholen lässt.</p></section>" +
+        " In „Meine Feedbacks“ kannst du eigene Nachrichten per Wisch-Geste (nach links) auch nachträglich löschen, mit einer zweiten Bestätigung. Das entfernt den Eintrag aus Uni Do; eine bereits als E-Mail verschickte Kopie bleibt dabei im Gmail-Postfach von Uni Do erhalten, da eine verschickte E-Mail sich nicht zurückholen lässt. " +
+        "Ohne eigenes Löschen bleibt dein Feedback gespeichert, solange dein Konto besteht; es gibt keine automatische Löschfrist.</p></section>" +
       "<section><h3>Weitere Dienste</h3><p>Die App wird über <b>GitHub Pages</b> bereitgestellt. Programmbausteine werden von <b>jsDelivr</b> und <b>cdnjs</b> geladen, E-Mails versendet <b>Google (Gmail)</b>, " +
         "und bei der Anmeldung mit Google ist <b>Google</b> beteiligt. Wie bei jeder Website wird diesen Diensten dabei deine IP-Adresse übermittelt.</p>" +
+        "<p><b>Datenübermittlung in Drittländer:</b> Google (Gmail-Versand, Anmeldung mit Google) gehört zu einem US-Unternehmen. Dabei können Daten auch außerhalb der EU verarbeitet werden. " +
+        "Das geschieht auf Grundlage des EU-US Data Privacy Framework, eines Angemessenheitsbeschlusses der EU-Kommission für den Datenschutz bei solchen Übermittlungen. GitHub, jsDelivr und cdnjs liefern nur den Programmcode der App aus, ohne dass dabei deine Konto- oder Inhaltsdaten übertragen werden.</p>" +
         "<p>Uni Do verwendet <b>keine Werbung, kein Tracking und verkauft keine Daten</b>.</p></section>" +
-      "<section><h3>Deine Rechte</h3><p>Du hast jederzeit das Recht auf Auskunft über deine gespeicherten Daten, auf Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen eine Verarbeitung, die auf berechtigtem Interesse beruht (Art. 15–21 DSGVO). " +
+      "<section><h3>Deine Rechte</h3><p>Du hast jederzeit das Recht auf Auskunft über deine gespeicherten Daten, auf Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen eine Verarbeitung, die auf berechtigtem Interesse beruht (Art. 15–21 DSGVO). Hast du in eine Verarbeitung eingewilligt (z. B. Push-Mitteilungen), kannst du diese Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen. " +
         "Wende dich dafür an <b>unido.support@gmail.com</b>. Außerdem hast du das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren.</p></section>" +
       "<section><h3>Löschung und Kontakt</h3><p>Über „Alle Daten löschen“ in den Einstellungen entfernst du deine Module, Termine, Aufgaben und Prüfungen auf allen Geräten sowie dein Aktivitätsprotokoll, dein Feedback und deine geteilten Links auf dem Server. " +
         "Unter Konto → Konto endgültig löschen kannst du zusätzlich dein gesamtes Konto samt Anmeldedaten direkt in der App löschen, ohne dafür eine E-Mail schreiben zu müssen. " +
