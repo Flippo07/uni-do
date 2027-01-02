@@ -4397,6 +4397,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       if ((Math.abs(dx) > 55 || fast) && Math.abs(dx) > Math.abs(dy) * 1.3 && sheetOpen()) goBackOneLevel();
     }, { passive: true });
     document.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
+    // 02.01.: Desktop-Nutzer (echte Maus/Tastatur, seit 1.91 eigenes Vollbreite-Layout) hatten keinen
+    // Weg, ein offenes Einstellungsfenster über die Tastatur zu schließen oder eine Ebene zurückzugehen –
+    // nur Klick auf den Hintergrund oder den Zurück-Pfeil. Escape verhält sich jetzt genau wie die
+    // Rand-Wisch-Geste auf dem Handy: eine Ebene zurück, bzw. Fenster schließen auf oberster Ebene.
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !blocked() && sheetOpen()) goBackOneLevel();
+    });
   })();
 
   function renderWeekStrip() {
@@ -7642,7 +7649,7 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   }
 
   // ---------- Feedback & Fehler melden ----------
-  var APP_VERSION = "2.06", SUPPORT_MAIL = "unido.support@gmail.com";
+  var APP_VERSION = "2.07", SUPPORT_MAIL = "unido.support@gmail.com";
   var FB_CATS = [["bug", "Fehler"], ["idea", "Idee"], ["praise", "Lob"], ["other", "Sonstiges"]];
   var fbDraft = { cat: "bug", text: "", device: true };
   function deviceInfo() {
@@ -8135,6 +8142,12 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
       pts: [
         "Datenschutztext überarbeitet: vollständiger Name statt Spitzname beim Verantwortlichen, Hinweis zur Datenübermittlung an Google in die USA (EU-US Data Privacy Framework), Speicherdauer für Konto-, Feedback- und Absturzdaten ergänzt"
       ]
+    },
+    "2.07": {
+      pts: [
+        "Offline-Grundgerüst (aus 1.90) funktioniert jetzt unabhängig davon, ob Mitteilungen eingeschaltet sind – vorher lief es nur bei eingeschaltetem Push, ein Start ganz ohne Netz blieb für alle anderen leer",
+        "Mit einer echten Tastatur (am Mac/PC) schließt Escape jetzt ein offenes Einstellungsfenster bzw. geht eine Ebene zurück, genau wie der Rand-Wisch auf dem Handy"
+      ]
     }
   };
   function lastSeenVersion() { var v = S("lastSeenVersion"); return v === undefined ? P("lastSeenVersion") : v; }
@@ -8491,6 +8504,13 @@ input.pw-invalid:focus, input.pw-invalid:focus-visible { outline: 2px solid var(
   checkReminders();
   setInterval(checkReminders, 60000);
   setInterval(tickLiveClock, 60000);
+  // 02.01.: sw.js (App-Grundgerüst offline verfügbar machen, siehe dessen eigene Kommentare) wurde
+  // bisher nur registriert, wenn jemand Push-Mitteilungen einschaltete – ohne Push gab es also auch
+  // keinerlei Offline-Rückfallebene, und ein zweiter Start ohne Netz blieb komplett weiß/leer statt
+  // wenigstens die zuletzt geladene Version zu zeigen. Jetzt unabhängig von Push beim Start registriert.
+  if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
 })();
 </script>
 </html>
